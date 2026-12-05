@@ -532,6 +532,10 @@ header>div>div:last-child{min-width:0}
 #menu{grid-template-columns:repeat(3,minmax(0,1fr))}
 #cartDrawer aside{padding-bottom:max(1.25rem,env(safe-area-inset-bottom))}
 #adminView .admin-section-btn{white-space:nowrap}
+.modal-backdrop{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px}
+#foodModal>.modal-shell,#foodImageCropModal>.modal-shell,#studentModal>.modal-shell,#ownerModal>.modal-shell,#adminModal>.modal-shell,#adminPassResetModal>.modal-shell,#reviewModal>.modal-shell,#tokenModal>.modal-shell{max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden}
+#studentModal>.modal-shell,#ownerModal>.modal-shell,#adminModal>.modal-shell,#adminPassResetModal>.modal-shell,#reviewModal>.modal-shell,#tokenModal>.modal-shell,#foodImageCropModal>.modal-shell{overflow-y:auto}
+#foodModalBody{-webkit-overflow-scrolling:touch}
 @media (max-width: 1023px){
   #menu{grid-template-columns:repeat(2,minmax(0,1fr))}
   header>div>div:last-child{width:100%;overflow-x:auto;padding-bottom:2px}
@@ -539,6 +543,7 @@ header>div>div:last-child{min-width:0}
   #roleBadge{display:none}
 }
 @media (max-width: 639px){
+  html,body{overflow-x:clip}
   body{font-size:14px}
   header>div{padding-top:.65rem;padding-bottom:.65rem}
   header>div>div:first-child{flex:1;min-width:0}
@@ -551,12 +556,17 @@ header>div>div:last-child{min-width:0}
   #menu{grid-template-columns:1fr;gap:.7rem}
   #menu article{display:grid;grid-template-columns:92px 1fr;gap:.75rem;padding:.65rem}
   #menu article>div:first-child{height:92px!important}
-  #menu article>div:last-child{padding-top:0}
+  #menu article>div:last-child{padding-top:0;min-width:0}
   #menu article button{margin-top:.55rem}
   #cartDrawer aside{max-width:100%;padding:1rem}
   #checkoutArea .grid{grid-template-columns:1fr}
-  #foodModal>div,#studentModal>div,#ownerModal>div,#adminModal>div,#reviewModal>div,#tokenModal>div{max-height:92vh;overflow-y:auto}
+  .modal-backdrop{padding:10px!important}
+  .modal-shell{padding:1rem!important;border-radius:1.25rem!important}
+  #foodModal>.modal-shell{padding:0!important}
+  #foodModal input,#foodModal select{min-width:0;max-width:100%;font-size:14px}
   #adminView>.flex:first-child{margin-right:-.8rem;padding-right:.8rem}
+  #adminView>.flex:first-child>div:last-child{display:flex;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;max-width:100%}
+  #adminView>.flex:first-child>div:last-child>button{flex:0 0 auto}
   #adminMenuSection .overflow-x-auto,#adminHistorySection .overflow-x-auto{margin:0 -1rem;padding:0 1rem}
   #adminView table{font-size:.75rem}
   #syncBadge{bottom:calc(.5rem + env(safe-area-inset-bottom))}
@@ -782,7 +792,8 @@ header>div>div:last-child{min-width:0}
       <p id="parcelFeeStatus" class="text-xs text-slate-500 mt-2"></p>
     </div>
     <div class="bg-white rounded-2xl border p-4 md:p-5">
-      <div class="flex items-center justify-between mb-4"><div><h3 class="text-xl font-black">Menu & Stock</h3><p class="text-sm text-slate-500">Edit food, upload images, remove food and update quantity.</p></div><button id="ownerAddFood" class="px-3 py-2 rounded-xl bg-orange-500 text-white font-bold text-sm">+ Add Food</button></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4"><div><h3 class="text-xl font-black">Menu & Stock</h3><p class="text-sm text-slate-500">Edit food, expiry dates/hours, images, and stock (First-Come-First-Serve).</p></div><button id="ownerAddFood" class="px-3 py-2 rounded-xl bg-orange-500 text-white font-bold text-sm">+ Add Food</button></div>
+      <div id="ownerExpiryBanner" class="hidden mb-4"></div>
       <div id="ownerMenu" class="space-y-2"></div>
     </div>
 </main>
@@ -814,14 +825,15 @@ header>div>div:last-child{min-width:0}
       </div>
 
       <div class="bg-white rounded-2xl border p-4 md:p-5">
-        <div class="flex items-center justify-between mb-4">
-          <div><h3 class="text-xl font-black">Menu & Food Availability</h3><p class="text-sm text-slate-500">Update price, stock quantity and availability.</p></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div><h3 class="text-xl font-black">Menu & Food Availability</h3><p class="text-sm text-slate-500">Update price, stock quantity, expiry tracking, and availability.</p></div>
           <button id="addFoodBtn" class="px-3 py-2 rounded-xl bg-orange-500 text-white font-bold text-sm">+ Add Food</button>
         </div>
+        <div id="adminExpiryBanner" class="hidden mb-4"></div>
         <div class="overflow-x-auto">
-          <table class="w-full text-sm min-w-[720px]">
+          <table class="w-full text-sm min-w-[780px]">
             <thead><tr class="border-b text-left text-slate-500">
-              <th class="py-3">Food</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Action</th>
+              <th class="py-3">Food</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Expiry (Private)</th><th>Action</th>
             </tr></thead>
             <tbody id="adminMenuTable"></tbody>
           </table>
@@ -1045,10 +1057,13 @@ header>div>div:last-child{min-width:0}
     </div>
   </div>
 
-  <div id="foodModal" class="fixed inset-0 z-[70] hidden modal-backdrop grid place-items-center p-4">
-    <div class="modal-shell bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl pop">
-      <div class="flex items-center justify-between mb-4"><h3 id="foodModalTitle" class="text-xl font-black">Add Food</h3><button id="foodModalClose" class="w-9 h-9 rounded-xl bg-slate-100">×</button></div>
-      <div class="space-y-3">
+  <div id="foodModal" class="fixed inset-0 z-[70] hidden modal-backdrop grid place-items-center p-3 sm:p-4">
+    <div class="modal-shell bg-white rounded-3xl max-w-md w-full shadow-2xl pop flex flex-col max-h-[90vh] overflow-hidden">
+      <div class="flex items-center justify-between px-5 pt-5 pb-3 border-b shrink-0">
+        <h3 id="foodModalTitle" class="text-xl font-black">Add Food</h3>
+        <button id="foodModalClose" type="button" class="w-9 h-9 rounded-xl bg-slate-100">×</button>
+      </div>
+      <div id="foodModalBody" class="px-5 py-4 overflow-y-auto flex-1 space-y-3">
         <input id="foodName" class="w-full border rounded-xl px-3 py-2" placeholder="Food name">
         <select id="foodCat" class="w-full border rounded-xl px-3 py-2"><option>Meals</option><option>Snacks</option><option>Beverages</option></select>
         <label id="foodShopField" class="hidden text-sm font-bold">Canteen
@@ -1057,10 +1072,69 @@ header>div>div:last-child{min-width:0}
         <div class="grid grid-cols-2 gap-3"><input id="foodPrice" type="number" class="border rounded-xl px-3 py-2" placeholder="Price ₹"><input id="foodStock" type="number" class="border rounded-xl px-3 py-2" placeholder="Stock count"></div>
         <input id="foodTime" class="w-full border rounded-xl px-3 py-2" placeholder="Prep time e.g. 5 min">
         <div class="border border-orange-200 rounded-xl p-3 bg-orange-50"><label class="text-sm font-bold">🔥 Clearance sale <span class="font-normal text-slate-500">(optional)</span></label>
-          <div class="grid grid-cols-2 gap-3 mt-2"><input id="foodSalePct" type="number" min="0" max="90" step="1" class="border rounded-xl px-3 py-2 bg-white" placeholder="Discount % (empty = no sale)" aria-label="Clearance discount percent"><input id="foodSaleUntil" type="datetime-local" class="border rounded-xl px-3 py-2 bg-white" aria-label="Clearance sale ends at"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2"><input id="foodSalePct" type="number" min="0" max="90" step="1" class="border rounded-xl px-3 py-2 bg-white" placeholder="Discount % (empty = no sale)" aria-label="Clearance discount percent"><input id="foodSaleUntil" type="datetime-local" class="border rounded-xl px-3 py-2 bg-white" aria-label="Clearance sale ends at"></div>
           <p class="text-xs text-slate-500 mt-2">Students see the old price crossed out. Leave the end time empty to run the sale until you clear the discount.</p></div>
+        <div class="border border-emerald-200 rounded-xl p-3 bg-emerald-50/70 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <label class="text-sm font-bold text-slate-800">⏳ Expiry &amp; Storage <span class="font-normal text-xs text-slate-500">(Owner &amp; Admin only)</span></label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label class="block text-xs font-bold text-slate-600">Food Type / Storage
+              <select id="foodStorageType" class="mt-1 w-full border rounded-xl px-2.5 py-2 text-xs bg-white font-semibold">
+                <option value="quick">🍲 Quick-spoil (Fresh / same day)</option>
+                <option value="store">🥤 Storable / Long-use (Beverages)</option>
+              </select>
+            </label>
+            <label class="block text-xs font-bold text-slate-600">Expiry Tracking
+              <select id="foodExpiryMode" class="mt-1 w-full border rounded-xl px-2.5 py-2 text-xs bg-white font-semibold">
+                <option value="none">No expiry</option>
+                <option value="hours">Hours / Days timer</option>
+                <option value="date">Exact Date &amp; Time</option>
+              </select>
+            </label>
+          </div>
+          <div id="foodExpiryHoursBox" class="hidden space-y-2">
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-exp-hrs="4" class="px-2 py-1 rounded-lg bg-white border text-xs font-bold">4h</button>
+              <button type="button" data-exp-hrs="8" class="px-2 py-1 rounded-lg bg-white border text-xs font-bold">8h</button>
+              <button type="button" data-exp-hrs="12" class="px-2 py-1 rounded-lg bg-white border text-xs font-bold">12h</button>
+              <button type="button" data-exp-hrs="24" class="px-2 py-1 rounded-lg bg-white border text-xs font-bold">24h</button>
+              <button type="button" data-exp-hrs="48" class="px-2 py-1 rounded-lg bg-white border text-xs font-bold">2 days</button>
+              <button type="button" data-exp-hrs="72" class="px-2 py-1 rounded-lg bg-white border text-xs font-bold">3 days</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="foodExpiryHours" type="number" min="1" step="1" class="border rounded-xl px-3 py-2 bg-white text-sm" placeholder="e.g. 6" aria-label="Expiry duration">
+              <select id="foodExpiryUnit" class="border rounded-xl px-3 py-2 bg-white text-sm font-semibold" aria-label="Expiry duration unit">
+                <option value="hours">Hours</option>
+                <option value="days">Days</option>
+              </select>
+            </div>
+          </div>
+          <div id="foodExpiryDateBox" class="hidden space-y-1.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="block text-[11px] font-bold text-slate-600">Expiry Date
+                <input id="foodExpiryDate" type="date" class="mt-1 w-full border rounded-xl px-2.5 py-2 bg-white text-sm">
+              </label>
+              <label class="block text-[11px] font-bold text-slate-600">Expiry Time (optional)
+                <input id="foodExpiryTime" type="time" class="mt-1 w-full border rounded-xl px-2.5 py-2 bg-white text-sm">
+              </label>
+            </div>
+            <p class="text-[11px] text-slate-500">Leave time empty for 11:59 PM on that expiry date.</p>
+          </div>
+          <p id="foodExpiryPreview" class="text-[11px] font-bold text-emerald-800"></p>
+          <div id="foodBatchWrap" class="hidden pt-2 border-t border-emerald-200 space-y-1.5">
+            <p id="foodBatchSummary" class="text-[11px] text-slate-600"></p>
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+              <input id="foodAddBatch" type="checkbox">
+              <span>Add stock &amp; expiry as a new batch (First-Come-First-Serve)</span>
+            </label>
+          </div>
+          <p class="text-[11px] text-slate-500">Never shown to students. Alerts owner &amp; admin before expiry and auto-removes when expired.</p>
+        </div>
         <div class="border rounded-xl p-3"><label class="text-sm font-bold">Food Image</label><input id="foodImage" type="file" accept="image/*" class="w-full mt-2 text-sm"><img id="foodImagePreview" class="hidden mt-3 w-full h-32 object-cover rounded-xl"></div>
-        <button id="saveFood" class="w-full py-3 rounded-xl bg-slate-900 text-white font-black">Save Food</button>
+      </div>
+      <div class="px-5 pb-5 pt-3 border-t bg-white shrink-0">
+        <button id="saveFood" type="button" class="w-full py-3 rounded-xl bg-slate-900 text-white font-black">Save Food</button>
       </div>
     </div>
   </div>
@@ -1174,7 +1248,7 @@ header>div>div:last-child{min-width:0}
   </div>
 
 <script>
-/* ===== Clearance sale helpers: a food item can carry salePct (1-90) and optional saleUntil (ms epoch) ===== */
+/* ===== Clearance sale + Expiry, FIFO/FEFO Batch & Spoilage helpers (Expiry is private to Owner & Admin) ===== */
 function saleOn(x){var p=Number(x&&x.salePct)||0;if(p<=0||p>90)return false;var u=Number(x.saleUntil)||0;return !u||u>Date.now();}
 function effPrice(x){var base=Number(x&&x.price)||0;return saleOn(x)?Math.max(1,Math.round(base*(100-Number(x.salePct))/100)):base;}
 function saleEndsText(x){var u=Number(x&&x.saleUntil)||0;if(!u)return '';var d=new Date(u),t=new Date(),same=d.toDateString()===t.toDateString();
@@ -1188,14 +1262,304 @@ function priceBlock(x){
 function adminPriceText(x){return saleOn(x)?'₹'+effPrice(x)+' (was ₹'+x.price+', '+Number(x.salePct)+'% off 🔥)':'₹'+x.price;}
 function saleInputValue(ms){ms=Number(ms)||0;if(!ms)return '';var d=new Date(ms),p=function(n){return String(n).padStart(2,'0');};
  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());}
-function resetSaleFields(){var a=document.getElementById('foodSalePct'),b=document.getElementById('foodSaleUntil');if(a)a.value='';if(b)b.value='';}
-document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#ownerAddFood,#addFoodBtn'))setTimeout(resetSaleFields,0);},true);
-/* when a sale ends (or starts) while the page is open, repaint prices without a refresh */
-(function(){var last='';setInterval(function(){try{
+
+function defaultStorageType(cat,name){
+ var s=String(name||'').toLowerCase(),c=String(cat||'').toLowerCase();
+ if(c==='beverages'||/\b(cola|soda|juice|water|bottle|can|biscuit|chips|pack|tetra)\b/.test(s))return 'store';
+ return 'quick';
+}
+function sortBatchesFEFO(list){
+ return (Array.isArray(list)?list:[])
+  .filter(function(b){return b&&Number(b.qty||0)>0;})
+  .map(function(b,idx){return {batchId:String(b.batchId||('b-'+(b.addedAt||Date.now())+'-'+idx)),qty:Math.max(0,Number(b.qty||0)),addedAt:Number(b.addedAt||0)||Date.now(),expiresAt:Number(b.expiresAt||0),storageType:b.storageType||'quick'};})
+  .sort(function(a,b){
+   var ae=a.expiresAt>0?a.expiresAt:9e15, be=b.expiresAt>0?b.expiresAt:9e15;
+   if(ae!==be)return ae-be;
+   return a.addedAt-b.addedAt; // First-Come-First-Serve
+  });
+}
+function syncItemFromBatches(x){
+ if(!x)return x;
+ if(Array.isArray(x.batches)&&x.batches.length){
+  x.batches=sortBatchesFEFO(x.batches);
+  var tot=x.batches.reduce(function(s,b){return s+Number(b.qty||0);},0);
+  x.qty=tot;x.stock=tot;
+  var timed=x.batches.find(function(b){return b.expiresAt>0;});
+  x.expiresAt=timed?timed.expiresAt:0;
+ }
+ return x;
+}
+function deductFoodStockFIFO(food,qty){
+ qty=Math.max(0,Number(qty||0));
+ if(!food||!qty)return;
+ if(Array.isArray(food.batches)&&food.batches.length){
+  food.batches=sortBatchesFEFO(food.batches);
+  var left=qty;
+  for(var i=0;i<food.batches.length&&left>0;i++){
+   var take=Math.min(left,food.batches[i].qty);
+   food.batches[i].qty-=take;
+   left-=take;
+  }
+  food.batches=food.batches.filter(function(b){return b.qty>0;});
+  if(food.batches.length){syncItemFromBatches(food);return;}
+ }
+ food.qty=Math.max(0,Number(food.qty||0)-qty);
+ food.stock=food.qty;
+}
+function restoreFoodStockFIFO(food,qty){
+ qty=Math.max(0,Number(qty||0));
+ if(!food||!qty)return;
+ if(Array.isArray(food.batches)&&food.batches.length){
+  food.batches=sortBatchesFEFO(food.batches);
+  food.batches[0].qty+=qty;
+  syncItemFromBatches(food);
+  return;
+ }
+ food.qty=Math.max(0,Number(food.qty||0)+qty);
+ food.stock=food.qty;
+}
+function fmtLeftMs(ms){
+ if(ms<=0)return 'Expired';
+ var mins=Math.ceil(ms/60000);
+ if(mins<60)return mins+'m left';
+ var hrs=Math.floor(mins/60),remM=mins%60;
+ if(hrs<48)return hrs+'h'+(remM?' '+remM+'m':'')+' left';
+ var days=Math.floor(hrs/24),remH=hrs%24;
+ return days+'d'+(remH?' '+remH+'h':'')+' left';
+}
+function fmtExpStamp(ms){
+ if(!ms)return '';
+ var d=new Date(ms),now=new Date();
+ var same=d.toDateString()===now.toDateString();
+ return (same?'Today ':d.toLocaleDateString('en-IN',{day:'numeric',month:'short'}))+' '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+}
+function expiryMeta(x,now){
+ now=now||Date.now();
+ var st=x&&(x.storageType==='store'||x.storageType==='quick')?x.storageType:defaultStorageType(x&&x.cat,x&&x.name);
+ var exp=Number(x&&x.expiresAt)||0;
+ if(x&&Array.isArray(x.batches)&&x.batches.length){
+  var b=sortBatchesFEFO(x.batches).find(function(k){return k.expiresAt>0;});
+  if(b)exp=b.expiresAt;
+ }
+ if(!exp)return {state:'none',expiresAt:0,remMs:Infinity,storageType:st,leftText:'',stamp:'',batches:(x&&Array.isArray(x.batches)?x.batches.length:0)};
+ var rem=exp-now;
+ if(rem<=0)return {state:'expired',expiresAt:exp,remMs:0,storageType:st,leftText:'Expired',stamp:fmtExpStamp(exp),batches:(x&&Array.isArray(x.batches)?x.batches.length:0)};
+ var span=(Number(x&&x.expirySetAt)>0&&exp>Number(x.expirySetAt))?(exp-Number(x.expirySetAt)):rem;
+ var warnMs=(st==='store'&&span>48*3600000)?Math.min(3*86400000,Math.round(span*0.25)):Math.min(2*3600000,Math.max(900000,Math.round(span*0.25)));
+ return {
+  state:rem<=warnMs?'soon':'fresh',
+  expiresAt:exp,
+  remMs:rem,
+  storageType:st,
+  leftText:fmtLeftMs(rem),
+  stamp:fmtExpStamp(exp),
+  batches:(x&&Array.isArray(x.batches)?x.batches.length:0)
+ };
+}
+function isFoodExpired(x,now){
+ now=now||Date.now();
+ if(!x)return false;
+ if(Array.isArray(x.batches)&&x.batches.length){
+  var valid=x.batches.filter(function(b){return b&&Number(b.qty||0)>0&&(!b.expiresAt||b.expiresAt>now);});
+  return valid.length===0;
+ }
+ var exp=Number(x.expiresAt)||0;
+ return exp>0&&exp<=now;
+}
+/* Badge shown strictly to Owners & Admin — NEVER call in Student UI */
+function adminExpiryBadge(x){
+ var m=expiryMeta(x);
+ var kindTag=m.storageType==='store'?'<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 font-bold text-[10px]">🥤 Storable</span>':'<span class="px-1.5 py-0.5 rounded bg-orange-50 text-orange-700 font-bold text-[10px]">🍲 Quick-spoil</span>';
+ var batchTag=m.batches>1?'<span class="px-1.5 py-0.5 rounded bg-purple-50 text-purple-700 font-bold text-[10px]">'+m.batches+' batches (FEFO)</span>':'';
+ if(m.state==='none')return '<div class="flex flex-wrap gap-1 mt-1">'+kindTag+batchTag+'</div>';
+ if(m.state==='expired')return '<div class="flex flex-wrap gap-1 mt-1"><span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-black text-[10px]">⛔ Expired</span>'+kindTag+batchTag+'</div>';
+ if(m.state==='soon')return '<div class="flex flex-wrap gap-1 mt-1"><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-black text-[10px]">⚠️ Near expiry: '+m.leftText+' ('+m.stamp+')</span>'+kindTag+batchTag+'</div>';
+ return '<div class="flex flex-wrap gap-1 mt-1"><span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold text-[10px]">⏳ '+m.leftText+' ('+m.stamp+')</span>'+kindTag+batchTag+'</div>';
+}
+function sortForOwnerAdmin(list){
+ return (Array.isArray(list)?list.slice():[]).sort(function(a,b){
+  var ma=expiryMeta(a),mb=expiryMeta(b);
+  var rank=function(m){return m.state==='soon'?0:m.state==='fresh'?1:2;};
+  if(rank(ma)!==rank(mb))return rank(ma)-rank(mb);
+  if(ma.expiresAt&&mb.expiresAt&&ma.expiresAt!==mb.expiresAt)return ma.expiresAt-mb.expiresAt;
+  if(ma.storageType!==mb.storageType)return ma.storageType==='quick'?-1:1;
+  return 0;
+ });
+}
+function pushOwnerAdminAlert(food,title,msg,prefix){
+ try{
+  if(typeof notifications==='undefined'||!Array.isArray(notifications))return;
+  var idBase=prefix+'-'+String(food.id)+'-'+String(food.expiresAt||'x');
+  var targets=[];
+  if(food.ownerId)targets.push({recipientId:String(food.ownerId),recipientRole:'owner'});
+  targets.push({recipientId:'admin',recipientRole:'admin'});
+  var now=new Date(),timeStr=now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  targets.forEach(function(t){
+   var nid=idBase+'-'+t.recipientRole;
+   if(notifications.some(function(n){return String(n.id)===nid;}))return;
+   notifications.unshift({id:nid,recipientId:t.recipientId,recipientRole:t.recipientRole,type:'expiry',title:title,message:msg,body:msg,shopName:food.shopName||'Main Canteen',read:false,createdAt:now,time:timeStr});
+  });
+ }catch(e){}
+}
+function sweepExpiredFoods(allowPersist){
+ try{
+  if(typeof menu==='undefined'||!Array.isArray(menu))return false;
+  var now=Date.now(),removed=[],dirty=false,nearChanged=false;
+  for(var i=menu.length-1;i>=0;i--){
+   var x=menu[i];if(!x)continue;
+   if(Array.isArray(x.batches)&&x.batches.length){
+    var beforeLen=x.batches.length,expiredBatchQty=0;
+    x.batches.forEach(function(b){if(b&&b.expiresAt>0&&b.expiresAt<=now)expiredBatchQty+=Number(b.qty||0);});
+    x.batches=x.batches.filter(function(b){return b&&Number(b.qty||0)>0&&(!b.expiresAt||b.expiresAt>now);});
+    if(x.batches.length!==beforeLen){
+     dirty=true;
+     if(x.batches.length>0){
+      syncItemFromBatches(x);
+      pushOwnerAdminAlert(x,'Expired batch removed',expiredBatchQty+' × '+x.name+' batch expired and was auto-removed (remaining served FIFO).','expbatch');
+      continue;
+     }
+    }
+   }
+   if(isFoodExpired(x,now)){
+    removed.push(x.name);
+    pushOwnerAdminAlert(x,'Expired item auto-removed',x.name+' passed its expiry time and was automatically removed from the menu.','expdel');
+    menu.splice(i,1);
+    dirty=true;
+    continue;
+   }
+   var m=expiryMeta(x,now);
+   if(m.state==='soon'){
+    var aKey=String(x.id)+':'+m.expiresAt;
+    if(x.nearAlertKey!==aKey){
+     x.nearAlertKey=aKey;nearChanged=true;
+     pushOwnerAdminAlert(x,'Food expiring soon: '+x.name,x.name+' ('+(x.shopName||'Canteen')+') expires in '+m.leftText+'. Serve first or run clearance!','expsoon');
+    }
+   }
+  }
+  if(dirty&&Array.isArray(cart)&&cart.length){
+   var liveIds=new Set(menu.map(function(m){return String(m.id);}));
+   for(var c=cart.length-1;c>=0;c--){if(!liveIds.has(String(cart[c].id)))cart.splice(c,1);}
+  }
+  if(dirty||nearChanged){
+   if(typeof renderNotifications==='function')renderNotifications();
+   if(dirty){
+    if(typeof renderMenu==='function')renderMenu();
+    if(typeof renderCart==='function')renderCart();
+   }
+   if(typeof renderAdmin==='function')renderAdmin();
+   if(typeof renderOwner==='function')renderOwner();
+   if((typeof currentRole!=='undefined')&&(currentRole==='owner'||currentRole==='admin')&&removed.length){
+    showToast('🗑️ Auto-removed expired: '+removed.join(', '));
+   }
+   if(allowPersist&&(dirty||nearChanged)){
+    if(window.firebase&&firebase.auth&&firebase.auth().currentUser&&typeof window.saveState==='function')window.saveState(true);
+    else if(typeof saveStateLocally==='function')try{saveStateLocally();}catch(_){}
+   }
+  }
+  return dirty;
+ }catch(e){return false;}
+}
+function computeModalExpiryTs(){
+ var mode=document.getElementById('foodExpiryMode')?.value||'none';
+ if(mode==='hours'){
+  var n=Number(document.getElementById('foodExpiryHours')?.value||0);
+  if(!(n>0))return 0;
+  var unit=document.getElementById('foodExpiryUnit')?.value||'hours';
+  return Date.now()+n*(unit==='days'?86400000:3600000);
+ }
+ if(mode==='date'){
+  var d=document.getElementById('foodExpiryDate')?.value||'';
+  if(!d)return 0;
+  var t=document.getElementById('foodExpiryTime')?.value||'23:59';
+  var ts=new Date(d+'T'+t).getTime();
+  return Number.isFinite(ts)?ts:0;
+ }
+ return 0;
+}
+function updateFoodExpiryFormUI(){
+ var mode=document.getElementById('foodExpiryMode')?.value||'none';
+ var hb=document.getElementById('foodExpiryHoursBox'),db=document.getElementById('foodExpiryDateBox'),pv=document.getElementById('foodExpiryPreview');
+ if(hb)hb.classList.toggle('hidden',mode!=='hours');
+ if(db)db.classList.toggle('hidden',mode!=='date');
+ if(pv){
+  var ts=computeModalExpiryTs(),st=document.getElementById('foodStorageType')?.value||'quick';
+  if(mode==='none')pv.textContent=st==='store'?'Storable item (no expiry auto-removal set).':'Fresh item (set hours or date to auto-remove when spoiled).';
+  else if(!ts)pv.textContent='Enter '+ (mode==='hours'?'duration':'expiry date') +' above.';
+  else if(ts<=Date.now())pv.textContent='⚠️ Chosen expiry time is already in the past.';
+  else pv.textContent='Expires: '+fmtExpStamp(ts)+' ('+fmtLeftMs(ts-Date.now())+') • '+(st==='store'?'Storable':'Quick-spoil FIFO');
+ }
+}
+function resetFoodModalExtraFields(cat,name){
+ var a=document.getElementById('foodSalePct'),b=document.getElementById('foodSaleUntil');if(a)a.value='';if(b)b.value='';
+ var st=document.getElementById('foodStorageType'),em=document.getElementById('foodExpiryMode'),eh=document.getElementById('foodExpiryHours'),eu=document.getElementById('foodExpiryUnit'),ed=document.getElementById('foodExpiryDate'),et=document.getElementById('foodExpiryTime'),bw=document.getElementById('foodBatchWrap'),ab=document.getElementById('foodAddBatch');
+ if(st)st.value=defaultStorageType(cat||'Meals',name||'');
+ if(em)em.value='none';
+ if(eh)eh.value='';if(eu)eu.value='hours';
+ if(ed)ed.value='';if(et)et.value='';
+ if(bw)bw.classList.add('hidden');
+ if(ab)ab.checked=false;
+ updateFoodExpiryFormUI();
+}
+function populateFoodExpiryModal(x){
+ var st=document.getElementById('foodStorageType'),em=document.getElementById('foodExpiryMode'),eh=document.getElementById('foodExpiryHours'),eu=document.getElementById('foodExpiryUnit'),ed=document.getElementById('foodExpiryDate'),et=document.getElementById('foodExpiryTime'),bw=document.getElementById('foodBatchWrap'),bs=document.getElementById('foodBatchSummary'),ab=document.getElementById('foodAddBatch');
+ var defSt=(x&&(x.storageType==='store'||x.storageType==='quick'))?x.storageType:defaultStorageType(x&&x.cat,x&&x.name);
+ if(st)st.value=defSt;
+ var exp=Number(x&&x.expiresAt)||0;
+ if(x&&Array.isArray(x.batches)&&x.batches.length){
+  var activeB=sortBatchesFEFO(x.batches);
+  var firstTimed=activeB.find(function(b){return b.expiresAt>0;});
+  if(firstTimed)exp=firstTimed.expiresAt;
+  if(bw&&bs){
+   bw.classList.remove('hidden');
+   bs.textContent='Current FIFO queue ('+activeB.length+' batch'+(activeB.length>1?'es':'')+'): '+activeB.map(function(b,idx){return '#'+(idx+1)+' '+b.qty+' pcs'+(b.expiresAt?' ('+fmtExpStamp(b.expiresAt)+')':'');}).join(' → ');
+  }
+ }else if(bw&&bs&&x&&Number(x.qty||0)>0){
+  bw.classList.remove('hidden');
+  bs.textContent='Current stock: '+(x.qty||0)+' pcs'+(exp?' (exp '+fmtExpStamp(exp)+')':'')+'.';
+ }else if(bw){bw.classList.add('hidden');}
+ if(ab)ab.checked=false;
+ if(!exp){if(em)em.value='none';if(eh)eh.value='';if(ed)ed.value='';if(et)et.value='';}
+ else{
+  if(em)em.value='date';
+  var d=new Date(exp),p=function(n){return String(n).padStart(2,'0');};
+  if(ed)ed.value=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+  if(et)et.value=p(d.getHours())+':'+p(d.getMinutes());
+ }
+ updateFoodExpiryFormUI();
+}
+document.addEventListener('change',function(e){
+ if(!e.target)return;
+ if(e.target.id==='foodCat'&&!editingFoodId){
+  var st=document.getElementById('foodStorageType');
+  if(st)st.value=defaultStorageType(e.target.value,document.getElementById('foodName')?.value||'');
+ }
+ if(['foodStorageType','foodExpiryMode','foodExpiryHours','foodExpiryUnit','foodExpiryDate','foodExpiryTime'].indexOf(e.target.id)>=0){
+  updateFoodExpiryFormUI();
+ }
+});
+document.addEventListener('input',function(e){
+ if(e.target&&e.target.id==='foodExpiryHours')updateFoodExpiryFormUI();
+});
+document.addEventListener('click',function(e){
+ var preset=e.target.closest&&e.target.closest('[data-exp-hrs]');
+ if(preset){
+  var hrs=Number(preset.getAttribute('data-exp-hrs')||0);
+  var eh=document.getElementById('foodExpiryHours'),eu=document.getElementById('foodExpiryUnit'),em=document.getElementById('foodExpiryMode');
+  if(em)em.value='hours';
+  if(hrs>=48&&hrs%24===0){if(eu)eu.value='days';if(eh)eh.value=String(hrs/24);}
+  else{if(eu)eu.value='hours';if(eh)eh.value=String(hrs);}
+  updateFoodExpiryFormUI();
+  return;
+ }
+ if(e.target.closest&&e.target.closest('#ownerAddFood,#addFoodBtn'))setTimeout(function(){resetFoodModalExtraFields('Meals','');},0);
+},true);
+/* when a sale ends or food expires / approaches expiry while the page is open, update automatically */
+(function(){var lastSale='';setInterval(function(){try{
  if(typeof menu==='undefined'||!Array.isArray(menu))return;
+ sweepExpiredFoods(true);
  var sig=menu.map(function(x){return saleOn(x)?1:0;}).join('');
- if(last&&sig!==last){renderMenu();renderCart();if(typeof renderAdmin==='function')renderAdmin();if(typeof renderOwner==='function')renderOwner();}
- last=sig;}catch(e){}},20000);})();
+ if(lastSale&&sig!==lastSale){renderMenu();renderCart();if(typeof renderAdmin==='function')renderAdmin();if(typeof renderOwner==='function')renderOwner();}
+ lastSale=sig;}catch(e){}},20000);})();
 </script>
 <script>
 const menu = [
@@ -1261,6 +1625,14 @@ let orderHistory = [
  {token:'#CB-100',items:'1 × Veg Fried Rice',total:77,payment:'Campus Wallet',status:'Completed',time:'12:15 PM'}
 ];
 
+function expiryBannerHtml(list){
+ var soon=sortForOwnerAdmin(list).filter(function(x){var m=expiryMeta(x);return m.state==='soon'||m.state==='expired';});
+ if(!soon.length)return '';
+ return '<div class="rounded-2xl border border-amber-300 bg-amber-50 p-3 space-y-1.5">'
+  +'<p class="text-xs font-black text-amber-900">⚠️ Expiry Alert (Private — Owner &amp; Admin only): '+soon.length+' item'+(soon.length>1?'s need':' needs')+' immediate First-Come-First-Serve attention</p>'
+  +'<div class="flex flex-wrap gap-2">'+soon.map(function(x){var m=expiryMeta(x);return '<button type="button" onclick="editFood('+inlineArg(x.id)+')" class="px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-xs font-bold text-amber-900">'+escapeHtml(x.name)+' • '+m.leftText+'</button>';}).join('')+'</div>'
+  +'</div>';
+}
 function renderAdmin(){
  const stock=menu.reduce((a,x)=>a+(x.qty||0),0), low=menu.filter(x=>(x.qty||0)>0&&(x.qty||0)<=10).length, out=menu.filter(x=>(x.qty||0)<=0).length;
  setMotionText(document.getElementById('statItems'),menu.length);
@@ -1268,7 +1640,9 @@ function renderAdmin(){
  setMotionText(document.getElementById('statLow'),low);
  setMotionText(document.getElementById('statOut'),out);
  renderSpecialServices();
- document.getElementById('adminMenuTable').innerHTML=menu.map(x=>{
+ const ab=document.getElementById('adminExpiryBanner');
+ if(ab){const bh=expiryBannerHtml(menu);ab.innerHTML=bh;ab.classList.toggle('hidden',!bh);}
+ document.getElementById('adminMenuTable').innerHTML=sortForOwnerAdmin(menu).map(x=>{
    const q=x.qty||0, status=q===0?'Out of Stock':q<=10?'Low Stock':'In Stock';
    const cls=q===0?'text-red-600':q<=10?'text-amber-600':'text-emerald-600';
    return `<tr class="admin-menu-row border-b last:border-0">
@@ -1276,10 +1650,11 @@ function renderAdmin(){
      <td>${x.cat}</td><td>${adminPriceText(x)}</td>
      <td><input data-stock="${x.id}" type="number" min="0" value="${q}" class="w-20 border rounded-lg px-2 py-1"></td>
      <td><span class="stock-state ${cls} font-bold">${status}</span></td>
+     <td>${adminExpiryBadge(x)}</td>
      <td class="flex gap-1"><button onclick="editFood(${inlineArg(x.id)})" class="px-3 py-1.5 rounded-lg bg-slate-100 font-bold">Edit</button><button onclick="removeFood(${inlineArg(x.id)})" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold">Remove</button></td>
    </tr>`;
  }).join('');
- document.querySelectorAll('[data-stock]').forEach(inp=>inp.onchange=()=>{const x=menu.find(m=>m.id==inp.dataset.stock);x.qty=Math.max(0,+inp.value||0);renderAdmin();renderMenu();});
+ document.querySelectorAll('[data-stock]').forEach(inp=>inp.onchange=()=>{const x=menu.find(m=>m.id==inp.dataset.stock);x.qty=Math.max(0,+inp.value||0);x.stock=x.qty;if(Array.isArray(x.batches)&&x.batches.length){x.batches[0].qty=x.qty;x.batches.splice(1);syncItemFromBatches(x);}renderAdmin();renderOwner();renderMenu();});
  renderHistory();
 }
 function renderHistory(){
@@ -1299,12 +1674,14 @@ function editFood(id){
  document.getElementById('foodName').value=x.name; document.getElementById('foodCat').value=x.cat;
  document.getElementById('foodPrice').value=x.price; document.getElementById('foodStock').value=x.qty||0; document.getElementById('foodTime').value=x.time||'5 min';
  document.getElementById('foodSalePct').value=Number(x.salePct)>0?x.salePct:''; document.getElementById('foodSaleUntil').value=Number(x.salePct)>0?saleInputValue(x.saleUntil):'';
+ if(typeof populateFoodExpiryModal==='function')populateFoodExpiryModal(x);
  refreshFoodShopOptions(x.shopId);
  document.getElementById('foodShopField').classList.toggle('hidden',currentRole!=='admin');
  selectedFoodImage=x.image||'';
  document.getElementById('foodImage').value='';
  const prev=document.getElementById('foodImagePreview');
  if(selectedFoodImage){prev.src=selectedFoodImage;prev.classList.remove('hidden')}else{prev.removeAttribute('src');prev.classList.add('hidden')}
+ const mb=document.getElementById('foodModalBody');if(mb)mb.scrollTop=0;
  document.getElementById('foodModal').classList.remove('hidden');
 }
 function closeFoodModal(){document.getElementById('foodModal').classList.add('hidden');editingFoodId=null;}
@@ -1332,6 +1709,11 @@ function renderMenu(filter='All'){
 function add(id){
  const food=menu.find(item=>String(item.id)===String(id));
  if(!food||food.active===false)return false;
+ if(typeof isFoodExpired==='function'&&isFoodExpired(food)){
+  if(typeof sweepExpiredFoods==='function')sweepExpiredFoods(true);
+  alert('Sorry, '+food.name+' has expired and is no longer available.');
+  return false;
+ }
  const cartItem=cart.find(item=>String(item.id)===String(id));
  const limit=getStudentItemLimit(food);
  if((cartItem?cartItem.qty:0)>=limit){
@@ -1672,8 +2054,8 @@ async function cancelOrderByOwner(orderId){
             if(!foodId || quantity <= 0) return;
             const food = menu.find(entry => String(entry.id) === String(foodId));
             if(food){
-              food.qty = Math.max(0, Number(food.qty || 0) + quantity);
-              food.stock = food.qty;
+              if(typeof restoreFoodStockFIFO === 'function') restoreFoodStockFIFO(food, quantity);
+              else { food.qty = Math.max(0, Number(food.qty || 0) + quantity); food.stock = food.qty; }
             }
           });
         }
@@ -1695,8 +2077,8 @@ async function cancelOrderByOwner(orderId){
         if(!foodId || quantity <= 0) return;
         const food = menu.find(entry => String(entry.id) === String(foodId));
         if(food){
-          food.qty = Math.max(0, Number(food.qty || 0) + quantity);
-          food.stock = food.qty;
+          if(typeof restoreFoodStockFIFO === 'function') restoreFoodStockFIFO(food, quantity);
+          else { food.qty = Math.max(0, Number(food.qty || 0) + quantity); food.stock = food.qty; }
         }
       });
     }
@@ -2147,7 +2529,7 @@ function updatePortalNav(){
  if(role==='owner'){admin.classList.add('opacity-50');}
 }
 function renderOwner(){
- const shopMenu=menu.filter(isCurrentOwnersItem);
+ const shopMenu=sortForOwnerAdmin(menu.filter(isCurrentOwnersItem));
  const shopOrders=orders.filter(isCurrentOwnersOrder);
  const shopHistory=orderHistory.filter(isCurrentOwnersOrder);
  const title=document.querySelector('#ownerView h2');
@@ -2159,10 +2541,12 @@ function renderOwner(){
  setMotionText(document.getElementById('ownerStock'),stock);
  setMotionText(document.getElementById('ownerLow'),low);
  setMotionText(document.getElementById('ownerRevenue'),'₹'+shopHistory.filter(x=>!['Refunded','Cancelled'].includes(x.status)).reduce((a,x)=>a+x.total,0));
+ const ob=document.getElementById('ownerExpiryBanner');
+ if(ob){const bh=expiryBannerHtml(shopMenu);ob.innerHTML=bh;ob.classList.toggle('hidden',!bh);}
  document.getElementById('ownerMenu').innerHTML=shopMenu.map(x=>`<div class="management-card border rounded-xl p-3 flex flex-col lg:flex-row gap-3 lg:items-center justify-between">
    <div class="flex items-center gap-3 min-w-0">
-     ${x.image?`<img src="${x.image}" class="w-14 h-14 rounded-xl object-cover">`:`<span class="w-14 h-14 rounded-xl bg-orange-50 grid place-items-center text-2xl">${x.emoji||'🍽️'}</span>`}
-     <div><b>${x.name}</b><p class="text-xs text-slate-500">${x.cat} • ${adminPriceText(x)} • ${x.time||'5 min'}</p></div>
+     ${x.image?`<img src="${x.image}" class="w-14 h-14 rounded-xl object-cover shrink-0">`:`<span class="w-14 h-14 rounded-xl bg-orange-50 grid place-items-center text-2xl shrink-0">${x.emoji||'🍽️'}</span>`}
+     <div class="min-w-0"><b>${x.name}</b><p class="text-xs text-slate-500">${x.cat} • ${adminPriceText(x)} • ${x.time||'5 min'}</p>${adminExpiryBadge(x)}</div>
    </div>
    <div class="flex flex-wrap items-center gap-2">
      <span class="text-xs font-bold text-slate-500">Qty</span>
@@ -2174,7 +2558,7 @@ function renderOwner(){
  </div>`).join('');
  document.querySelectorAll('[data-owner-stock]').forEach(inp=>inp.onchange=()=>{
    const x=menu.find(m=>m.id==inp.dataset.ownerStock);
-   if(x&&isCurrentOwnersItem(x)){x.qty=Math.max(0,+inp.value||0);renderOwner();renderAdmin();renderMenu();}
+   if(x&&isCurrentOwnersItem(x)){x.qty=Math.max(0,+inp.value||0);x.stock=x.qty;if(Array.isArray(x.batches)&&x.batches.length){x.batches[0].qty=x.qty;x.batches.splice(1);syncItemFromBatches(x);}renderOwner();renderAdmin();renderMenu();}
  });
 
 }
@@ -2276,7 +2660,10 @@ refreshFoodShopOptions(currentUser?.shopId||'main-canteen');document.getElementB
 selectedFoodImage='';
 document.getElementById('foodImage').value='';
 document.getElementById('foodImagePreview').removeAttribute('src');
-document.getElementById('foodImagePreview').classList.add('hidden');['foodName','foodPrice','foodStock','foodTime'].forEach(id=>document.getElementById(id).value='');document.getElementById('foodCat').value='Meals';document.getElementById('foodModal').classList.remove('hidden')};
+document.getElementById('foodImagePreview').classList.add('hidden');['foodName','foodPrice','foodStock','foodTime'].forEach(id=>document.getElementById(id).value='');document.getElementById('foodCat').value='Meals';
+if(typeof resetFoodModalExtraFields==='function')resetFoodModalExtraFields('Meals','');
+const mb=document.getElementById('foodModalBody');if(mb)mb.scrollTop=0;
+document.getElementById('foodModal').classList.remove('hidden')};
 
 
 function openAdminSection(section){
@@ -2382,7 +2769,10 @@ refreshFoodShopOptions('main-canteen');document.getElementById('foodShopField').
 selectedFoodImage='';
 document.getElementById('foodImage').value='';
 document.getElementById('foodImagePreview').removeAttribute('src');
-document.getElementById('foodImagePreview').classList.add('hidden');['foodName','foodPrice','foodStock','foodTime'].forEach(id=>document.getElementById(id).value='');document.getElementById('foodCat').value='Meals';document.getElementById('foodModal').classList.remove('hidden')};
+document.getElementById('foodImagePreview').classList.add('hidden');['foodName','foodPrice','foodStock','foodTime'].forEach(id=>document.getElementById(id).value='');document.getElementById('foodCat').value='Meals';
+if(typeof resetFoodModalExtraFields==='function')resetFoodModalExtraFields('Meals','');
+const mb=document.getElementById('foodModalBody');if(mb)mb.scrollTop=0;
+document.getElementById('foodModal').classList.remove('hidden')};
 document.getElementById('foodModalClose').onclick=closeFoodModal;
 document.getElementById('foodImage').onchange=e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{selectedFoodImage=r.result;const prev=document.getElementById('foodImagePreview');prev.src=selectedFoodImage;prev.classList.remove('hidden')};r.readAsDataURL(file)};
 document.getElementById('saveFood').onclick=()=>{
@@ -2403,6 +2793,7 @@ const KEY='campusbite_v1';
 function saveState(){try{localStorage.setItem(KEY,JSON.stringify({menu,orders,orderHistory,purchaseStore,reviews,reports,admins,students,owners,parcelFee,specialServiceWindows,notifications,favs:[...favs]}))}catch(e){}}
 function saveStateLocally(){localStorage.setItem(KEY,JSON.stringify({menu,orders,orderHistory,purchaseStore,reviews,reports,admins,students,owners,parcelFee,specialServiceWindows,notifications,favs:[...favs]}));}
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){menu.splice(0,menu.length,...s.menu);orders=s.orders;orderHistory=s.orderHistory;purchaseStore.push(...s.purchaseStore);reviews=s.reviews;reports=s.reports;if(Array.isArray(s.admins))admins=s.admins;students=s.students;if(Array.isArray(s.owners))owners=mergeOwnerProfiles(s.owners);parcelFee=s.parcelFee;specialServiceWindows=s.specialServiceWindows;notifications=s.notifications;(s.favs||[]).forEach(f=>favs.add(f));}}catch(e){}
+if(typeof sweepExpiredFoods==='function')sweepExpiredFoods(false);
 orders.forEach(o=>{if(!orderHistory.some(h=>h.token===o.token))orderHistory.push({...o,payment:'Campus Wallet',time:'12:20 PM'});});
 
 /* strip < > " from typed text so nothing can inject HTML */
@@ -2559,6 +2950,7 @@ function renderMenu(filter){
  const boughtCount=x=>frequencyMap.get(String(x.name||'').trim().toLowerCase())||0;
  const list=menu.filter(x=>
   x.active!==false&&
+  !(typeof isFoodExpired==='function'&&isFoodExpired(x))&&
   (selectedCanteen==='All'||canteenKey(x)===selectedCanteen)&&
   (currentCat==='All'||(currentCat==='Favorites'?favs.has(x.id):currentCat==='Clearance'?saleOn(x):x.cat===currentCat))&&
   (!q||String(x.name||'').toLowerCase().includes(q)||canteenKey(x).toLowerCase().includes(q))
@@ -2889,6 +3281,7 @@ showClosedNote();
       if(typeof d.parcelFee==='number')parcelFee=d.parcelFee;
       if(Array.isArray(d.specialServiceWindows))specialServiceWindows=d.specialServiceWindows;
       if(Array.isArray(d.notifications))notifications=d.notifications;
+      if(typeof sweepExpiredFoods==='function')sweepExpiredFoods(false);
       fbLastJSON=JSON.stringify(snapshot());
       refreshUI();
     }catch(e){console.error('Remote state error',e);status(false,'Data sync error');}
@@ -3026,19 +3419,65 @@ showClosedNote();
     }finally{btn.disabled=false;btn.textContent='Continue as '+({student:'Student Login',owner:'Shop Owner Login',admin:'Admin Login'}[loginRole]);}
   }
 
+  function toPortalEmail(username){
+    const v=String(username||'').trim().toLowerCase().replace(/\s+/g,'');
+    return v.includes('@')?v:(v+'@campusbite.app');
+  }
+  function toPortalUsername(raw){
+    const v=String(raw||'').trim();
+    return v.includes('@')?v.split('@')[0]:v;
+  }
+  async function syncUsersFromFirestore(){
+    if(!fbAuth.currentUser||currentRole!=='admin')return;
+    try{
+      const snap=await fbDb.collection('users').get();
+      const mapByRole={student:students,owner:owners,admin:admins};
+      const norm=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,'');
+      let changed=false;
+      snap.forEach(doc=>{
+        const d=doc.data()||{};
+        const r=['student','owner','admin'].includes(d.role)?d.role:'';
+        const list=mapByRole[r];if(!list)return;
+        const idx=list.findIndex(x=>(x.uid&&String(x.uid)===doc.id)||(d.username&&norm(x.username)===norm(d.username)));
+        const entry={
+          uid:doc.id,
+          id:d.id||doc.id,
+          name:d.name||d.username||'User',
+          username:d.username||(d.email?String(d.email).split('@')[0]:doc.id),
+          email:d.email||toPortalEmail(d.username||doc.id),
+          role:r,
+          active:d.active!==false
+        };
+        if(r==='student'&&d.className)entry.className=d.className;
+        if(r==='owner'){entry.shopId=d.shopId||'main-canteen';entry.shopName=d.shopName||'Main Canteen';}
+        if(idx>=0){
+          const prev=list[idx];
+          if(prev.uid!==entry.uid||prev.email!==entry.email||prev.active!==entry.active){
+            list[idx]=Object.assign({},prev,entry);delete list[idx].localOnly;delete list[idx].password;changed=true;
+          }
+        }else{
+          list.push(entry);changed=true;
+        }
+      });
+      if(changed){renderStudents();renderOwners();renderAdmins();}
+    }catch(e){console.warn('Could not sync users collection:',e);}
+  }
+  window.cbSyncUsersFromFirestore=syncUsersFromFirestore;
+
   /* Admin creates a real Firebase Auth account without logging the admin out. */
   async function createPortalAccount(role,name,username,password,className,shop=null){
     if(!fbAuth.currentUser||currentRole!=='admin')throw new Error('ADMIN_ONLY');
     if(!['student','owner','admin'].includes(role))throw new Error('INVALID_ROLE');
-    if(password.length<6)throw new Error('PASSWORD_SHORT');
-    const email=username.toLowerCase().replace(/\s+/g,'')+'@campusbite.app';
+    if(String(password||'').length<6)throw new Error('PASSWORD_SHORT');
+    const email=toPortalEmail(username);
+    const cleanUser=toPortalUsername(username)||email.split('@')[0];
     const secondaryName='CampusBiteAccountCreator';
     let app=firebase.apps.find(a=>a.name===secondaryName);
     if(!app)app=firebase.initializeApp(firebaseConfig,secondaryName);
     const auth2=app.auth();
     try{
       const cred=await auth2.createUserWithEmailAndPassword(email,password);
-      const profile={uid:cred.user.uid,id:Date.now(),name,username,email,role,active:true};
+      const profile={uid:cred.user.uid,id:Date.now(),name,username:cleanUser,email,role,active:true,createdAt:firebase.firestore.FieldValue.serverTimestamp()};
       if(role==='student')profile.className=className||'';
       if(role==='owner'){
         profile.shopId=shop?.id||'main-canteen';
@@ -3046,24 +3485,35 @@ showClosedNote();
       }
       await userRef(cred.user.uid).set(profile);
       await auth2.signOut();
-      return profile;
+      return {uid:profile.uid,id:profile.id,name:profile.name,username:profile.username,email:profile.email,role:profile.role,active:true,className:profile.className,shopId:profile.shopId,shopName:profile.shopName};
     }catch(e){try{await auth2.signOut();}catch(_){}throw e;}
   }
+  window.cbCreatePortalAccount=createPortalAccount;
 
   async function adminAddStudent(){
     const name=$('studentName').value.trim(),username=$('studentUsername').value.trim(),password=$('studentPassword').value.trim(),className=$('studentClass').value.trim();
     if(!name||!username||!password){alert('Please enter student name, username and password.');return;}
-    if(password.length<6){alert('Firebase passwords must contain at least 6 characters.');return;}
-    if(students.some(s=>s.username===username)){alert('Student username already exists.');return;}
+    const norm=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,'');
+    if(students.some(s=>norm(s.username)===norm(toPortalUsername(username)))){alert('Student username already exists.');return;}
     const btn=$('saveStudent');btn.disabled=true;btn.textContent='Creating account…';
     try{
+      if(!fbAuth.currentUser){
+        if(password.length<4){alert('Local password must contain at least 4 characters.');return;}
+        students.push({id:Date.now(),name,username:toPortalUsername(username),password,className,localOnly:true,active:true});
+        try{saveStateLocally();}catch(_){}
+        renderStudents();$('studentModal').classList.add('hidden');
+        ['studentName','studentUsername','studentPassword','studentClass'].forEach(id=>$(id).value='');
+        alert('Local student account created in this browser (Demo mode).\nLogin ID: '+toPortalUsername(username));
+        return;
+      }
+      if(password.length<6){alert('Firebase passwords must contain at least 6 characters.');return;}
       const profile=await createPortalAccount('student',name,username,password,className);
-      const safe={...profile};delete safe.password;students.push(safe);
+      students.push(profile);
       await saveState(true);renderStudents();$('studentModal').classList.add('hidden');
       ['studentName','studentUsername','studentPassword','studentClass'].forEach(id=>$(id).value='');
-      alert('Student account created.\nLogin ID: '+username+'\nPassword: the password you entered.');
+      alert('Student account created.\nLogin ID: '+profile.username+'\nPassword: the password you entered.');
     }catch(e){
-      if(e.code==='auth/email-already-in-use')alert('That username is already registered.');
+      if(e.code==='auth/email-already-in-use')alert('That username or email is already registered.');
       else if(e.message==='PASSWORD_SHORT')alert('Password must be at least 6 characters.');
       else alert('Could not create student: '+(e.message||'Unknown error'));
     }finally{btn.disabled=false;btn.textContent='Add Student';}
@@ -3073,51 +3523,75 @@ showClosedNote();
     const name=$('ownerName').value.trim(),shopName=$('ownerShopName').value.trim(),shopId=$('ownerShopId').value.trim().toLowerCase(),username=$('ownerUsername').value.trim(),password=$('ownerPassword').value.trim();
     if(!name||!shopName||!shopId||!username||!password){alert('Fill all owner and canteen details.');return;}
     if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(shopId)){alert('Shop ID must contain lowercase letters, numbers, and single hyphens only.');return;}
-    if(password.length<6){alert('Firebase passwords must contain at least 6 characters.');return;}
-    if(owners.some(o=>o.username===username)){alert('Owner username already exists.');return;}
+    const norm=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,'');
+    if(owners.some(o=>norm(o.username)===norm(toPortalUsername(username)))){alert('Owner username already exists.');return;}
     const btn=$('saveOwner');btn.disabled=true;btn.textContent='Creating account…';
     try{
+      if(!fbAuth.currentUser){
+        if(password.length<4){alert('Local password must contain at least 4 characters.');return;}
+        owners.push({id:Date.now(),name,username:toPortalUsername(username),shopId,shopName,password,localOnly:true,active:true});
+        try{saveStateLocally();}catch(_){}
+        renderOwners();$('ownerModal').classList.add('hidden');
+        ['ownerName','ownerShopName','ownerShopId','ownerUsername','ownerPassword'].forEach(id=>$(id).value='');
+        alert('Local owner account created in this browser (Demo mode).\nLogin ID: '+toPortalUsername(username));
+        return;
+      }
+      if(password.length<6){alert('Firebase passwords must contain at least 6 characters.');return;}
       const profile=await createPortalAccount('owner',name,username,password,'',{id:shopId,name:shopName});
-      const safe={...profile};delete safe.password;owners.push(safe);
+      owners.push(profile);
       await saveState(true);renderOwners();$('ownerModal').classList.add('hidden');
       ['ownerName','ownerShopName','ownerShopId','ownerUsername','ownerPassword'].forEach(id=>$(id).value='');
-      alert('Owner account created.\nLogin ID: '+username+'\nPassword: the password you entered.');
+      alert('Owner account created.\nLogin ID: '+profile.username+'\nPassword: the password you entered.');
     }catch(e){
-      if(e.code==='auth/email-already-in-use')alert('That username is already registered.');
+      if(e.code==='auth/email-already-in-use')alert('That username or email is already registered.');
       else alert('Could not create owner: '+(e.message||'Unknown error'));
     }finally{btn.disabled=false;btn.textContent='Add Owner';}
   }
 
   async function adminAddAdmin(){
-    const name=$('adminName').value.trim(),username=$('adminUsername').value.trim(),password=$('adminPassword').value;
-    if(!name||!username||!password){alert('Please enter the administrator name, username and password.');return;}
-    if(password.length<6){alert('Firebase passwords must contain at least 6 characters.');return;}
-    const normalizedUsername=username.toLowerCase().replace(/\s+/g,'');
-    if(admins.some(admin=>String(admin.username||'').toLowerCase().replace(/\s+/g,'')===normalizedUsername)){
-      alert('An administrator with that username already exists.');
+    const name=$('adminName').value.trim(),username=$('adminUsername').value.trim(),password=$('adminPassword').value,confirmPw=$('adminPasswordConfirm')?$('adminPasswordConfirm').value:password;
+    if(!name||!username||!password){alert('Please enter the administrator name, login ID/email, and password.');return;}
+    if($('adminPasswordConfirm')&&password!==confirmPw){alert('The passwords do not match.');return;}
+    const cleanUser=toPortalUsername(username);
+    const normalizedUsername=cleanUser.toLowerCase().replace(/\s+/g,'');
+    const normalizedEmail=toPortalEmail(username);
+    if(admins.some(admin=>String(admin.username||'').toLowerCase().replace(/\s+/g,'')===normalizedUsername||(admin.email&&String(admin.email).toLowerCase()===normalizedEmail))){
+      alert('An administrator with that username or email already exists.');
       return;
     }
     const btn=$('saveAdmin');btn.disabled=true;btn.textContent='Creating account…';
     try{
-      const profile=await createPortalAccount('admin',name,username,password,'');
-      const safeProfile={...profile};delete safeProfile.password;admins.push(safeProfile);
-      renderAdmins();
-      $('adminModal').classList.add('hidden');
-      ['adminName','adminUsername','adminPassword'].forEach(id=>$(id).value='');
-      if(!await window.saveState(true)){
-        alert('Admin account created, but its listing could not be synced. Please reload and try syncing again.');
+      if(!fbAuth.currentUser){
+        if(password.length<4){alert('Local admin password must contain at least 4 characters.');return;}
+        admins.push({id:Date.now(),name,username:cleanUser,email:normalizedEmail,role:'admin',password,localOnly:true,active:true});
+        try{saveStateLocally();}catch(_){}
+        renderAdmins();
+        $('adminModal').classList.add('hidden');
+        ['adminName','adminUsername','adminPassword','adminPasswordConfirm'].forEach(id=>{const el=$(id);if(el)el.value='';});
+        alert('Local administrator account created in this browser (Demo mode).\nLogin ID: '+cleanUser);
         return;
       }
-      alert('Administrator account created. Login ID: '+username);
+      if(password.length<6){alert('Firebase passwords must contain at least 6 characters.');return;}
+      const profile=await createPortalAccount('admin',name,username,password,'');
+      admins.push(profile);
+      renderAdmins();
+      $('adminModal').classList.add('hidden');
+      ['adminName','adminUsername','adminPassword','adminPasswordConfirm'].forEach(id=>{const el=$(id);if(el)el.value='';});
+      if(!await window.saveState(true)){
+        alert('Admin account created in Firebase Auth, but the listing sync failed. Try refreshing.');
+        return;
+      }
+      alert('Administrator account created.\nLogin ID: '+profile.username+' ('+profile.email+')');
     }catch(error){
-      if(error.code==='auth/email-already-in-use')alert('That username is already registered in Firebase Authentication.');
+      if(error.code==='auth/email-already-in-use')alert('That username or email is already registered in Firebase Authentication.');
+      else if(error.code==='auth/invalid-email')alert('Enter a valid login ID or email address.');
       else if(error.message==='PASSWORD_SHORT')alert('Password must be at least 6 characters.');
       else alert('Could not create administrator: '+(error.message||'Unknown error'));
     }finally{btn.disabled=false;btn.textContent='Create Admin';}
   }
 
   async function disablePortalAccount(profile,collection){
-    if(!profile?.uid||currentRole!=='admin')return;
+    if(!profile?.uid||String(profile.uid).startsWith('demo-')||String(profile.uid).startsWith('local-')||currentRole!=='admin')return;
     try{await userRef(profile.uid).set({active:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});}catch(e){console.error(e);}
   }
 
@@ -3127,20 +3601,21 @@ showClosedNote();
   $('saveOwner').onclick=adminAddOwner;
   $('saveAdmin').onclick=adminAddAdmin;
 
-  const originalRemoveStudent=window.removeStudent;
   window.removeStudent=async function(id){
-    const s=students.find(x=>x.id===id);if(!s)return;
+    const s=window.cbFindAccount(students,id);if(!s)return;
     if(students.length<=1){alert('At least one student account must remain.');return;}
-    if(!confirm('Disable '+s.name+' from CampusBite?'))return;
+    if(!confirm('Disable & remove '+s.name+' from CampusBite?'))return;
     await disablePortalAccount(s,'students');
-    students=students.filter(x=>x.id!==id);renderStudents();await saveState(true);
+    students=students.filter(x=>x!==s);renderStudents();
+    if(fbAuth.currentUser)await saveState(true); else try{saveStateLocally();}catch(_){}
   };
-  const originalRemoveOwner=window.removeOwner;
   window.removeOwner=async function(id){
-    const o=owners.find(x=>x.id===id);if(!o)return;
-    if(!confirm('Disable '+o.name+' as a shop owner?'))return;
+    const o=window.cbFindAccount(owners,id);if(!o)return;
+    if(owners.length<=1){alert('At least one shop owner must remain.');return;}
+    if(!confirm('Disable & remove '+o.name+' as a shop owner?'))return;
     await disablePortalAccount(o,'owners');
-    owners=owners.filter(x=>x.id!==id);renderOwners();await saveState(true);
+    owners=owners.filter(x=>x!==o);renderOwners();
+    if(fbAuth.currentUser)await saveState(true); else try{saveStateLocally();}catch(_){}
   };
 
   $('logoutBtn').onclick=async()=>{
@@ -3195,15 +3670,294 @@ showClosedNote();
     return value.includes('@') ? value : value.toLowerCase().replace(/\s+/g, '') + '@campusbite.app';
   }
 
-  const resetPwLocal = window.resetPw;
-  window.resetPw = async function(kind, id){
+  let resetModalState = null;
+  function setResetStatus(msg, tone){
+    const el = document.getElementById('resetPassStatus');
+    if(!el) return;
+    if(!msg){ el.classList.add('hidden'); el.textContent = ''; return; }
+    const cls = tone === 'ok'
+      ? 'text-xs font-semibold rounded-xl px-3 py-2 bg-emerald-50 text-emerald-700 border border-emerald-200'
+      : tone === 'warn'
+        ? 'text-xs font-semibold rounded-xl px-3 py-2 bg-amber-50 text-amber-800 border border-amber-200'
+        : 'text-xs font-semibold rounded-xl px-3 py-2 bg-red-50 text-red-700 border border-red-200';
+    el.className = cls;
+    el.textContent = msg;
+  }
+  function closeResetModal(){
+    const m = document.getElementById('adminPassResetModal');
+    if(m) m.classList.add('hidden');
+    resetModalState = null;
+  }
+  function openResetModal(kind, id){
     if(currentRole !== 'admin'){
       alert('Only an administrator can reset account passwords.');
       return;
     }
-    if(!['owner','student'].includes(kind)){alert('Only owner and student local passwords can be changed here.');return;}
-    if(resetPwLocal) resetPwLocal(kind, id);
-  };
+    if(!['student', 'owner', 'admin', 'self'].includes(kind)) return;
+    const norm = v => String(v || '').trim().toLowerCase().replace(/\s+/g, '');
+    let u = null, roleKind = kind === 'self' ? 'admin' : kind;
+    let isSelf = kind === 'self';
+    if(isSelf){
+      u = admins.find(x => (currentUser?.uid && x.uid && String(x.uid) === String(currentUser.uid)) || (currentUser?.username && norm(x.username) === norm(currentUser.username))) || null;
+    }else{
+      const list = kind === 'student' ? students : kind === 'owner' ? owners : admins;
+      u = window.cbFindAccount ? window.cbFindAccount(list, id) : list.find(x => String(x.uid || x.id || x.username) === String(id));
+      if(!u) return;
+      if(kind === 'admin' && currentUser && ((currentUser.uid && u.uid && String(u.uid) === String(currentUser.uid)) || (currentUser.username && norm(u.username) === norm(currentUser.username)))){
+        isSelf = true;
+      }
+    }
+    const targetName = isSelf ? (currentUser?.name || u?.name || 'Admin') : (u?.name || u?.username || 'User');
+    const targetUser = isSelf ? (currentUser?.username || u?.username || 'admin') : (u?.username || '');
+    const targetEmail = (isSelf ? (auth.currentUser?.email || currentUser?.email || u?.email) : (u?.email)) || (targetUser ? getAuthEmail(targetUser) : '');
+    const targetUid = isSelf ? (auth.currentUser?.uid || u?.uid || currentUser?.uid || '') : (u?.uid || '');
+    const isFb = !!(targetUid && !String(targetUid).startsWith('demo-') && !String(targetUid).startsWith('local-') && !(u && u.localOnly));
+
+    resetModalState = { kind, roleKind, isSelf, userObj: u, targetName, targetUser, targetEmail, targetUid, isFb };
+
+    const titleEl = document.getElementById('resetPassModalTitle');
+    const subEl = document.getElementById('resetPassModalSub');
+    if(titleEl) titleEl.textContent = isSelf ? 'Change My Admin Password' : ('Reset ' + ({ student: 'Student', owner: 'Shop Owner', admin: 'Admin' }[roleKind]) + ' Password');
+    if(subEl) subEl.textContent = targetName + ' (@' + targetUser + ') • ' + (isFb ? ('Firebase: ' + targetEmail) : 'Demo / Local browser account');
+
+    ['resetPassCur', 'resetPassNew', 'resetPassConfirm'].forEach(fid => {
+      const inp = document.getElementById(fid);
+      if(inp){ inp.value = ''; inp.type = 'password'; }
+    });
+    const visBtn = document.getElementById('resetPassToggleVis');
+    if(visBtn) visBtn.textContent = 'Show';
+    document.getElementById('resetPassCurWrap')?.classList.add('hidden');
+    document.getElementById('resetPassAltWrap')?.classList.add('hidden');
+    setResetStatus('', '');
+    const saveBtn = document.getElementById('saveResetPass');
+    if(saveBtn){ saveBtn.disabled = false; saveBtn.textContent = isSelf ? 'Update My Password' : 'Reset Password'; }
+    document.getElementById('adminPassResetModal')?.classList.remove('hidden');
+    document.getElementById('resetPassNew')?.focus();
+  }
+
+  document.getElementById('resetPassModalClose')?.addEventListener('click', closeResetModal);
+  document.getElementById('resetPassToggleVis')?.addEventListener('click', () => {
+    const newInp = document.getElementById('resetPassNew');
+    const cInp = document.getElementById('resetPassConfirm');
+    const curInp = document.getElementById('resetPassCur');
+    const btn = document.getElementById('resetPassToggleVis');
+    const nextType = newInp && newInp.type === 'password' ? 'text' : 'password';
+    [newInp, cInp, curInp].forEach(el => { if(el) el.type = nextType; });
+    if(btn) btn.textContent = nextType === 'text' ? 'Hide' : 'Show';
+  });
+
+  async function saveResetPasswordAction(){
+    if(!resetModalState || currentRole !== 'admin') return;
+    const st = resetModalState;
+    const curPw = (document.getElementById('resetPassCur')?.value || '');
+    const newPw = (document.getElementById('resetPassNew')?.value || '');
+    const confirmPw = (document.getElementById('resetPassConfirm')?.value || '');
+    const online = !!auth.currentUser;
+    const minLen = (online && (st.isFb || st.isSelf)) ? 6 : 4;
+    if(!newPw || newPw.length < minLen){
+      setResetStatus('Password must be at least ' + minLen + ' characters.', 'err');
+      return;
+    }
+    if(newPw !== confirmPw){
+      setResetStatus('The two new passwords do not match.', 'err');
+      return;
+    }
+
+    const btn = document.getElementById('saveResetPass');
+    if(btn){ btn.disabled = true; btn.textContent = 'Updating…'; }
+    setResetStatus('', '');
+
+    try {
+      // 1. Admin resetting HIS OWN password
+      if(st.isSelf && online){
+        try {
+          if(curPw){
+            const cred = firebase.auth.EmailAuthProvider.credential(auth.currentUser.email, curPw);
+            await auth.currentUser.reauthenticateWithCredential(cred);
+          }
+          await auth.currentUser.updatePassword(newPw);
+          if(st.userObj){ delete st.userObj.password; delete st.userObj.localOnly; }
+          if(typeof window.saveState === 'function') await window.saveState(true);
+          renderAdmins();
+          closeResetModal();
+          alert('Your administrator password has been updated in Firebase.');
+          return;
+        } catch(err){
+          if(err && err.code === 'auth/requires-recent-login'){
+            document.getElementById('resetPassCurWrap')?.classList.remove('hidden');
+            setResetStatus('For security verification, enter your current password above and click Update again.', 'warn');
+            document.getElementById('resetPassCur')?.focus();
+            return;
+          }
+          if(err && (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential' || err.code === 'auth/invalid-login-credentials')){
+            setResetStatus('Current password is incorrect.', 'err');
+            return;
+          }
+          throw err;
+        }
+      }
+
+      // 2. Demo / Local mode (or Demo Admin resetting self or local/demo user)
+      if(!online || (!st.isFb && (String(st.targetUid || '').startsWith('demo-') || ['student', 'owner', 'admin'].includes(String(st.targetUser || '').toLowerCase()) && !st.userObj?.uid))){
+        const list = st.roleKind === 'student' ? students : st.roleKind === 'owner' ? owners : admins;
+        let rec = st.userObj;
+        if(!rec && st.isSelf){
+          rec = { id: Date.now(), name: st.targetName || 'Admin', username: st.targetUser || 'admin', email: st.targetEmail || 'admin@campusbite.app', role: 'admin', localOnly: true, active: true };
+          list.push(rec);
+        }else if(!rec){
+          rec = { id: Date.now(), name: st.targetName, username: st.targetUser, role: st.roleKind, localOnly: true, active: true };
+          list.push(rec);
+        }
+        rec.password = newPw;
+        rec.localOnly = true;
+        rec.active = true;
+        try { saveStateLocally(); } catch(_) {}
+        renderStudents(); renderOwners(); renderAdmins();
+        closeResetModal();
+        alert('Local / demo password updated for @' + rec.username + ' in this browser.');
+        return;
+      }
+
+      // 3. Online Admin resetting Student / Owner / Other Admin via Cloud Function adminResetPassword
+      let fnErr = null;
+      if(window.CBFn && typeof CBFn.call === 'function'){
+        try {
+          const res = await CBFn.call('adminResetPassword', {
+            uid: st.targetUid,
+            email: st.targetEmail,
+            username: st.targetUser,
+            role: st.roleKind,
+            name: st.targetName,
+            className: st.userObj?.className || '',
+            shopId: st.userObj?.shopId || '',
+            shopName: st.userObj?.shopName || '',
+            newPassword: newPw
+          });
+          if(res && res.ok){
+            if(st.userObj){
+              st.userObj.uid = res.uid;
+              st.userObj.email = res.email || st.targetEmail;
+              st.userObj.active = true;
+              delete st.userObj.localOnly;
+              delete st.userObj.password;
+            }
+            if(typeof window.saveState === 'function') await window.saveState(true);
+            renderStudents(); renderOwners(); renderAdmins();
+            closeResetModal();
+            alert((res.created ? 'Missing account repaired and password set' : 'Firebase password reset successfully') + ' for @' + st.targetUser + '.');
+            return;
+          }
+        } catch(e){
+          fnErr = e;
+        }
+      }
+
+      // 4. Fallback if Cloud Function adminResetPassword is NOT deployed:
+      // 4a. If account had no Firebase Auth UID yet, try creating/linking its Firebase Auth user cleanly!
+      if(!st.isFb && typeof window.cbCreatePortalAccount === 'function'){
+        try {
+          const createdProf = await window.cbCreatePortalAccount(
+            st.roleKind,
+            st.targetName,
+            st.targetUser,
+            newPw,
+            st.userObj?.className || '',
+            st.roleKind === 'owner' ? { id: st.userObj?.shopId || 'main-canteen', name: st.userObj?.shopName || 'Main Canteen' } : null
+          );
+          if(st.userObj){
+            Object.assign(st.userObj, createdProf);
+            delete st.userObj.localOnly;
+            delete st.userObj.password;
+          }
+          if(typeof window.saveState === 'function') await window.saveState(true);
+          renderStudents(); renderOwners(); renderAdmins();
+          closeResetModal();
+          alert('Created & linked Firebase account for @' + createdProf.username + ' with your new password.');
+          return;
+        } catch(createErr){
+          if(!createErr || createErr.code !== 'auth/email-already-in-use') throw createErr;
+        }
+      }
+
+      // 4b. Account already exists in Firebase Auth & Cloud Function isn't deployed -> offer recovery tools!
+      const altWrap = document.getElementById('resetPassAltWrap');
+      const altHelp = document.getElementById('resetPassAltHelp');
+      const sendBtn = document.getElementById('resetPassSendEmailBtn');
+      const altInp = document.getElementById('resetPassAltUsername');
+      const hasRealEmail = st.targetEmail && !/@campusbite\.app$/i.test(st.targetEmail);
+      if(altWrap) altWrap.classList.remove('hidden');
+      if(sendBtn) sendBtn.classList.toggle('hidden', !hasRealEmail);
+      if(altInp){
+        const base = String(st.targetUser || 'user').replace(/[^a-zA-Z0-9._-]/g, '');
+        altInp.value = base + '2';
+      }
+      if(altHelp){
+        altHelp.textContent = 'Direct password overwrite requires deploying the adminResetPassword Cloud Function (functions/index.js). Until deployed, you can '
+          + (hasRealEmail ? 'send a password reset email OR ' : '')
+          + 'issue a fresh Login ID & Password below (automatically disables the locked login).';
+      }
+      setResetStatus((fnErr && fnErr.message) ? fnErr.message : 'Firebase Auth account already exists. Choose a recovery option below.', 'warn');
+    } catch(err){
+      console.error('Password reset error:', err);
+      setResetStatus(err && err.message ? err.message : 'Could not update password.', 'err');
+    } finally {
+      if(btn){ btn.disabled = false; btn.textContent = st.isSelf ? 'Update My Password' : 'Reset Password'; }
+    }
+  }
+
+  document.getElementById('saveResetPass')?.addEventListener('click', saveResetPasswordAction);
+  document.getElementById('resetPassSendEmailBtn')?.addEventListener('click', async () => {
+    if(!resetModalState || !resetModalState.targetEmail) return;
+    try {
+      await auth.sendPasswordResetEmail(resetModalState.targetEmail);
+      setResetStatus('Password reset email sent to ' + resetModalState.targetEmail + '.', 'ok');
+    } catch(e){
+      setResetStatus(e && e.message ? e.message : 'Could not send reset email.', 'err');
+    }
+  });
+  document.getElementById('resetPassReissueBtn')?.addEventListener('click', async () => {
+    if(!resetModalState || currentRole !== 'admin' || !auth.currentUser) return;
+    const st = resetModalState;
+    const newLogin = (document.getElementById('resetPassAltUsername')?.value || '').trim();
+    const newPw = (document.getElementById('resetPassNew')?.value || '');
+    const confirmPw = (document.getElementById('resetPassConfirm')?.value || '');
+    if(!newLogin){ setResetStatus('Enter a new Login ID first.', 'err'); return; }
+    if(!newPw || newPw.length < 6){ setResetStatus('Enter a new password (at least 6 characters) above.', 'err'); return; }
+    if(newPw !== confirmPw){ setResetStatus('The two new passwords do not match.', 'err'); return; }
+    const btn = document.getElementById('resetPassReissueBtn');
+    if(btn){ btn.disabled = true; btn.textContent = 'Creating…'; }
+    try {
+      const createdProf = await window.cbCreatePortalAccount(
+        st.roleKind,
+        st.targetName,
+        newLogin,
+        newPw,
+        st.userObj?.className || '',
+        st.roleKind === 'owner' ? { id: st.userObj?.shopId || 'main-canteen', name: st.userObj?.shopName || 'Main Canteen' } : null
+      );
+      if(st.targetUid && !String(st.targetUid).startsWith('demo-') && !String(st.targetUid).startsWith('local-')){
+        try { await db.collection('users').doc(st.targetUid).set({ active: false, replacedByUid: createdProf.uid, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }); } catch(_) {}
+      }
+      if(st.userObj){
+        Object.assign(st.userObj, createdProf);
+        delete st.userObj.localOnly;
+        delete st.userObj.password;
+      }else{
+        const targetList = st.roleKind === 'student' ? students : st.roleKind === 'owner' ? owners : admins;
+        targetList.push(createdProf);
+      }
+      if(typeof window.saveState === 'function') await window.saveState(true);
+      renderStudents(); renderOwners(); renderAdmins();
+      closeResetModal();
+      alert('Fresh Login Created!\nNew Login ID: ' + createdProf.username + '\nEmail: ' + createdProf.email + '\nPassword: ' + newPw);
+    } catch(e){
+      setResetStatus(e && e.code === 'auth/email-already-in-use' ? 'That Login ID is already taken. Try another one.' : (e.message || 'Could not create new login.'), 'err');
+    } finally {
+      if(btn){ btn.disabled = false; btn.textContent = 'Create Login'; }
+    }
+  });
+
+  window.resetPw = function(kind, id){ openResetModal(kind, id); };
 
   function normalizeFoodItem(raw, fallbackOwnerId = '', fallbackShopId = DEFAULT_SHOP.id, fallbackShopName = DEFAULT_SHOP.name){
     const food = raw || {};
@@ -3298,6 +4052,9 @@ showClosedNote();
         throw error;
       }
     }
+    if(currentRole === 'admin' && typeof window.cbSyncUsersFromFirestore === 'function'){
+      await window.cbSyncUsersFromFirestore();
+    }
     window.openNotificationOrder=async function(notificationId){
       const notification=notifications.find(item=>String(item.id)===String(notificationId));
       if(!notification)return;
@@ -3387,13 +4144,37 @@ showClosedNote();
     }
 
     const value = String(loginInput || '').trim();
-    const demo = (loginRole === 'student' && value === 'student' && password === '1234')
-      ? { username: 'student', name: 'Demo Student', role: 'student', uid: 'demo-student', shopId: DEFAULT_SHOP.id, shopName: DEFAULT_SHOP.name }
-      : (loginRole === 'owner' && value === 'owner' && password === 'owner123')
-        ? { username: 'owner', name: 'Main Canteen Owner', role: 'owner', uid: 'demo-owner', shopId: DEFAULT_SHOP.id, shopName: DEFAULT_SHOP.name }
-        : (loginRole === 'admin' && value.toLowerCase() === 'admin' && password === '123456')
-          ? { username: 'admin', name: 'Admin', role: 'admin', uid: 'demo-admin', shopId: DEFAULT_SHOP.id, shopName: DEFAULT_SHOP.name }
-          : null;
+    const norm = v => String(v || '').trim().toLowerCase().replace(/\s+/g, '');
+    const localList = loginRole === 'student' ? students : loginRole === 'owner' ? owners : admins;
+    const localRecord = (Array.isArray(localList) ? localList : []).find(u => {
+      const hasFb = !!(u.uid && !String(u.uid).startsWith('demo-') && !String(u.uid).startsWith('local-') && !u.localOnly);
+      return !hasFb && (u.password || u.localOnly) && norm(u.username) === norm(value);
+    });
+    let demo = null;
+    if(localRecord){
+      if(localRecord.active !== false && String(localRecord.password || '') === String(password)){
+        demo = {
+          username: localRecord.username,
+          name: localRecord.name || localRecord.username,
+          role: loginRole,
+          uid: 'local-' + localRecord.username,
+          shopId: localRecord.shopId || DEFAULT_SHOP.id,
+          shopName: localRecord.shopName || DEFAULT_SHOP.name
+        };
+      }else if(localRecord.active === false){
+        errorBox.textContent = 'This demo/local account has been disabled.';
+        errorBox.classList.remove('hidden');
+        return;
+      }
+    }else{
+      demo = (loginRole === 'student' && value === 'student' && password === '1234')
+        ? { username: 'student', name: 'Demo Student', role: 'student', uid: 'demo-student', shopId: DEFAULT_SHOP.id, shopName: DEFAULT_SHOP.name }
+        : (loginRole === 'owner' && value === 'owner' && password === 'owner123')
+          ? { username: 'owner', name: 'Main Canteen Owner', role: 'owner', uid: 'demo-owner', shopId: DEFAULT_SHOP.id, shopName: DEFAULT_SHOP.name }
+          : (loginRole === 'admin' && value.toLowerCase() === 'admin' && password === '123456')
+            ? { username: 'admin', name: 'Admin', role: 'admin', uid: 'demo-admin', shopId: DEFAULT_SHOP.id, shopName: DEFAULT_SHOP.name }
+            : null;
+    }
     if(demo){
       // End any earlier Firebase session, so a demo login never acts as the previous user.
       try { await auth.signOut(); } catch (e) { console.warn('Could not end the earlier session:', e); }
@@ -3410,6 +4191,7 @@ showClosedNote();
       if(window.applyRoleTabs) window.applyRoleTabs(currentRole);
       showOnly(currentRole === 'student' ? 'studentView' : currentRole === 'owner' ? 'ownerView' : 'adminView');
       renderMenu(); renderOwner(); renderMyPurchases(); renderNotifications();
+      if(currentRole === 'admin'){ renderStudents(); renderOwners(); renderAdmins(); }
       updatePortalNav();
       setStatus(true, 'Demo login • local mode');
       return;
@@ -3663,17 +4445,53 @@ showClosedNote();
     }
     const shopOwner=owners.find(owner=>String(owner.shopId||DEFAULT_SHOP.id)===targetShop.id);
     const keepExistingOwner=existing&&String(existing.shopId||DEFAULT_SHOP.id)===targetShop.id;
-    const previous = existing ? { ...existing } : null;
+    const previous = existing ? JSON.parse(JSON.stringify(existing)) : null;
+    const storageType = (document.getElementById('foodStorageType')?.value === 'store') ? 'store' : 'quick';
+    const expiryMode = document.getElementById('foodExpiryMode')?.value || 'none';
+    const expTs = typeof computeModalExpiryTs === 'function' ? computeModalExpiryTs() : 0;
+    if(expiryMode !== 'none' && !expTs){
+      alert('Please enter a valid expiry ' + (expiryMode === 'hours' ? 'duration (hours/days)' : 'date') + '.');
+      return;
+    }
+    if(expiryMode !== 'none' && expTs <= Date.now()){
+      alert('Expiry time must be in the future.');
+      return;
+    }
+    const addAsNewBatch = !!(existing && document.getElementById('foodAddBatch')?.checked);
+    let finalQty = qty;
+    let finalExpiresAt = expTs;
+    let finalBatches = [];
+    const nowTs = Date.now();
+    if(addAsNewBatch){
+      const existingBatches = Array.isArray(existing.batches) && existing.batches.length
+        ? existing.batches.map(b => ({ ...b }))
+        : (Number(existing.qty || 0) > 0 ? [{ batchId: 'b-' + (existing.createdAt ? new Date(existing.createdAt).getTime() : nowTs - 1000), qty: Number(existing.qty || 0), addedAt: Number(existing.expirySetAt || nowTs - 1000), expiresAt: Number(existing.expiresAt || 0), storageType: existing.storageType || storageType }] : []);
+      if(qty > 0){
+        existingBatches.push({ batchId: 'b-' + nowTs + '-' + Math.random().toString(36).slice(2, 6), qty, addedAt: nowTs, expiresAt: expTs, storageType });
+      }
+      finalBatches = typeof sortBatchesFEFO === 'function' ? sortBatchesFEFO(existingBatches) : existingBatches;
+      finalQty = finalBatches.reduce((sum, b) => sum + Number(b.qty || 0), 0);
+      const firstTimed = finalBatches.find(b => b.expiresAt > 0);
+      finalExpiresAt = firstTimed ? firstTimed.expiresAt : 0;
+    } else if(expTs > 0 && qty > 0){
+      finalBatches = [{ batchId: 'b-' + nowTs, qty, addedAt: nowTs, expiresAt: expTs, storageType }];
+    }
     const payload = {
-      id: existing ? existing.id : 'food-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+      id: existing ? existing.id : 'food-' + nowTs + '-' + Math.random().toString(36).slice(2, 8),
       name,
       category,
       cat: category,
       price,
-      stock: qty,
-      qty,
+      stock: finalQty,
+      qty: finalQty,
       prepTime: time,
       time,
+      storageType,
+      expiryMode,
+      expiresAt: finalExpiresAt,
+      expirySetAt: expTs > 0 ? nowTs : 0,
+      batches: finalBatches,
+      nearAlertKey: '',
       salePct: salePct || 0,
       saleUntil: saleUntil || 0,
       image: selectedFoodImage || '',
@@ -3687,6 +4505,7 @@ showClosedNote();
     };
     if(existing) Object.assign(existing, payload);
     else menu.push(payload);
+    if(typeof sweepExpiredFoods === 'function') sweepExpiredFoods(false);
     let saved=true;
     if(auth.currentUser){
       saved=await window.saveState(true);
@@ -3947,6 +4766,10 @@ showClosedNote();
       const orderItems = cart.map(item => {
         const food = menu.find(entry => String(entry.id) === String(item.id));
         if(!food) throw new Error('A cart item is no longer available. Please refresh the menu.');
+        if(typeof isFoodExpired === 'function' && isFoodExpired(food)){
+          if(typeof sweepExpiredFoods === 'function') sweepExpiredFoods(true);
+          throw new Error(food.name + ' expired and was automatically removed from the menu.');
+        }
         if(!Number.isInteger(Number(item.qty)) || Number(item.qty) < 1 || Number(item.qty) > Number(food.qty || 0)){
           throw new Error('Stock changed for ' + food.name + '. Please update your cart.');
         }
@@ -4112,8 +4935,8 @@ showClosedNote();
         }
       );
       orderItems.forEach(({ food, quantity }) => {
-        food.qty = Math.max(0, Number(food.qty || 0) - quantity);
-        food.stock = food.qty;
+        if(typeof deductFoodStockFIFO === 'function') deductFoodStockFIFO(food, quantity);
+        else { food.qty = Math.max(0, Number(food.qty || 0) - quantity); food.stock = food.qty; }
       });
       orders.unshift(localOrder);
       myPurchases.unshift(localOrder);
