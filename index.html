@@ -2795,6 +2795,8 @@ showClosedNote();
           ? { username: 'admin', name: 'Admin', role: 'admin', uid: 'demo-admin', shopId: DEFAULT_SHOP.id, shopName: DEFAULT_SHOP.name }
           : null;
     if(demo){
+      // End any earlier Firebase session, so a demo login never acts as the previous user.
+      try { await auth.signOut(); } catch (e) { console.warn('Could not end the earlier session:', e); }
       currentUser = demo;
       currentRole = demo.role;
       orders = []; myPurchases = []; orderHistory = []; notifications = []; reports = [];

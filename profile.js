@@ -20,7 +20,12 @@
   function rs(n) { return '₹' + (Math.round(Number(n || 0) * 100) / 100); }
   function toast(m) { try { if (typeof showToast === 'function') return showToast(m); } catch (e) {} alert(m); }
   function db() { return window.firebase && firebase.apps && firebase.apps.length ? firebase.firestore() : null; }
-  function me() { return window.firebase && firebase.apps && firebase.apps.length ? firebase.auth().currentUser : null; }
+  /* Only the Firebase account that belongs to the person on screen. A session left over from an earlier
+     login (e.g. after a page refresh, then a demo login) must never be shown or edited. */
+  function me() {
+    var u = window.firebase && firebase.apps && firebase.apps.length ? firebase.auth().currentUser : null;
+    return u && u.uid === cu().uid ? u : null;
+  }
   function errText(e) {
     var c = e && e.code;
     if (c === 'permission-denied') return 'Firestore blocked this. Publish the updated firestore.rules and try again.';
@@ -277,6 +282,7 @@
     if (cls !== null) data.className = cls;
     b.disabled = true; msg('Saving…');
     d.collection('users').doc(u.uid).update(data).then(function () {
+      if (cu().uid !== u.uid) return;   // someone else logged in while this was saving
       P.doc = Object.assign({}, P.doc || {}, { name: name, phone: phone, avatar: av });
       if (cls !== null) P.doc.className = cls;
       try { cu().name = name; if (cls !== null) cu().className = cls; } catch (e) {}
