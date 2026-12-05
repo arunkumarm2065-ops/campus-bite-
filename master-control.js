@@ -26,7 +26,20 @@
     couponsEnabled: true,
     coupons: [],
     closedShops: {},
-    announcement: { enabled: false, text: '', messages: { student: '', owner: '', admin: '' }, level: 'info', style: 'both' },
+    announcement: {
+      enabled: false,
+      text: '',
+      messages: { student: '', owner: '', admin: '' },
+      charMode: 'same',
+      charMessages: { train: '', plane: '', broom: '' },
+      imgMode: 'none',
+      image: '',
+      charImages: { train: '', plane: '', broom: '' },
+      roles: { student: true, owner: true, admin: true },
+      level: 'info',
+      style: 'both'
+    },
+    popup: { enabled: false, title: '', text: '', messages: { student: '', owner: '', admin: '' }, image: '', updatedAt: 0 },
     lowStock: 10,
     animations: true,
     themeToggleStyle: 'clouds'
@@ -56,6 +69,10 @@
   }
   function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 
+  function safeDataImg(s) {
+    return typeof s === 'string' && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s) ? s : '';
+  }
+
   function merge(remote) {
     if (!remote || typeof remote !== 'object') return;
     var c = clone(DEFAULTS);
@@ -73,12 +90,50 @@
           admin: typeof sourceMessages.admin === 'string' ? sourceMessages.admin : oldText
         }
         : { student: oldText, owner: oldText, admin: oldText };
+      var scm = sourceAnn.charMessages && typeof sourceAnn.charMessages === 'object' ? sourceAnn.charMessages : {};
+      var sci = sourceAnn.charImages && typeof sourceAnn.charImages === 'object' ? sourceAnn.charImages : {};
       c.announcement = {
         enabled: !!sourceAnn.enabled,
         text: messages.student,
         messages: messages,
+        charMode: sourceAnn.charMode === 'different' ? 'different' : 'same',
+        charMessages: {
+          train: typeof scm.train === 'string' ? scm.train.slice(0, 140) : '',
+          plane: typeof scm.plane === 'string' ? scm.plane.slice(0, 140) : '',
+          broom: typeof scm.broom === 'string' ? scm.broom.slice(0, 140) : ''
+        },
+        imgMode: ['none', 'same', 'different'].indexOf(sourceAnn.imgMode) >= 0 ? sourceAnn.imgMode : 'none',
+        image: safeDataImg(sourceAnn.image),
+        charImages: {
+          train: safeDataImg(sci.train),
+          plane: safeDataImg(sci.plane),
+          broom: safeDataImg(sci.broom)
+        },
+        roles: sourceAnn.roles && typeof sourceAnn.roles === 'object'
+          ? { student: sourceAnn.roles.student !== false, owner: sourceAnn.roles.owner !== false, admin: sourceAnn.roles.admin !== false }
+          : { student: true, owner: true, admin: true },
         level: sourceAnn.level || 'info',
-        style: ['both', 'train', 'plane', 'text'].indexOf(sourceAnn.style) >= 0 ? sourceAnn.style : 'both'
+        style: ['both', 'train', 'plane', 'broom', 'text'].indexOf(sourceAnn.style) >= 0 ? sourceAnn.style : 'both'
+      };
+    }
+    if (remote.popup && typeof remote.popup === 'object') {
+      var sp = remote.popup, spm = sp.messages;
+      var oldPopText = String(sp.text || '');
+      var popMsgs = spm && typeof spm === 'object'
+        ? {
+          student: typeof spm.student === 'string' ? spm.student : oldPopText,
+          owner: typeof spm.owner === 'string' ? spm.owner : oldPopText,
+          admin: typeof spm.admin === 'string' ? spm.admin : oldPopText
+        }
+        : { student: oldPopText, owner: oldPopText, admin: oldPopText };
+      var popImg = safeDataImg(sp.image);
+      c.popup = {
+        enabled: !!sp.enabled,
+        title: String(sp.title || '').slice(0, 80),
+        text: popMsgs.student,
+        messages: popMsgs,
+        image: popImg,
+        updatedAt: Number(sp.updatedAt || 0)
       };
     }
     if (Number(remote.lowStock) > 0) c.lowStock = Number(remote.lowStock);
@@ -244,11 +299,17 @@
     + '#cbAnnounce .cba-view{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}'
     + '#cbAnnounce .cba-track{display:inline-flex;align-items:center;white-space:nowrap;will-change:transform;animation:cbaScroll var(--cba-dur,24s) linear infinite}'
     + '#cbAnnounce:hover .cba-track,#cbAnnounce:active .cba-track,#cbAnnounce:focus-within .cba-track{animation-play-state:paused}'
-    + '#cbAnnounce .cba-item{padding-right:72px}'
-    + '#cbAnnounce .cba-item.cba-veh{display:inline-flex;align-items:center;padding-right:130px}'
-    + '#cbAnnounce .cba-train,#cbAnnounce .cba-plane{display:inline-block;flex:0 0 auto;overflow:visible;filter:drop-shadow(0 3px 5px rgba(15,23,42,.22))}'
+    + '#cbAnnounce .cba-item{display:inline-flex;align-items:center;gap:8px;padding-right:72px}'
+    + '#cbAnnounce .cba-item.cba-veh{gap:0;padding-right:130px}'
+    + '#cbAnnounce .cba-img{width:25px;height:25px;object-fit:cover;border-radius:6px;flex:0 0 auto;border:1.5px solid rgba(255,255,255,.9);box-shadow:0 1px 4px rgba(0,0,0,.22);background:#fff;cursor:pointer}'
+    + '#cbAnnounce .cba-car1 .cba-img{width:21px;height:21px;border-radius:5px}'
+    + '#cbAnnounce .cba-train,#cbAnnounce .cba-plane,#cbAnnounce .cba-broom{display:inline-block;flex:0 0 auto;overflow:visible;filter:drop-shadow(0 3px 5px rgba(15,23,42,.22))}'
     + '#cbAnnounce .cba-train{height:36px;width:74px}'
     + '#cbAnnounce .cba-plane{height:32px;width:62px;animation:cbaBob 2s ease-in-out infinite}'
+    + '#cbAnnounce .cba-broom{height:36px;width:76px;animation:cbaFly 1.9s ease-in-out infinite}'
+    + '#cbAnnounce .cba-scarf{transform-box:fill-box;transform-origin:left center;animation:cbaScarf .55s ease-in-out infinite alternate}'
+    + '#cbAnnounce .cba-spark{transform-box:fill-box;transform-origin:center;animation:cbaSpark 1.1s ease-in-out infinite alternate}'
+    + '#cbAnnounce .cba-spark2{animation-delay:.35s}#cbAnnounce .cba-spark3{animation-delay:.7s}'
     + '#cbAnnounce .cba-wheel{transform-box:fill-box;transform-origin:center;animation:cbaWheel .75s linear infinite}'
     + '#cbAnnounce .cba-prop{transform-box:fill-box;transform-origin:center;animation:cbaProp .16s linear infinite}'
     + '#cbAnnounce .cba-smoke{animation:cbaSmoke 1.5s ease-out infinite;transform-box:fill-box;transform-origin:center}'
@@ -261,20 +322,25 @@
     + '#cbAnnounce .cba-car0{width:54px;justify-content:space-evenly;padding:0 5px;border:1.5px solid #0284c7;background:linear-gradient(180deg,#38bdf8 0%,#0284c7 68%,#0369a1 100%)}'
     + '#cbAnnounce .cba-car0::marker{display:none}'
     + '#cbAnnounce .cba-car0 i{width:10px;height:10px;border-radius:3px;background:linear-gradient(180deg,#fef08a,#facc15);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 0 5px rgba(250,204,21,.55)}'
-    + '#cbAnnounce .cba-car1{padding:0 16px;border:1.5px solid #f59e0b;background:linear-gradient(180deg,#ffffff 0%,#fef3c7 100%);color:#0f172a;font-weight:900}'
+    + '#cbAnnounce .cba-car1{padding:0 14px;gap:7px;border:1.5px solid #f59e0b;background:linear-gradient(180deg,#ffffff 0%,#fef3c7 100%);color:#0f172a;font-weight:900}'
     + '#cbAnnounce .cba-lamp{display:inline-block;flex:0 0 auto;width:8px;height:8px;margin:2px 0 0 5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fca5a5,#ef4444 65%,#991b1b);box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 10px #ef4444;animation:cbaLamp 1s ease-in-out infinite alternate}'
     + '#cbAnnounce .cba-rope{display:inline-block;flex:0 0 auto;width:36px;height:2px;background:repeating-linear-gradient(90deg,#f59e0b 0 6px,#fff 6px 10px);border-radius:2px;opacity:.9;margin-left:-3px;box-shadow:0 1px 2px rgba(0,0,0,.15)}'
-    + '#cbAnnounce .cba-flag{display:inline-block;flex:0 0 auto;padding:5px 28px 5px 14px;background:var(--cba-flag,linear-gradient(135deg,#f97316 0%,#ef4444 55%,#ec4899 100%));clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%);border-left:3px solid #fde047;transform-origin:left center;filter:drop-shadow(0 3px 6px rgba(15,23,42,.22));animation:cbaWave 1.3s ease-in-out infinite}'
-    + '#cbAnnounce .cba-flag b{color:#fff;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.28)}'
+    + '#cbAnnounce .cba-flag{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;padding:4px 28px 4px 12px;background:var(--cba-flag,linear-gradient(135deg,#f97316 0%,#ef4444 55%,#ec4899 100%));clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%);border-left:3px solid #fde047;transform-origin:left center;filter:drop-shadow(0 3px 6px rgba(15,23,42,.22));animation:cbaWave 1.3s ease-in-out infinite}'
+    + '#cbAnnounce .cba-flag b,#cbAnnounce .cba-mflag b{color:#fff;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.28)}'
+    + '#cbAnnounce .cba-mrope{display:inline-block;flex:0 0 auto;width:30px;height:2px;background:linear-gradient(90deg,#fde047,#f59e0b,#c084fc);border-radius:2px;box-shadow:0 0 6px rgba(250,204,21,.75);margin-left:-3px}'
+    + '#cbAnnounce .cba-mflag{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;padding:4px 26px 4px 12px;background:linear-gradient(135deg,#7f1d1d 0%,#991b1b 45%,#581c87 100%);clip-path:polygon(0 0,100% 0,calc(100% - 11px) 50%,100% 100%,0 100%);border-left:3px solid #fde047;transform-origin:left center;filter:drop-shadow(0 3px 6px rgba(88,28,135,.3));animation:cbaWave 1.3s ease-in-out infinite}'
     + '@keyframes cbaBob{0%,100%{transform:translateY(-2.5px) rotate(-1.5deg)}50%{transform:translateY(2.5px) rotate(1.5deg)}}'
+    + '@keyframes cbaFly{0%,100%{transform:translateY(-3px) rotate(-2deg)}50%{transform:translateY(2.5px) rotate(2deg)}}'
+    + '@keyframes cbaScarf{from{transform:rotate(-5deg) scaleX(.95)}to{transform:rotate(6deg) scaleX(1.06)}}'
+    + '@keyframes cbaSpark{from{opacity:.45;transform:scale(.7)}to{opacity:1;transform:scale(1.22)}}'
     + '@keyframes cbaWave{0%,100%{transform:skewY(-1.8deg)}50%{transform:skewY(1.8deg)}}'
     + '@keyframes cbaWheel{to{transform:rotate(-360deg)}}'
     + '@keyframes cbaProp{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.22)}}'
     + '@keyframes cbaLamp{from{opacity:.7;transform:scale(.92)}to{opacity:1;transform:scale(1.12)}}'
     + '@keyframes cbaSmoke{from{transform:translate(0,0) scale(.55);opacity:.8}to{transform:translate(-10px,-11px) scale(1.45);opacity:0}}'
     + '@keyframes cbaScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}'
-    + '@media (prefers-reduced-motion:reduce){#cbAnnounce .cba-track,#cbAnnounce .cba-flag,#cbAnnounce .cba-plane,#cbAnnounce .cba-smoke,#cbAnnounce .cba-wheel,#cbAnnounce .cba-prop,#cbAnnounce .cba-lamp{animation:none}#cbAnnounce .cba-view{overflow-x:auto;-webkit-mask-image:none;mask-image:none}#cbAnnounce .cba-dup{display:none}}'
-    + 'html.cb-off #cbAnnounce .cba-track,html.cb-off #cbAnnounce .cba-flag,html.cb-off #cbAnnounce .cba-plane,html.cb-off #cbAnnounce .cba-smoke,html.cb-off #cbAnnounce .cba-wheel,html.cb-off #cbAnnounce .cba-prop,html.cb-off #cbAnnounce .cba-lamp{animation:none}html.cb-off #cbAnnounce .cba-view{overflow-x:auto;-webkit-mask-image:none;mask-image:none}html.cb-off #cbAnnounce .cba-dup{display:none}';
+    + '@media (prefers-reduced-motion:reduce){#cbAnnounce .cba-track,#cbAnnounce .cba-flag,#cbAnnounce .cba-mflag,#cbAnnounce .cba-plane,#cbAnnounce .cba-broom,#cbAnnounce .cba-scarf,#cbAnnounce .cba-spark,#cbAnnounce .cba-smoke,#cbAnnounce .cba-wheel,#cbAnnounce .cba-prop,#cbAnnounce .cba-lamp{animation:none}#cbAnnounce .cba-view{overflow-x:auto;-webkit-mask-image:none;mask-image:none}#cbAnnounce .cba-dup{display:none}}'
+    + 'html.cb-off #cbAnnounce .cba-track,html.cb-off #cbAnnounce .cba-flag,html.cb-off #cbAnnounce .cba-mflag,html.cb-off #cbAnnounce .cba-plane,html.cb-off #cbAnnounce .cba-broom,html.cb-off #cbAnnounce .cba-scarf,html.cb-off #cbAnnounce .cba-spark,html.cb-off #cbAnnounce .cba-smoke,html.cb-off #cbAnnounce .cba-wheel,html.cb-off #cbAnnounce .cba-prop,html.cb-off #cbAnnounce .cba-lamp{animation:none}html.cb-off #cbAnnounce .cba-view{overflow-x:auto;-webkit-mask-image:none;mask-image:none}html.cb-off #cbAnnounce .cba-dup{display:none}';
   /* Train: vivid 3D-shaded locomotive + glowing windows carriage + golden banner carriage.
      Airplane: colorful 3D-shaded plane with spinning prop + waving gradient banner towed behind. */
   var TRAIN_SVG = '<svg class="cba-train" viewBox="0 0 74 36" aria-hidden="true">'
@@ -317,28 +383,113 @@
     + '<ellipse class="cba-prop" cx="4" cy="16" rx="1.8" ry="8.5" fill="#cbd5e1" opacity=".85"/>'
     + '<circle cx="27" cy="15.5" r="1.4" fill="#0f172a"/><circle cx="32" cy="15.5" r="1.4" fill="#0f172a"/><circle cx="37" cy="15.5" r="1.4" fill="#0f172a"/>'
     + '</svg>';
-  function vehicles(style, msg) {
-    var text = esc(msg);
-    var train = '<span class="cba-item cba-veh">' + TRAIN_SVG + '<span class="cba-hitch"></span><span class="cba-car cba-car0"><i></i><i></i><i></i></span><span class="cba-hitch"></span><span class="cba-car cba-car1">' + text + '</span><span class="cba-lamp"></span></span>';
-    var plane = '<span class="cba-item cba-veh">' + PLANE_SVG + '<span class="cba-rope"></span><span class="cba-flag"><b>' + text + '</b></span></span>';
+  var BROOM_SVG = '<svg class="cba-broom" viewBox="0 0 76 38" aria-hidden="true">'
+    + '<defs>'
+    + '<linearGradient id="cbaWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#b45309"/><stop offset="100%" stop-color="#451a03"/></linearGradient>'
+    + '<linearGradient id="cbaStraw" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="55%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/></linearGradient>'
+    + '</defs>'
+    + '<path class="cba-spark" d="M8,13 L9.3,10 L10.6,13 L13.5,14.2 L10.6,15.4 L9.3,18.4 L8,15.4 L5,14.2 Z" fill="#fef08a"/>'
+    + '<circle class="cba-spark cba-spark2" cx="67" cy="14" r="1.9" fill="#fde047"/>'
+    + '<circle class="cba-spark cba-spark3" cx="72" cy="24" r="1.5" fill="#fef08a"/>'
+    + '<circle class="cba-spark cba-spark2" cx="62" cy="28" r="1.4" fill="#c084fc"/>'
+    + '<path d="M4,24 L53,20 L53,23 L5,26 Z" fill="url(#cbaWood)" stroke="#291202" stroke-width=".6"/>'
+    + '<rect x="50" y="19" width="3" height="5" rx="1" fill="#facc15"/>'
+    + '<path d="M53,19 L72,14 L69,20 L74,23 L69,26 L72,28 L53,23 Z" fill="url(#cbaStraw)" stroke="#854d0e" stroke-width=".7" stroke-linejoin="round"/>'
+    + '<path d="M55,21 L68,18 M55,22 L69,23" stroke="#a16207" stroke-width=".8" stroke-linecap="round"/>'
+    + '<g class="cba-scarf">'
+    + '<path d="M31,15 C38,14 45,12 50,15 L48,18 C43,16 37,18 31,18 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width=".5"/>'
+    + '<path d="M38,14 L40,17 M44,14 L46,16.5" stroke="#facc15" stroke-width="1.6"/>'
+    + '</g>'
+    + '<path d="M27,15 C34,16 45,19 52,21 L44,24 L25,22 Z" fill="#0f172a"/>'
+    + '<path d="M23,14 L29,14 L32,22 L27,26 L21,25 Z" fill="#1e293b"/>'
+    + '<ellipse cx="26" cy="27" rx="2.6" ry="1.5" fill="#0f172a"/>'
+    + '<path d="M22,16 L16,18 L10,14" fill="none" stroke="#fed7aa" stroke-width="2" stroke-linecap="round"/>'
+    + '<path d="M16,18 L10,14" stroke="#78350f" stroke-width="1.4" stroke-linecap="round"/>'
+    + '<circle cx="25" cy="10.5" r="5" fill="#fed7aa" stroke="#7c2d12" stroke-width=".5"/>'
+    + '<path d="M20,9 C20,4 28,3 31,7 C32,10 30,13 28,12 C28,8 23,7 20,9 Z" fill="#0f172a"/>'
+    + '<path d="M22,7 L23.5,8.5 L22.2,9.4" fill="none" stroke="#dc2626" stroke-width=".9" stroke-linecap="round"/>'
+    + '<circle cx="22.3" cy="10.8" r="2" fill="#bae6fd" fill-opacity=".45" stroke="#0f172a" stroke-width="1"/>'
+    + '<circle cx="26.5" cy="10.8" r="1.9" fill="#bae6fd" fill-opacity=".45" stroke="#0f172a" stroke-width="1"/>'
+    + '<line x1="24.2" y1="10.8" x2="24.6" y2="10.8" stroke="#0f172a" stroke-width=".9"/>'
+    + '</svg>';
+  function sigHash(s) {
+    var h = 0, i;
+    s = String(s || '');
+    for (i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+    return h + ':' + s.length;
+  }
+  function imgHtml(src, caption) {
+    return src ? '<img class="cba-img" data-cba-msg="' + esc(caption || '') + '" src="' + src + '" alt="Announcement image">' : '';
+  }
+  function vehicles(style, texts, imgs) {
+    var trainTxt = texts.train ? esc(texts.train) : '';
+    var planeTxt = texts.plane ? esc(texts.plane) : '';
+    var broomTxt = texts.broom ? esc(texts.broom) : '';
+    var plainTxt = texts.plain ? esc(texts.plain) : '';
+    var train = (trainTxt || imgs.train) ? '<span class="cba-item cba-veh">' + TRAIN_SVG + '<span class="cba-hitch"></span><span class="cba-car cba-car0"><i></i><i></i><i></i></span><span class="cba-hitch"></span><span class="cba-car cba-car1">' + imgHtml(imgs.train, texts.train) + (trainTxt ? '<span>' + trainTxt + '</span>' : '') + '</span><span class="cba-lamp"></span></span>' : '';
+    var plane = (planeTxt || imgs.plane) ? '<span class="cba-item cba-veh">' + PLANE_SVG + '<span class="cba-rope"></span><span class="cba-flag">' + imgHtml(imgs.plane, texts.plane) + (planeTxt ? '<b>' + planeTxt + '</b>' : '') + '</span></span>' : '';
+    var broom = (broomTxt || imgs.broom) ? '<span class="cba-item cba-veh">' + BROOM_SVG + '<span class="cba-mrope"></span><span class="cba-mflag">' + imgHtml(imgs.broom, texts.broom) + (broomTxt ? '<b>✨ ' + broomTxt + '</b>' : '') + '</span></span>' : '';
     if (style === 'train') return train;
     if (style === 'plane') return plane;
-    if (style === 'text') return '<span class="cba-item">' + text + '</span>';
-    return train + plane;                                   // 'both': train, then airplane, one after the other
+    if (style === 'broom') return broom;
+    if (style === 'text') return '<span class="cba-item">' + imgHtml(imgs.plain, texts.plain) + '<span>' + plainTxt + '</span></span>';
+    return train + plane + broom;                            // 'both': train, airplane, then Harry Potter on broomstick
   }
   function banner() {
     var el = $('cbAnnounce');
     var paused = cfg.ordering && cfg.ordering.enabled === false;
     var a = cfg.announcement || {}, userRole = role();
     var roleMessages = a.messages || {};
-    var announcementText = typeof roleMessages[userRole] === 'string' ? roleMessages[userRole] : (userRole === 'student' ? a.text : '');
-    var showAnn = !!(a.enabled && announcementText);
+    var roleText = typeof roleMessages[userRole] === 'string' ? roleMessages[userRole] : (userRole === 'student' ? a.text : '');
+    var style = (a.style === 'train' || a.style === 'plane' || a.style === 'broom' || a.style === 'text') ? a.style : 'both';
+    var charMode = a.charMode === 'different' ? 'different' : 'same';
+    var imgMode = (a.imgMode === 'same' || a.imgMode === 'different') ? a.imgMode : 'none';
+    var cm = a.charMessages || {};
+    var ci = a.charImages || {};
+    var sharedImg = imgMode === 'same' ? safeDataImg(a.image) : '';
+    var resolveImg = function (ch) {
+      if (paused || imgMode === 'none') return '';
+      if (imgMode === 'same') return sharedImg;
+      return safeDataImg(ci[ch]);
+    };
+    var rawTexts, imgs;
+    if (paused) {
+      var pauseStr = '⏸️ ' + (cfg.ordering.message || 'Ordering is paused by the admin.');
+      rawTexts = { train: pauseStr, plane: pauseStr, broom: pauseStr, plain: pauseStr };
+      imgs = { train: '', plane: '', broom: '', plain: '' };
+    } else if (charMode === 'different') {
+      var rolesAllowed = a.roles && typeof a.roles === 'object' ? a.roles : null;
+      var roleOk = userRole ? (!rolesAllowed || rolesAllowed[userRole] !== false) : false;
+      if (!roleOk) { rawTexts = { train: '', plane: '', broom: '', plain: '' }; imgs = {}; }
+      else {
+        var fmt = function (s) { return s ? '📢 ' + s : ''; };
+        var tStr = cm.train || roleText, pStr = cm.plane || roleText, bStr = cm.broom || roleText;
+        var joined = [cm.train, cm.plane, cm.broom].filter(Boolean).join(' • ') || roleText;
+        rawTexts = { train: fmt(tStr), plane: fmt(pStr), broom: fmt(bStr), plain: fmt(joined) };
+        imgs = { train: resolveImg('train'), plane: resolveImg('plane'), broom: resolveImg('broom'), plain: sharedImg || resolveImg('train') || resolveImg('plane') || resolveImg('broom') };
+      }
+    } else {
+      var hasAnyImg = !!(sharedImg || resolveImg('train') || resolveImg('plane') || resolveImg('broom'));
+      var allowSame = !!roleText || (!!userRole && hasAnyImg && (typeof roleMessages[userRole] !== 'string' || (!roleMessages.student && !roleMessages.owner && !roleMessages.admin)));
+      var baseStr = allowSame && roleText ? '📢 ' + roleText : '';
+      rawTexts = { train: baseStr, plane: baseStr, broom: baseStr, plain: baseStr };
+      imgs = allowSame ? { train: resolveImg('train'), plane: resolveImg('plane'), broom: resolveImg('broom'), plain: sharedImg } : {};
+    }
+    var itemHtml = '';
+    var hasAnnContent = !!(rawTexts.train || rawTexts.plane || rawTexts.broom || rawTexts.plain || imgs.train || imgs.plane || imgs.broom || imgs.plain);
+    var showAnn = !!(a.enabled && hasAnnContent);
     var show = paused || showAnn;
-    if (!show) { if (el) el.remove(); return; }
+    if (show) itemHtml = vehicles(style, rawTexts, imgs);
+    if (!show || !itemHtml) { if (el) el.remove(); return; }
     if (!$('cbAnnounceCss')) { var st = document.createElement('style'); st.id = 'cbAnnounceCss'; st.textContent = BANNER_CSS; document.head.appendChild(st); }
     var h = document.querySelector('header'); if (!h) return;
     if (!el) {
       el = document.createElement('div'); el.id = 'cbAnnounce'; el.setAttribute('role', 'status');
+      el.addEventListener('click', function (e) {
+        var im = e.target && e.target.closest ? e.target.closest('.cba-img') : null;
+        if (!im) return;
+        showPopupModal({ title: 'Announcement', image: im.getAttribute('src') || '' }, im.getAttribute('data-cba-msg') || '');
+      });
     }
     if (el.parentElement !== h.parentNode) h.parentNode.insertBefore(el, h.nextSibling);
     var lvl = paused ? 'bad' : a.level;
@@ -348,24 +499,33 @@
       bad:  { bg: 'linear-gradient(90deg,#ffe4e6 0%,#fef2f2 50%,#ffedd5 100%)', fg: '#9f1239', badge: 'linear-gradient(135deg,#e11d48,#dc2626)', flag: 'linear-gradient(135deg,#e11d48 0%,#ef4444 55%,#f97316 100%)' }
     };
     var pal = themes[lvl] || themes.info;
-    var msg = paused ? '⏸️ ' + (cfg.ordering.message || 'Ordering is paused by the admin.') : '📢 ' + announcementText;
-    var style = (a.style === 'train' || a.style === 'plane' || a.style === 'text') ? a.style : 'both';
-    var sig = lvl + '|' + style + '|' + msg;
+    var sig = lvl + '|' + style + '|' + sigHash(rawTexts.train + '|' + rawTexts.plane + '|' + rawTexts.broom + '|' + rawTexts.plain) + '|' + sigHash(imgs.train) + '|' + sigHash(imgs.plane) + '|' + sigHash(imgs.broom);
     if (el.getAttribute('data-sig') !== sig) {           // only rebuild when something changed, so the scroll never restarts
       el.setAttribute('data-sig', sig);
       el.style.background = pal.bg; el.style.color = pal.fg;
       el.style.setProperty('--cba-badge', pal.badge);
       el.style.setProperty('--cba-flag', pal.flag);
       var tag = paused ? 'Paused' : (lvl === 'bad' ? 'Urgent' : lvl === 'warn' ? 'Notice' : 'News');
-      var item = vehicles(style, msg);
-      el.innerHTML = '<span class="cba-tag"><span>' + tag + '</span></span><div class="cba-view"><div class="cba-track">' + item + '<span class="cba-dup" aria-hidden="true">' + item + '</span></div></div>';
+      el.innerHTML = '<span class="cba-tag"><span>' + tag + '</span></span><div class="cba-view"><div class="cba-track">' + itemHtml + '<span class="cba-dup" aria-hidden="true">' + itemHtml + '</span></div></div>';
       var track = el.querySelector('.cba-track');
       // keep a comfortable reading speed (~55px/s) whatever the text length or screen width
       var half = track.scrollWidth / 2 || 600;
       track.style.setProperty('--cba-dur', Math.max(12, Math.round((half + (el.clientWidth || 360)) / 55)) + 's');
-      el.setAttribute('aria-label', msg);
+      var aria = [rawTexts.train, rawTexts.plane, rawTexts.broom].filter(Boolean).join(' • ') || rawTexts.plain || 'Announcement';
+      el.setAttribute('aria-label', aria);
     }
-    if (!paused && showAnn) tellMascot(announcementText);
+    if (!paused && showAnn) {
+      var speechParts = style === 'train' ? [rawTexts.train]
+        : style === 'plane' ? [rawTexts.plane]
+        : style === 'broom' ? [rawTexts.broom]
+        : [rawTexts.train, rawTexts.plane, rawTexts.broom];
+      var uniq = [], seen = {};
+      speechParts.forEach(function (t) {
+        var clean = String(t || '').replace(/^📢\s*/, '').trim();
+        if (clean && !seen[clean]) { seen[clean] = 1; uniq.push(clean); }
+      });
+      tellMascot(uniq.join(' • '));
+    }
   }
   /* Ask the mascot to read the announcement once per browser session (re-reads only when the text changes). */
   function tellMascot(text) {
@@ -380,9 +540,100 @@
       } else if (tries++ < 20) { setTimeout(go, 500); }
     })();
   }
+  /* ---------------- Post-Login Popup Banner / Poster ---------------- */
+  var POPUP_SEEN_KEY = 'cb_popup_seen';
+  var popupTimer = 0;
+  function getPopupImg(p) {
+    return safeDataImg(p && p.image);
+  }
+  function closeLoginPopup() {
+    var m = $('cbLoginPopup');
+    if (m) m.remove();
+  }
+  var POPUP_CSS = '#cbLoginPopup{position:fixed;inset:0;z-index:120;background:rgba(15,23,42,.58);backdrop-filter:blur(6px);display:grid;place-items:center;padding:52px 20px 24px;overflow-y:auto}'
+    + '#cbLoginPopup .cbp-frame{position:relative;width:100%;max-width:460px;animation:cbpIn .22s ease-out both}'
+    + '#cbLoginPopup .cbp-frame.cbp-imgwrap{width:fit-content;max-width:min(88vw,560px)}'
+    + '#cbLoginPopup .cbp-x{position:absolute;top:0;right:-46px;width:36px;height:36px;border-radius:9999px;border:0;outline:0;background:rgba(255,255,255,.94);color:#0f172a;font-size:20px;line-height:1;font-weight:700;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 20px rgba(2,6,23,.28);transition:transform .15s,background .15s;z-index:3}'
+    + '#cbLoginPopup .cbp-x:hover{background:#ffffff;transform:scale(1.06)}'
+    + '#cbLoginPopup .cbp-card{border:0;outline:0;border-radius:24px;overflow:hidden;background:#ffffff;color:#0f172a;box-shadow:0 28px 70px rgba(2,6,23,.42)}'
+    + '#cbLoginPopup .cbp-card.cbp-imgonly{background:transparent}'
+    + '#cbLoginPopup .cbp-imgonly img{display:block;width:auto;max-width:100%;max-height:82vh;object-fit:contain;border:0;border-radius:24px}'
+    + '#cbLoginPopup .cbp-left{padding:26px 26px 22px;display:flex;flex-direction:column;gap:16px}'
+    + '#cbLoginPopup .cbp-title{margin:0;font-size:21px;line-height:1.25;font-weight:900;color:#0f172a}'
+    + '#cbLoginPopup .cbp-copy{margin:0;font-size:14px;line-height:1.58;color:#334155;white-space:pre-line}'
+    + '#cbLoginPopup .cbp-btn{width:100%;border:0;outline:0;border-radius:12px;padding:12px 18px;font-size:14px;font-weight:800;color:#ffffff;cursor:pointer;background:linear-gradient(135deg,#f97316 0%,#ea580c 100%);box-shadow:0 8px 20px rgba(234,88,12,.3);transition:filter .15s,transform .15s}'
+    + '#cbLoginPopup .cbp-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}'
+    + 'html.dark #cbLoginPopup .cbp-card:not(.cbp-imgonly){background:#1e293b;color:#f8fafc}'
+    + 'html.dark #cbLoginPopup .cbp-title{color:#f8fafc}'
+    + 'html.dark #cbLoginPopup .cbp-copy{color:#cbd5e1}'
+    + '@keyframes cbpIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}'
+    + '@media (max-width:720px){#cbLoginPopup .cbp-x{top:-44px;right:0}#cbLoginPopup .cbp-frame.cbp-imgwrap{max-width:92vw}}';
+  function showPopupModal(p, msgText) {
+    closeLoginPopup();
+    var img = getPopupImg(p);
+    var title = String(p.title || '').trim();
+    if (!img && !title && !msgText) return;
+    if (!$('cbLoginPopupCss')) {
+      var st = document.createElement('style');
+      st.id = 'cbLoginPopupCss';
+      st.textContent = POPUP_CSS;
+      document.head.appendChild(st);
+    }
+    var wrap = document.createElement('div');
+    wrap.id = 'cbLoginPopup';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.setAttribute('aria-label', title || 'Popup poster');
+    var cardHtml = img
+      ? '<div class="cbp-card cbp-imgonly"><img src="' + img + '" alt="Popup poster"></div>'
+      : '<div class="cbp-card"><div class="cbp-left">'
+        + (title ? '<h3 class="cbp-title">' + esc(title) + '</h3>' : '')
+        + (msgText ? '<p class="cbp-copy">' + esc(msgText) + '</p>' : '')
+        + '<button type="button" id="cbLoginPopupOk" class="cbp-btn">Got it</button></div></div>';
+    wrap.innerHTML =
+      '<div class="cbp-frame' + (img ? ' cbp-imgwrap' : '') + '">'
+      + '<button type="button" id="cbLoginPopupX" aria-label="Close popup" class="cbp-x">×</button>'
+      + cardHtml
+      + '</div>';
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) closeLoginPopup(); });
+    var xb = $('cbLoginPopupX'), okb = $('cbLoginPopupOk');
+    if (xb) xb.addEventListener('click', closeLoginPopup);
+    if (okb) okb.addEventListener('click', closeLoginPopup);
+  }
+  function maybeShowPopup(forcePreview) {
+    var lv = $('loginView');
+    if (!forcePreview && (!lv || !lv.classList.contains('hidden'))) {
+      closeLoginPopup();
+      return;
+    }
+    var p = cfg.popup || {};
+    if (!forcePreview && !p.enabled) {
+      closeLoginPopup();
+      return;
+    }
+    var userRole = role() || 'student';
+    var pm = p.messages || {};
+    var msgText = typeof pm[userRole] === 'string' && pm[userRole] ? pm[userRole] : (pm.student || p.text || '');
+    var img = getPopupImg(p);
+    if (!img && !p.title && !msgText) {
+      if (forcePreview) toast('Upload a poster image first.');
+      return;
+    }
+    if (forcePreview) { showPopupModal(p, msgText); return; }
+    var sig = userRole + '|' + (p.updatedAt || 0) + '|' + String(p.title || '') + '|' + String(msgText || '').slice(0, 40) + '|' + img.length;
+    try { if (sessionStorage.getItem(POPUP_SEEN_KEY) === sig) return; } catch (e) {}
+    try { sessionStorage.setItem(POPUP_SEEN_KEY, sig); } catch (e) {}
+    clearTimeout(popupTimer);
+    popupTimer = setTimeout(function () {
+      if (lv && lv.classList.contains('hidden') && (cfg.popup && cfg.popup.enabled)) showPopupModal(cfg.popup, msgText);
+    }, 420);
+  }
+
   var lastAnim = true;
   function applyGlobals() {
     banner();
+    maybeShowPopup(false);
     try {
       if (window.CampusBiteMotion && cfg.animations !== lastAnim) {
         CampusBiteMotion.setEnabled(cfg.animations !== false);
@@ -399,6 +650,7 @@
   function changed() {
     applyGlobals();
     if (panelOpen) { renderPanel(); }
+    renderOwnerPopup();
     refreshCart();
   }
 
@@ -424,6 +676,138 @@
     return '<div class="flex items-center justify-between gap-3 py-3 border-b last:border-0"><div><b>' + label + '</b>' + (desc ? '<p class="text-xs text-slate-500">' + desc + '</p>' : '') + '</div>' + ctl + '</div>';
   }
   function stat(label, val, cls) { return '<div class="rounded-2xl border p-3 bg-white"><p class="text-xs text-slate-500">' + label + '</p><b class="text-2xl ' + (cls || '') + '">' + val + '</b></div>'; }
+
+  /* ---------------- Shared Popup Poster Editor (Admin Master Control & Shop Owner Portal) ---------------- */
+  var popupDraftImg = null; // null = mirror cfg.popup.image; '' = removed; 'data:...' = uploaded draft
+  var annDraftSameImg = null;
+  var annDraftCharImgs = { train: null, plane: null, broom: null };
+  function activeDraftImg() { return popupDraftImg !== null ? popupDraftImg : getPopupImg(cfg.popup || {}); }
+  function activeAnnSameImg() { return annDraftSameImg !== null ? annDraftSameImg : safeDataImg((cfg.announcement || {}).image); }
+  function activeAnnCharImg(ch) {
+    var ci = (cfg.announcement && cfg.announcement.charImages) || {};
+    return annDraftCharImgs[ch] !== null ? annDraftCharImgs[ch] : safeDataImg(ci[ch]);
+  }
+  function compressPoster(file, done, maxBytes) {
+    if (!file) return;
+    if (!/^image\/(png|jpe?g|webp|gif)$/i.test(file.type)) { alert('Please upload a PNG, JPG, WEBP or GIF image.'); return; }
+    var limit = maxBytes || 180000;
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      var tries = limit < 80000
+        ? [[240, 0.82], [180, 0.72], [140, 0.6], [100, 0.5]]
+        : [[840, 0.84], [720, 0.72], [580, 0.62], [460, 0.54]], out = null;
+      for (var i = 0; i < tries.length && !out; i++) {
+        var maxDim = tries[i][0], scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * scale));
+        c.height = Math.max(1, Math.round(img.height * scale));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        var data = c.toDataURL('image/webp', tries[i][1]);
+        if (!/^data:image\/webp/.test(data) || data.length > limit) {
+          var jpg = c.toDataURL('image/jpeg', tries[i][1]);
+          if (jpg.length < data.length || !/^data:image\/webp/.test(data)) data = jpg;
+        }
+        if (data.length <= limit && /^data:image\/(png|jpeg|webp|gif);base64,/.test(data)) out = data;
+      }
+      if (!out) { alert('Image is too large. Please try a smaller image.'); return; }
+      done(out);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); alert('Could not read that image file.'); };
+    img.src = url;
+  }
+  function popupCardHtml(prefix) {
+    var p = cfg.popup || {}, img = activeDraftImg();
+    return card('🖼️ Popup poster', 'Shows poster right after login. Controlled by Admin &amp; Shop Owner.',
+      row('Enable popup poster', 'Turn the post-login poster popup on or off.', sw('popup', !!p.enabled, 'Enable popup poster'))
+      + '<div class="grid gap-2 mt-3">'
+      + '<div class="p-3 rounded-xl bg-slate-50 space-y-2">'
+      + '<div class="flex flex-wrap items-center gap-2">'
+      + '<button type="button" data-pop="' + prefix + ':pick" class="px-3 py-2 rounded-xl bg-white border font-bold text-xs">📷 Upload Poster</button>'
+      + (img ? '<button type="button" data-pop="' + prefix + ':clearImg" class="px-3 py-2 rounded-xl bg-red-50 text-red-600 font-bold text-xs">🗑️ Remove Poster</button>' : '')
+      + '<input id="' + prefix + 'PopFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden">'
+      + '<span class="text-[11px] text-slate-400">Poster image only (auto-resized).</span>'
+      + '</div>'
+      + (img ? '<img src="' + img + '" alt="Popup poster preview" class="w-full max-h-48 object-contain rounded-2xl">' : '<p class="text-xs text-slate-400">No poster uploaded.</p>')
+      + '</div>'
+      + '<div class="flex flex-wrap gap-2 mt-1">'
+      + '<button type="button" data-pop="' + prefix + ':save" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-black text-sm">Save poster</button>'
+      + '<button type="button" data-pop="' + prefix + ':preview" class="px-4 py-2 rounded-xl bg-orange-50 text-orange-700 font-bold text-sm">👁️ Preview</button>'
+      + '</div></div>');
+  }
+  function handlePopupClick(prefix, e) {
+    var btn = e.target.closest ? e.target.closest('[data-pop]') : null;
+    if (!btn) return false;
+    var act = btn.getAttribute('data-pop');
+    if (act === prefix + ':pick') { var fi = $(prefix + 'PopFile'); if (fi) fi.click(); return true; }
+    if (act === prefix + ':clearImg') {
+      popupDraftImg = '';
+      if (panelOpen) renderPanel();
+      renderOwnerPopup();
+      return true;
+    }
+    if (act === prefix + ':preview') {
+      var previewImg = activeDraftImg();
+      if (!previewImg) { toast('Upload a poster image first.'); return true; }
+      showPopupModal({ image: previewImg }, '');
+      return true;
+    }
+    if (act === prefix + ':save') {
+      var img = activeDraftImg();
+      if (!img) {
+        alert('Upload a poster image before saving.');
+        return true;
+      }
+      cfg.popup = {
+        enabled: true,
+        title: '',
+        text: '',
+        messages: { student: '', owner: '', admin: '' },
+        image: img,
+        updatedAt: Date.now()
+      };
+      popupDraftImg = null;
+      persist('popup poster saved');
+      var stEl = $(prefix + 'PopStatus');
+      if (stEl) { stEl.textContent = 'Popup poster saved!'; setTimeout(function () { if (stEl) stEl.textContent = ''; }, 3000); }
+      return true;
+    }
+    return false;
+  }
+  function handlePopupChange(prefix, e) {
+    if (e.target && e.target.id === prefix + 'PopFile') {
+      var f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (f) compressPoster(f, function (dataUrl) {
+        popupDraftImg = dataUrl;
+        if (panelOpen) renderPanel();
+        renderOwnerPopup();
+      });
+      return true;
+    }
+    return false;
+  }
+  function renderOwnerPopup() {
+    var box = $('cbOwnerPopupCard');
+    if (!box) return;
+    box.innerHTML = popupCardHtml('own') + '<p id="ownPopStatus" class="text-xs font-bold text-emerald-600 mt-1" role="status"></p>';
+  }
+  function mountOwnerPopup() {
+    var ov = $('ownerView'), ownerMenu = $('ownerMenu');
+    if (!ov || !ownerMenu || $('cbOwnerPopupCard')) return;
+    var box = document.createElement('div');
+    box.id = 'cbOwnerPopupCard';
+    box.className = 'mb-5';
+    var menuCard = ownerMenu.parentNode;
+    ov.insertBefore(box, menuCard);
+    box.addEventListener('click', function (e) {
+      var swEl = e.target.closest ? e.target.closest('[data-sw="popup"]') : null;
+      if (swEl) { cfg.popup.enabled = !cfg.popup.enabled; persist('popup ' + (cfg.popup.enabled ? 'on' : 'off')); return; }
+      handlePopupClick('own', e);
+    });
+    box.addEventListener('change', function (e) { handlePopupChange('own', e); });
+    renderOwnerPopup();
+  }
 
   function renderStats() {
     var el = $('cbmStats'); if (!el) return;
@@ -458,13 +842,57 @@
     var canteens = card('🏪 Canteens', 'Close a canteen to stop new orders from it (existing orders continue).', shopRows || '<p class="text-sm text-slate-500">No canteens yet.</p>');
 
     var a = cfg.announcement, annMessages = a.messages || {};
-    var ann = card('📢 Announcement banner', 'Set a separate message for students, owners, and admins.',
+    var cm = a.charMessages || {};
+    var rAllow = a.roles || { student: true, owner: true, admin: true };
+    var charModeVal = ($('cbmAnnCharMode') ? $('cbmAnnCharMode').value : (a.charMode || 'same')) === 'different' ? 'different' : 'same';
+    var imgModeVal = ($('cbmAnnImgMode') ? $('cbmAnnImgMode').value : (a.imgMode || 'none'));
+    if (['none', 'same', 'different'].indexOf(imgModeVal) < 0) imgModeVal = 'none';
+    var annImgSlot = function (slotKey, label, imgSrc) {
+      return '<div class="flex items-center justify-between gap-2 p-2 rounded-xl border bg-white">'
+        + '<div class="flex items-center gap-2 min-w-0">'
+        + (imgSrc ? '<img src="' + imgSrc + '" alt="" class="w-9 h-9 rounded-lg object-cover border shrink-0">' : '<div class="w-9 h-9 rounded-lg bg-slate-100 border grid place-items-center text-xs shrink-0">🖼️</div>')
+        + '<span class="text-xs font-bold text-slate-600 truncate">' + label + '</span>'
+        + '</div>'
+        + '<div class="flex items-center gap-1.5 shrink-0">'
+        + '<button type="button" data-ann-pick="' + slotKey + '" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-xs">' + (imgSrc ? 'Change' : 'Upload') + '</button>'
+        + (imgSrc ? '<button type="button" data-ann-clear="' + slotKey + '" class="px-2 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold text-xs">✕</button>' : '')
+        + '<input id="cbmAnnImgFile_' + slotKey + '" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden">'
+        + '</div></div>';
+    };
+    var sharedAnnImg = activeAnnSameImg();
+    var annImgSection = imgModeVal === 'same'
+      ? annImgSlot('same', 'Shared banner image (all characters)', sharedAnnImg)
+      : imgModeVal === 'different'
+        ? '<div class="grid gap-1.5">'
+          + annImgSlot('train', '🚂 Train image', activeAnnCharImg('train'))
+          + annImgSlot('plane', '✈️ Airplane image', activeAnnCharImg('plane'))
+          + annImgSlot('broom', '🧹 Harry Potter image', activeAnnCharImg('broom'))
+          + '</div>'
+        : '';
+    var ann = card('📢 Announcement banner', 'Choose same message or separate messages &amp; images per character.',
       row('Show banner', '', sw('announce', !!a.enabled, 'Show banner'))
       + '<div class="grid gap-2 mt-3">'
+      + '<div class="grid sm:grid-cols-2 gap-2">'
+      + '<label class="block text-xs font-bold text-slate-500">Character message mode<select id="cbmAnnCharMode" class="mt-1 w-full border rounded-xl px-3 py-2 text-sm bg-white"><option value="same"' + (charModeVal === 'same' ? ' selected' : '') + '>Same message for all characters</option><option value="different"' + (charModeVal === 'different' ? ' selected' : '') + '>Different message per character</option></select></label>'
+      + '<label class="block text-xs font-bold text-slate-500">Banner image<select id="cbmAnnImgMode" class="mt-1 w-full border rounded-xl px-3 py-2 text-sm bg-white"><option value="none"' + (imgModeVal === 'none' ? ' selected' : '') + '>No image</option><option value="same"' + (imgModeVal === 'same' ? ' selected' : '') + '>Same image for all characters</option><option value="different"' + (imgModeVal === 'different' ? ' selected' : '') + '>Different image per character</option></select></label>'
+      + '</div>'
+      + '<div class="grid gap-2 ' + (charModeVal === 'different' ? 'hidden' : '') + '" id="cbmAnnSameBox">'
       + '<label class="block text-xs font-bold text-slate-500">Students<input id="cbmAnnStudent" value="' + esc(typeof annMessages.student === 'string' ? annMessages.student : a.text) + '" maxlength="140" placeholder="Message shown to students" class="mt-1 w-full border rounded-xl px-3 py-2 text-sm"></label>'
       + '<label class="block text-xs font-bold text-slate-500">Owners<input id="cbmAnnOwner" value="' + esc(annMessages.owner || '') + '" maxlength="140" placeholder="Message shown to owners" class="mt-1 w-full border rounded-xl px-3 py-2 text-sm"></label>'
       + '<label class="block text-xs font-bold text-slate-500">Admins<input id="cbmAnnAdmin" value="' + esc(annMessages.admin || '') + '" maxlength="140" placeholder="Message shown to admins" class="mt-1 w-full border rounded-xl px-3 py-2 text-sm"></label>'
-      + '<div class="flex flex-wrap gap-2"><select id="cbmAnnStyle" aria-label="Banner style" class="border rounded-xl px-3 py-2 text-sm"><option value="both"' + ((a.style || 'both') === 'both' ? ' selected' : '') + '>🚂✈️ Train &amp; Airplane</option><option value="train"' + (a.style === 'train' ? ' selected' : '') + '>🚂 Train</option><option value="plane"' + (a.style === 'plane' ? ' selected' : '') + '>✈️ Airplane</option><option value="text"' + (a.style === 'text' ? ' selected' : '') + '>Plain text</option></select><select id="cbmAnnLevel" class="border rounded-xl px-3 py-2 text-sm"><option value="info"' + (a.level === 'info' ? ' selected' : '') + '>ℹ️ Info</option><option value="warn"' + (a.level === 'warn' ? ' selected' : '') + '>⚠️ Warning</option><option value="bad"' + (a.level === 'bad' ? ' selected' : '') + '>🚨 Urgent</option></select>'
+      + '</div>'
+      + '<div class="grid gap-2 p-3 rounded-xl border bg-slate-50 ' + (charModeVal === 'different' ? '' : 'hidden') + '" id="cbmAnnDiffBox">'
+      + '<label class="block text-xs font-bold text-slate-600">🚂 Train message<input id="cbmAnnTrain" value="' + esc(cm.train || '') + '" maxlength="140" placeholder="Message pulled by the train" class="mt-1 w-full border rounded-xl px-3 py-2 text-sm bg-white"></label>'
+      + '<label class="block text-xs font-bold text-slate-600">✈️ Airplane message<input id="cbmAnnPlane" value="' + esc(cm.plane || '') + '" maxlength="140" placeholder="Message flown by the airplane" class="mt-1 w-full border rounded-xl px-3 py-2 text-sm bg-white"></label>'
+      + '<label class="block text-xs font-bold text-slate-600">🧹 Harry Potter message<input id="cbmAnnBroom" value="' + esc(cm.broom || '') + '" maxlength="140" placeholder="Magic message carried by Harry Potter" class="mt-1 w-full border rounded-xl px-3 py-2 text-sm bg-white"></label>'
+      + '<div class="flex flex-wrap items-center gap-3 pt-1 text-xs font-bold text-slate-600">'
+      + '<span>Show to:</span>'
+      + '<label class="inline-flex items-center gap-1 cursor-pointer"><input id="cbmAnnRoleStudent" type="checkbox"' + (rAllow.student !== false ? ' checked' : '') + '> Students</label>'
+      + '<label class="inline-flex items-center gap-1 cursor-pointer"><input id="cbmAnnRoleOwner" type="checkbox"' + (rAllow.owner !== false ? ' checked' : '') + '> Owners</label>'
+      + '<label class="inline-flex items-center gap-1 cursor-pointer"><input id="cbmAnnRoleAdmin" type="checkbox"' + (rAllow.admin !== false ? ' checked' : '') + '> Admins</label>'
+      + '</div></div>'
+      + (annImgSection ? '<div class="p-2.5 rounded-xl border bg-slate-50 space-y-2">' + annImgSection + '</div>' : '')
+      + '<div class="flex flex-wrap gap-2"><select id="cbmAnnStyle" aria-label="Banner style" class="border rounded-xl px-3 py-2 text-sm"><option value="both"' + ((a.style || 'both') === 'both' ? ' selected' : '') + '>🚂✈️🧹 Train, Plane &amp; Harry Potter</option><option value="train"' + (a.style === 'train' ? ' selected' : '') + '>🚂 Train</option><option value="plane"' + (a.style === 'plane' ? ' selected' : '') + '>✈️ Airplane</option><option value="broom"' + (a.style === 'broom' ? ' selected' : '') + '>🧹 Harry Potter Broom</option><option value="text"' + (a.style === 'text' ? ' selected' : '') + '>Plain text</option></select><select id="cbmAnnLevel" class="border rounded-xl px-3 py-2 text-sm"><option value="info"' + (a.level === 'info' ? ' selected' : '') + '>ℹ️ Info</option><option value="warn"' + (a.level === 'warn' ? ' selected' : '') + '>⚠️ Warning</option><option value="bad"' + (a.level === 'bad' ? ' selected' : '') + '>🚨 Urgent</option></select>'
       + '<button type="button" data-act="saveAnn" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-black text-sm">Save banner</button></div></div>');
 
     var shopOpts = '<option value="">All canteens</option>' + shops().map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('');
@@ -486,12 +914,30 @@
     var coupons = card('🎟️ Coupons', 'Create discount codes students can apply in their cart.', form + '<div class="space-y-2 mt-4">' + (cRows || '<p class="text-sm text-slate-500">No coupons yet. Create one above.</p>') + '</div>');
 
     // keep typed text when re-rendering
-    var keep = {}; ['cpCode', 'cpType', 'cpValue', 'cpMin', 'cpMax', 'cpShop', 'cpExp', 'cpLimit', 'cbmAnnStudent', 'cbmAnnOwner', 'cbmAnnAdmin', 'cbmAnnLevel', 'cbmPauseMsg'].forEach(function (id) { var e = $(id); if (e) keep[id] = e.value; });
-    host.innerHTML = '<div class="grid lg:grid-cols-2 gap-4">' + controls + canteens + '</div><div class="grid lg:grid-cols-2 gap-4 mt-4">' + coupons + ann + '</div>';
+    var keep = {}, keepChk = {};
+    ['cpCode', 'cpType', 'cpValue', 'cpMin', 'cpMax', 'cpShop', 'cpExp', 'cpLimit', 'cbmAnnStudent', 'cbmAnnOwner', 'cbmAnnAdmin', 'cbmAnnTrain', 'cbmAnnPlane', 'cbmAnnBroom', 'cbmAnnCharMode', 'cbmAnnImgMode', 'cbmAnnStyle', 'cbmAnnLevel', 'cbmPauseMsg'].forEach(function (id) { var e = $(id); if (e) keep[id] = e.value; });
+    ['cbmAnnRoleStudent', 'cbmAnnRoleOwner', 'cbmAnnRoleAdmin'].forEach(function (id) { var e = $(id); if (e) keepChk[id] = e.checked; });
+    host.innerHTML = '<div class="grid lg:grid-cols-2 gap-4">' + controls + canteens + '</div><div class="grid lg:grid-cols-2 gap-4 mt-4">' + coupons + ann + '</div><div class="mt-4">' + popupCardHtml('adm') + '</div>';
     Object.keys(keep).forEach(function (id) { var e = $(id); if (e) e.value = keep[id]; });
+    Object.keys(keepChk).forEach(function (id) { var e = $(id); if (e) e.checked = keepChk[id]; });
   }
 
   function onPanelClick(e) {
+    if (handlePopupClick('adm', e)) return;
+    var pickAnn = e.target.closest ? e.target.closest('[data-ann-pick]') : null;
+    if (pickAnn) {
+      var fi = $('cbmAnnImgFile_' + pickAnn.getAttribute('data-ann-pick'));
+      if (fi) fi.click();
+      return;
+    }
+    var clearAnn = e.target.closest ? e.target.closest('[data-ann-clear]') : null;
+    if (clearAnn) {
+      var sk = clearAnn.getAttribute('data-ann-clear');
+      if (sk === 'same') annDraftSameImg = '';
+      else if (sk === 'train' || sk === 'plane' || sk === 'broom') annDraftCharImgs[sk] = '';
+      renderPanel();
+      return;
+    }
     var s = e.target.closest ? e.target.closest('[data-sw]') : null;
     if (s) {
       var k = s.getAttribute('data-sw');
@@ -499,6 +945,7 @@
       else if (k === 'coupons') { cfg.couponsEnabled = !cfg.couponsEnabled; persist('coupons ' + (cfg.couponsEnabled ? 'on' : 'off')); }
       else if (k === 'animations') { cfg.animations = !(cfg.animations !== false); persist('animations ' + (cfg.animations ? 'on' : 'off')); }
       else if (k === 'announce') { cfg.announcement.enabled = !cfg.announcement.enabled; persist('banner ' + (cfg.announcement.enabled ? 'on' : 'off')); }
+      else if (k === 'popup') { cfg.popup.enabled = !cfg.popup.enabled; persist('popup ' + (cfg.popup.enabled ? 'on' : 'off')); }
       else if (k === 'mascots') { var b = $('cbMascotSwitch'); if (b) { b.click(); setTimeout(renderPanel, 400); } else { toast('Open this tab after the mascot card has loaded.'); } }
       else if (k.indexOf('shop:') === 0) { var id = k.slice(5); if (cfg.closedShops[id]) delete cfg.closedShops[id]; else cfg.closedShops[id] = true; persist(shopName(id) + (cfg.closedShops[id] ? ' closed' : ' opened')); }
       else if (k.indexOf('coupon:') === 0) { var c = cfg.coupons[+k.slice(7)]; if (c) { c.active = c.active === false; persist('coupon ' + c.code); } }
@@ -509,15 +956,42 @@
     if (act === 'delCoupon') { var i = +a.getAttribute('data-i'); var cc = cfg.coupons[i]; if (cc && confirm('Delete coupon ' + cc.code + '?')) { cfg.coupons.splice(i, 1); persist('coupon deleted'); } }
     if (act === 'saveAnn') {
       var messages = {
-        student: $('cbmAnnStudent').value.trim().slice(0, 140),
-        owner: $('cbmAnnOwner').value.trim().slice(0, 140),
-        admin: $('cbmAnnAdmin').value.trim().slice(0, 140)
+        student: $('cbmAnnStudent') ? $('cbmAnnStudent').value.trim().slice(0, 140) : '',
+        owner: $('cbmAnnOwner') ? $('cbmAnnOwner').value.trim().slice(0, 140) : '',
+        admin: $('cbmAnnAdmin') ? $('cbmAnnAdmin').value.trim().slice(0, 140) : ''
       };
+      var charMode = $('cbmAnnCharMode') && $('cbmAnnCharMode').value === 'different' ? 'different' : 'same';
+      var imgMode = $('cbmAnnImgMode') ? $('cbmAnnImgMode').value : 'none';
+      if (['none', 'same', 'different'].indexOf(imgMode) < 0) imgMode = 'none';
+      var charMessages = {
+        train: $('cbmAnnTrain') ? $('cbmAnnTrain').value.trim().slice(0, 140) : '',
+        plane: $('cbmAnnPlane') ? $('cbmAnnPlane').value.trim().slice(0, 140) : '',
+        broom: $('cbmAnnBroom') ? $('cbmAnnBroom').value.trim().slice(0, 140) : ''
+      };
+      var sameImg = imgMode === 'same' ? activeAnnSameImg() : '';
+      var charImgs = imgMode === 'different'
+        ? { train: activeAnnCharImg('train'), plane: activeAnnCharImg('plane'), broom: activeAnnCharImg('broom') }
+        : { train: '', plane: '', broom: '' };
+      var hasRoleTxt = Object.keys(messages).some(function (r) { return !!messages[r]; });
+      var hasCharTxt = !!(charMessages.train || charMessages.plane || charMessages.broom);
+      var hasImg = !!(sameImg || charImgs.train || charImgs.plane || charImgs.broom);
       cfg.announcement.messages = messages;
       cfg.announcement.text = messages.student;
+      cfg.announcement.charMode = charMode;
+      cfg.announcement.charMessages = charMessages;
+      cfg.announcement.imgMode = imgMode;
+      cfg.announcement.image = sameImg;
+      cfg.announcement.charImages = charImgs;
+      cfg.announcement.roles = {
+        student: $('cbmAnnRoleStudent') ? $('cbmAnnRoleStudent').checked : true,
+        owner: $('cbmAnnRoleOwner') ? $('cbmAnnRoleOwner').checked : true,
+        admin: $('cbmAnnRoleAdmin') ? $('cbmAnnRoleAdmin').checked : true
+      };
       cfg.announcement.level = $('cbmAnnLevel').value;
       cfg.announcement.style = $('cbmAnnStyle') ? $('cbmAnnStyle').value : 'both';
-      cfg.announcement.enabled = Object.keys(messages).some(function (r) { return !!messages[r]; });
+      cfg.announcement.enabled = charMode === 'different' ? (hasCharTxt || hasRoleTxt || hasImg) : (hasRoleTxt || hasImg);
+      annDraftSameImg = null;
+      annDraftCharImgs = { train: null, plane: null, broom: null };
       persist('banner updated');
     }
     if (act === 'addCoupon') addCoupon();
@@ -535,9 +1009,23 @@
     persist('coupon ' + code + ' created');
   }
   function onPanelChange(e) {
-    if (e.target.id === 'cbmLow') { var n = Math.max(1, Math.min(500, Math.floor(Number(e.target.value) || 10))); cfg.lowStock = n; persist('low-stock level ' + n); }
-    if (e.target.id === 'cbmPauseMsg') { cfg.ordering.message = e.target.value.trim().slice(0, 140); persist('pause message'); }
-    if (e.target.id === 'cbmToggleStyle' && role() === 'admin') {
+    if (handlePopupChange('adm', e)) return;
+    var tid = e.target && e.target.id ? e.target.id : '';
+    if (tid.indexOf('cbmAnnImgFile_') === 0) {
+      var sk = tid.slice('cbmAnnImgFile_'.length);
+      var f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (f) compressPoster(f, function (dataUrl) {
+        if (sk === 'same') annDraftSameImg = dataUrl;
+        else if (sk === 'train' || sk === 'plane' || sk === 'broom') annDraftCharImgs[sk] = dataUrl;
+        renderPanel();
+      }, 45000);
+      return;
+    }
+    if (tid === 'cbmAnnCharMode' || tid === 'cbmAnnImgMode') { renderPanel(); return; }
+    if (tid === 'cbmLow') { var n = Math.max(1, Math.min(500, Math.floor(Number(e.target.value) || 10))); cfg.lowStock = n; persist('low-stock level ' + n); }
+    if (tid === 'cbmPauseMsg') { cfg.ordering.message = e.target.value.trim().slice(0, 140); persist('pause message'); }
+    if (tid === 'cbmToggleStyle' && role() === 'admin') {
       cfg.themeToggleStyle = e.target.value === 'bb8' ? 'bb8' : 'clouds';
       persist('switch UI: ' + (cfg.themeToggleStyle === 'bb8' ? 'BB-8 Droid' : 'Clouds & Stars'));
     }
@@ -589,9 +1077,18 @@
 
   /* ---------------- boot ---------------- */
   function boot() {
-    mountAdmin(); startWhenSignedIn(); applyGlobals();
+    mountAdmin(); mountOwnerPopup(); startWhenSignedIn(); applyGlobals();
     var lv = $('loginView');
-    if (lv && window.MutationObserver) new MutationObserver(function () { setTimeout(banner, 300); }).observe(lv, { attributes: true, attributeFilter: ['class'] });
+    if (lv && window.MutationObserver) {
+      new MutationObserver(function () {
+        if (!lv.classList.contains('hidden')) {
+          try { sessionStorage.removeItem(POPUP_SEEN_KEY); } catch (e) {}
+          closeLoginPopup();
+        }
+        setTimeout(function () { banner(); maybeShowPopup(false); }, 300);
+      }).observe(lv, { attributes: true, attributeFilter: ['class'] });
+    }
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLoginPopup(); });
     // when the shared cart/menu re-renders the checkout area is the same node, so nothing else is needed
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true }); else boot();

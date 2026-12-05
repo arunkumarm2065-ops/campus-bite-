@@ -83,7 +83,10 @@
 
       /* --- training card --- */
       + '<div class="bg-white rounded-2xl border p-4 md:p-5">'
+      + '<div class="flex flex-wrap items-center justify-between gap-2 mb-1">'
       + '<h3 class="text-xl font-black">Teach the bot</h3>'
+      + '<button type="button" id="cbaSeedFaq" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-bold text-xs">✨ Load Starter FAQ Pack</button>'
+      + '</div>'
       + '<p class="text-sm text-slate-500 mb-4">When a user message contains one of the <b>triggers</b>, the bot sends your <b>reply</b>. Your answers are checked <b>before</b> the built-in ones, so you can also change how it answers menu, timing or wallet questions.</p>'
       + '<div class="grid md:grid-cols-2 gap-4"><div>'
       + '<label class="' + LBL + '" for="cbaTrig"><span id="cbaFormTitle">New answer</span> — triggers (one per line)</label>'
@@ -131,6 +134,7 @@
       if (t.id === 'cbaSaveCfg') return saveCfg(t);
       if (t.id === 'cbaFileBtn') return $('cbaFile').click();
       if (t.id === 'cbaAdd') return saveTrain(t);
+      if (t.id === 'cbaSeedFaq') return seedFaqPack(t);
       if (t.id === 'cbaCancel') return clearForm();
       if (t.id === 'cbaTestBtn') return runTest();
       if (t.hasAttribute('data-edit')) return edit(t.getAttribute('data-edit'));
@@ -160,7 +164,7 @@
     sw.setAttribute('aria-checked', String(isOn())); sw.disabled = switchBusy;
     sw.style.background = isOn() ? '#10b981' : '#cbd5e1';
     sw.firstChild.style.transform = isOn() ? 'translateX(22px)' : 'translateX(0)';
-    st.textContent = switchBusy ? 'Saving…' : (isOn() ? 'ON for all users' : 'OFF for all users (button hidden)');
+    st.textContent = switchBusy ? 'Saving…' : (isOn() ? 'ON for students' : 'OFF (button hidden)');
   }
   function flip() {
     var d = db(); if (!d || switchBusy) return;
@@ -217,6 +221,27 @@
     editId = ''; teachId = '';
     $('cbaTrig').value = ''; $('cbaReply').value = ''; $('cbaAud').value = 'all'; $('cbaChip').checked = false;
     $('cbaFormTitle').textContent = 'New answer'; $('cbaAdd').textContent = 'Add answer'; $('cbaCancel').classList.add('hidden');
+  }
+  var STARTER_FAQS = [
+    { triggers: ['counter', 'where to collect', 'pickup rule'], reply: 'Wait for your order status in **My Orders** to turn **Ready**, then show your pickup token at the assigned counter.', audience: 'student', chip: false },
+    { triggers: ['veg', 'vegetarian', 'allergy', 'allergies', 'ingredients'], reply: 'Ask at the canteen counter before ordering if you have food allergies or dietary requirements — our kitchen staff will guide you.', audience: 'student', chip: false },
+    { triggers: ['bulk order', 'party order', 'event order', 'large order'], reply: 'For bulk or event orders, please message the admin in **Help / Report** at least 1 day in advance so the kitchen can prepare.', audience: 'student', chip: false },
+    { triggers: ['payment failed', 'upi failed', 'money deducted', 'stuck payment'], reply: 'If a payment failed or money was deducted without an order token, submit your transaction details in **Help / Report** and the admin will verify & resolve it.', audience: 'student', chip: false },
+    { triggers: ['hygiene', 'fresh', 'quality'], reply: 'All CampusBite items are freshly prepared on campus with strict kitchen hygiene checks. Today\'s live menu:\n{menu}', audience: 'student', chip: false }
+  ];
+  function seedFaqPack(btn) {
+    var d = db(); if (!d) return;
+    var existing = {};
+    S.train.forEach(function (t) { (t.triggers || []).forEach(function (tr) { existing[String(tr).trim().toLowerCase()] = 1; }); });
+    var toAdd = STARTER_FAQS.filter(function (f) { return f.triggers.every(function (tr) { return !existing[tr.toLowerCase()]; }); });
+    if (!toAdd.length) return toast('Starter FAQ answers are already loaded.');
+    btn.disabled = true;
+    var col = d.collection('chatbotTraining');
+    Promise.all(toAdd.map(function (item) {
+      return col.add({ triggers: item.triggers, reply: item.reply, audience: item.audience, chip: item.chip, active: true, createdAt: ts(), updatedAt: ts() });
+    })).then(function () {
+      toast('Added ' + toAdd.length + ' starter FAQ answers!');
+    }).catch(function (e) { alert(errText(e)); }).then(function () { btn.disabled = false; });
   }
   function saveTrain(btn) {
     var d = db(); if (!d) return;

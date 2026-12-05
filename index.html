@@ -602,8 +602,8 @@ header>div>div:last-child{min-width:0}
         <label class="text-sm font-bold">Password</label>
         <input id="loginPass" type="password" class="w-full mt-1 border rounded-xl px-3 py-3 outline-none focus:ring-2 focus:ring-orange-200" placeholder="Enter password">
         <button id="loginBtn" type="button" class="w-full mt-4 py-3.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-black">Continue as Student Login</button>
-        <button id="passwordResetBtn" type="button" class="w-full mt-3 text-sm font-bold text-orange-600 hover:text-orange-700">Forgot password?</button>
-        <p id="passwordResetStatus" class="hidden mt-2 text-center text-sm font-semibold" role="status" aria-live="polite"></p>
+        <button id="forgotPasswordBtn" type="button" class="w-full mt-3 text-sm font-bold text-orange-600 hover:text-orange-700">Forgot password?</button>
+        <p id="forgotPasswordNote" class="hidden mt-2 text-center text-sm font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2" role="status" aria-live="polite">Contact an admin to reset your password.</p>
         <p id="loginError" class="hidden mt-3 text-center text-sm text-red-600 font-semibold"></p>
       </div>
       <div class="mt-5 p-3 rounded-xl bg-slate-50 text-xs text-slate-500 text-center">
@@ -854,9 +854,12 @@ header>div>div:last-child{min-width:0}
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <h3 class="text-xl font-black">Administrators</h3>
-            <p class="text-sm text-slate-500">Create and view CampusBite administrator accounts.</p>
+            <p class="text-sm text-slate-500">Create, manage, and reset passwords for administrators (including yourself).</p>
           </div>
-          <button id="addAdminBtn" class="px-3 py-2 rounded-xl bg-orange-500 text-white font-bold text-sm">+ Add Admin</button>
+          <div class="flex flex-wrap gap-2">
+            <button id="changeMyAdminPassBtn" type="button" class="px-3 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 font-bold text-sm">🔑 Change My Password</button>
+            <button id="addAdminBtn" type="button" class="px-3 py-2 rounded-xl bg-orange-500 text-white font-bold text-sm">+ Add Admin</button>
+          </div>
         </div>
         <div id="adminsTable" class="space-y-2"></div>
       </div>
@@ -1114,14 +1117,58 @@ header>div>div:last-child{min-width:0}
   <div id="adminModal" class="fixed inset-0 z-[77] hidden modal-backdrop grid place-items-center p-4">
     <div class="modal-shell bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl pop">
       <div class="flex items-center justify-between mb-4">
-        <div><h3 class="text-xl font-black">Add Administrator</h3><p class="text-xs text-slate-500">Creates a Firebase account with administrator access.</p></div>
-        <button id="adminModalClose" class="w-9 h-9 rounded-xl bg-slate-100">×</button>
+        <div><h3 class="text-xl font-black">Add Administrator</h3><p id="adminModalNote" class="text-xs text-slate-500">Creates a CampusBite administrator login (username or full email).</p></div>
+        <button id="adminModalClose" type="button" class="w-9 h-9 rounded-xl bg-slate-100">×</button>
       </div>
       <div class="space-y-3">
         <input id="adminName" class="w-full border rounded-xl px-3 py-2" placeholder="Administrator name" autocomplete="name">
-        <input id="adminUsername" class="w-full border rounded-xl px-3 py-2" placeholder="Login username" autocomplete="username">
+        <input id="adminUsername" class="w-full border rounded-xl px-3 py-2" placeholder="Login ID or email (e.g. rahul or rahul@college.edu)" autocomplete="username">
         <input id="adminPassword" type="password" minlength="6" class="w-full border rounded-xl px-3 py-2" placeholder="Password (at least 6 characters)" autocomplete="new-password">
-        <button id="saveAdmin" class="w-full py-3 rounded-xl bg-slate-900 text-white font-black">Create Admin</button>
+        <input id="adminPasswordConfirm" type="password" minlength="6" class="w-full border rounded-xl px-3 py-2" placeholder="Confirm password" autocomplete="new-password">
+        <button id="saveAdmin" type="button" class="w-full py-3 rounded-xl bg-slate-900 text-white font-black">Create Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminPassResetModal" class="fixed inset-0 z-[78] hidden modal-backdrop grid place-items-center p-4">
+    <div class="modal-shell bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl pop">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 id="resetPassModalTitle" class="text-xl font-black">Reset Password</h3>
+          <p id="resetPassModalSub" class="text-xs text-slate-500"></p>
+        </div>
+        <button id="resetPassModalClose" type="button" class="w-9 h-9 rounded-xl bg-slate-100">×</button>
+      </div>
+      <div class="space-y-3">
+        <div id="resetPassCurWrap" class="hidden">
+          <label class="block text-xs font-bold text-slate-500 mb-1">Current Password (security verification)</label>
+          <input id="resetPassCur" type="password" class="w-full border rounded-xl px-3 py-2" placeholder="Enter your current password" autocomplete="current-password">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">New Password</label>
+          <div class="flex gap-2">
+            <input id="resetPassNew" type="password" minlength="6" class="flex-1 border rounded-xl px-3 py-2" placeholder="At least 6 characters" autocomplete="new-password">
+            <button id="resetPassToggleVis" type="button" class="px-3 py-2 rounded-xl bg-slate-100 text-xs font-bold">Show</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Confirm New Password</label>
+          <input id="resetPassConfirm" type="password" minlength="6" class="w-full border rounded-xl px-3 py-2" placeholder="Re-enter new password" autocomplete="new-password">
+        </div>
+        <p id="resetPassStatus" class="hidden text-xs font-semibold rounded-xl px-3 py-2" role="status" aria-live="polite"></p>
+        <div id="resetPassAltWrap" class="hidden rounded-2xl border border-amber-200 bg-amber-50 p-3 space-y-2">
+          <p class="text-xs font-bold text-amber-900">Account Recovery Options</p>
+          <p id="resetPassAltHelp" class="text-xs text-amber-800"></p>
+          <button id="resetPassSendEmailBtn" type="button" class="hidden w-full py-2 rounded-xl bg-blue-600 text-white font-bold text-xs">✉️ Send Password Reset Email</button>
+          <div id="resetPassReissueBox" class="space-y-2 pt-1">
+            <label class="block text-[11px] font-bold text-amber-900">Assign Fresh Login ID &amp; Password (instant access without Cloud Functions)</label>
+            <div class="flex gap-2">
+              <input id="resetPassAltUsername" class="flex-1 border rounded-xl px-3 py-2 text-xs bg-white" placeholder="New Login ID (e.g. john2)">
+              <button id="resetPassReissueBtn" type="button" class="px-3 py-2 rounded-xl bg-amber-600 text-white font-bold text-xs whitespace-nowrap">Create Login</button>
+            </div>
+          </div>
+        </div>
+        <button id="saveResetPass" type="button" class="w-full py-3 rounded-xl bg-slate-900 text-white font-black">Reset Password</button>
       </div>
     </div>
   </div>
@@ -2200,8 +2247,11 @@ function selectLoginRole(role,btn){
  });
  btn.classList.add('bg-white','shadow-sm');
  btn.classList.remove('text-slate-500');
- document.getElementById('loginError').classList.add('hidden');
- const labels={student:'Student Login',owner:'Shop Owner Login',admin:'Admin Login'};
+  document.getElementById('loginError').classList.add('hidden');
+  const fpBtn=document.getElementById('forgotPasswordBtn'),fpNote=document.getElementById('forgotPasswordNote');
+  if(fpBtn)fpBtn.classList.toggle('hidden',role==='admin');
+  if(fpNote)fpNote.classList.add('hidden');
+  const labels={student:'Student Login',owner:'Shop Owner Login',admin:'Admin Login'};
  document.querySelector('#loginForm button').textContent='Continue as '+labels[role];
  document.getElementById('loginUser').value='';
  document.getElementById('loginPass').value='';
@@ -2216,9 +2266,11 @@ document.getElementById('saveParcelFee').onclick=()=>{
 };
 document.getElementById('loginBtn').onclick=login;
 document.getElementById('loginPass').onkeydown=e=>{if(e.key==='Enter')login()};
+document.getElementById('forgotPasswordBtn').onclick=()=>{if(loginRole==='admin')return;document.getElementById('loginError').classList.add('hidden');document.getElementById('forgotPasswordNote').classList.remove('hidden');};
 document.getElementById('notificationBtn').onclick=()=>{document.getElementById('notificationPanel').classList.toggle('hidden');};
+document.addEventListener('click',e=>{const panel=document.getElementById('notificationPanel'),btn=document.getElementById('notificationBtn');if(!panel||panel.classList.contains('hidden'))return;if(panel.contains(e.target)||(btn&&btn.contains(e.target)))return;panel.classList.add('hidden');},true);
 document.getElementById('clearNotifications').onclick=()=>{notifications=[];renderNotifications();};
-document.getElementById('logoutBtn').onclick=()=>{currentRole='';document.getElementById('loginView').classList.remove('hidden');document.getElementById('logoutBtn').classList.add('hidden');document.getElementById('roleBadge').classList.add('hidden');document.getElementById('foodMenuTab').classList.add('hidden');document.getElementById('reportTab').classList.add('hidden');document.getElementById('kitchenMenuShortcut').classList.add('hidden');document.getElementById('notificationBtn').classList.add('hidden');document.getElementById('notificationPanel').classList.add('hidden');currentUser={username:'',name:''};showOnly('studentView')};
+document.getElementById('logoutBtn').onclick=()=>{currentRole='';document.getElementById('loginView').classList.remove('hidden');document.getElementById('logoutBtn').classList.add('hidden');document.getElementById('roleBadge').classList.add('hidden');document.getElementById('foodMenuTab').classList.add('hidden');document.getElementById('reportTab').classList.add('hidden');document.getElementById('kitchenMenuShortcut').classList.add('hidden');document.getElementById('notificationBtn').classList.add('hidden');document.getElementById('notificationPanel').classList.add('hidden');document.getElementById('forgotPasswordNote')?.classList.add('hidden');currentUser={username:'',name:''};showOnly('studentView')};
 document.getElementById('ownerAddFood').onclick=()=>{editingFoodId=null;document.getElementById('foodModalTitle').textContent='Add Food';
 refreshFoodShopOptions(currentUser?.shopId||'main-canteen');document.getElementById('foodShopField').classList.add('hidden');
 selectedFoodImage='';
@@ -2314,9 +2366,12 @@ document.getElementById('saveStudent').onclick=()=>{
 document.getElementById('adminHistoryBtn').onclick=()=>openAdminSection('history');
 document.getElementById('adminOwnersBtn').onclick=()=>openAdminSection('owners');
 document.getElementById('addAdminBtn').onclick=()=>{
- ['adminName','adminUsername','adminPassword'].forEach(id=>document.getElementById(id).value='');
+ ['adminName','adminUsername','adminPassword','adminPasswordConfirm'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
  document.getElementById('adminModal').classList.remove('hidden');
 };
+document.getElementById('changeMyAdminPassBtn')?.addEventListener('click',()=>{
+ if(typeof window.resetPw==='function')window.resetPw('self','');
+});
 document.getElementById('adminModalClose').onclick=()=>document.getElementById('adminModal').classList.add('hidden');
 document.getElementById('addOwnerBtn').onclick=()=>document.getElementById('ownerModal').classList.remove('hidden');
 document.getElementById('ownerModalClose').onclick=()=>document.getElementById('ownerModal').classList.add('hidden');
@@ -2655,24 +2710,74 @@ renderAdminReports=function(){
  el.innerHTML=list.length?list.map(r=>`<div class="report-card">${tCard(r,true)}</div>`).join(''):'<div class="py-10 text-center text-slate-400">No tickets match.</div>';};
 ['tSearch','mySearch'].forEach(i=>$(i).oninput=()=>{renderAdminReports();renderReports();});['tStatus','tPrio','tSort'].forEach(i=>$(i).onchange=renderAdminReports);
 
-/* user management: activate/deactivate + reset password */
-const uRow=(u,k)=>`<div class="user-management-card border rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><b>${escapeHtml(u.name)}</b><p class="text-xs text-slate-500">@${escapeHtml(u.username)}${u.className?' • '+escapeHtml(u.className):''}${k==='owner'?' • 🏪 '+escapeHtml(u.shopName||'Main Canteen'):''} • ${u.active?'Active':'Disabled'}</p></div><div class="flex flex-wrap gap-2"><button onclick="toggleUser('${k}',${u.id})" class="px-3 py-2 rounded-lg bg-slate-100 font-bold text-sm">${u.active?'Deactivate':'Activate'}</button><button data-local-only onclick="resetPw('${k}',${u.id})" class="px-3 py-2 rounded-lg bg-amber-50 text-amber-700 font-bold text-sm">Change local password</button><button onclick="${k==='student'?'removeStudent':'removeOwner'}(${u.id})" class="px-3 py-2 rounded-lg bg-red-50 text-red-600 font-bold text-sm">Remove</button></div></div>`;
-renderStudents=function(){const e=$('studentsTable');if(e)e.innerHTML=students.map(s=>uRow(s,'student')).join('');};
-renderOwners=function(){const e=$('ownersTable');if(e)e.innerHTML=owners.map(o=>uRow(o,'owner')).join('');};
-function toggleUser(k,id){const L=k==='student'?students:owners,u=L.find(x=>x.id===id);if(!u)return;if(u.active&&L.filter(x=>x.active).length<=1){alert('At least one active '+k+' account must remain.');return;}u.active=!u.active;k==='student'?renderStudents():renderOwners();saveState();}
-function resetPw(k,id){if(!['student','owner'].includes(k)){alert('Only student and owner local passwords can be changed here.');return;}const u=(k==='student'?students:owners).find(x=>x.id===id);if(!u)return;const p=prompt('New local app password for @'+u.username+' (saved only in this browser):');if(p===null)return;if(!p.trim()){alert('Password cannot be empty.');return;}const oldPassword=u.password;u.password=p.trim();try{localStorage.setItem(KEY,JSON.stringify({menu,orders,orderHistory,purchaseStore,reviews,reports,admins,students,owners,parcelFee,specialServiceWindows,notifications,favs:[...favs]}));}catch(error){u.password=oldPassword;console.error('Could not save local password:',error);alert('The password could not be saved in this browser.');return;}alert('Local app password updated in this browser. This does not change Firebase Authentication.');}
+/* user management: activate/deactivate + reset password (Students, Owners, Admins) */
+window.cbFindAccount=function(list,key){
+ const k=String(key||'');
+ return (Array.isArray(list)?list:[]).find(x=>String(x.uid||'')===k||String(x.id||'')===k||String(x.username||'')===k)||null;
+};
+function cbIsSelfAccount(u){
+ if(!u||typeof currentUser==='undefined'||!currentUser)return false;
+ if(currentUser.uid&&u.uid&&String(u.uid)===String(currentUser.uid))return true;
+ const nu=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,'');
+ return !!(nu(currentUser.username)&&nu(u.username)===nu(currentUser.username));
+}
+const uRow=(u,k)=>{
+ const key=encodeURIComponent(String(u.uid||u.id||u.username||''));
+ const hasFb=!!(u.uid&&!String(u.uid).startsWith('demo-')&&!String(u.uid).startsWith('local-')&&!u.localOnly);
+ const badge=hasFb?'<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold text-[10px]">Firebase</span>':'<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold text-[10px]">Local / Demo</span>';
+ const isSelf=k==='admin'&&cbIsSelfAccount(u);
+ const actBtn=isSelf?'':`<button onclick="toggleUser('${k}',decodeURIComponent('${key}'))" class="px-3 py-2 rounded-lg bg-slate-100 font-bold text-sm">${u.active!==false?'Deactivate':'Activate'}</button>`;
+ const rmFn=k==='student'?'removeStudent':k==='owner'?'removeOwner':'removeAdmin';
+ const rmBtn=isSelf?'':`<button onclick="${rmFn}(decodeURIComponent('${key}'))" class="px-3 py-2 rounded-lg bg-red-50 text-red-600 font-bold text-sm">Remove</button>`;
+ return `<div class="user-management-card border rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div><div class="flex flex-wrap items-center gap-2"><b>${escapeHtml(u.name||'User')}</b>${badge}${isSelf?'<span class="px-1.5 py-0.5 rounded bg-orange-50 text-orange-700 font-bold text-[10px]">You</span>':''}</div><p class="text-xs text-slate-500">@${escapeHtml(u.username||'')}${u.className?' • '+escapeHtml(u.className):''}${k==='owner'?' • 🏪 '+escapeHtml(u.shopName||'Main Canteen'):''} • ${u.active!==false?'Active':'Disabled'}</p></div><div class="flex flex-wrap gap-2">${actBtn}<button data-local-only onclick="resetPw('${k}',decodeURIComponent('${key}'))" class="px-3 py-2 rounded-lg bg-amber-50 text-amber-700 font-bold text-sm">🔑 Reset Password</button>${rmBtn}</div></div>`;
+};
+renderStudents=function(){const e=$('studentsTable');if(e)e.innerHTML=students.length?students.map(s=>uRow(s,'student')).join(''):'<p class="py-6 text-center text-sm text-slate-400">No students found.</p>';};
+renderOwners=function(){const e=$('ownersTable');if(e)e.innerHTML=owners.length?owners.map(o=>uRow(o,'owner')).join(''):'<p class="py-6 text-center text-sm text-slate-400">No shop owners found.</p>';};
+renderAdmins=function(){
+ const e=$('adminsTable');if(!e)return;
+ if(!admins.length){
+  e.innerHTML='<p class="py-6 text-center text-sm text-slate-400">No additional administrators listed yet. Click <b>+ Add Admin</b> or <b>🔑 Change My Password</b> above.</p>';
+  return;
+ }
+ e.innerHTML=admins.map(a=>uRow(a,'admin')).join('');
+};
+function toggleUser(k,id){
+ const L=k==='student'?students:k==='owner'?owners:admins;
+ const u=window.cbFindAccount(L,id);if(!u)return;
+ if(k==='admin'&&cbIsSelfAccount(u)){alert('You cannot deactivate your own active administrator account.');return;}
+ if(u.active!==false&&L.filter(x=>x.active!==false).length<=1){alert('At least one active '+k+' account must remain.');return;}
+ u.active=!(u.active!==false);
+ if(window.firebase&&firebase.auth&&firebase.auth().currentUser&&u.uid&&!String(u.uid).startsWith('demo-')&&!String(u.uid).startsWith('local-')){
+  firebase.firestore().collection('users').doc(u.uid).set({active:u.active,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(e=>console.error(e));
+ }
+ k==='student'?renderStudents():k==='owner'?renderOwners():renderAdmins();
+ saveState(true);
+}
+function removeAdmin(id){
+ const a=window.cbFindAccount(admins,id);if(!a)return;
+ if(cbIsSelfAccount(a)){alert('You cannot remove your own currently signed-in admin account.');return;}
+ if(admins.length<=1){alert('At least one administrator account must remain in the list.');return;}
+ if(!confirm('Disable & remove '+(a.name||a.username)+' from Administrators?'))return;
+ if(window.firebase&&firebase.auth&&firebase.auth().currentUser&&a.uid&&!String(a.uid).startsWith('demo-')&&!String(a.uid).startsWith('local-')){
+  firebase.firestore().collection('users').doc(a.uid).set({active:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(e=>console.error(e));
+ }
+ admins=admins.filter(x=>x!==a);
+ renderAdmins();
+ saveState(true);
+}
+function resetPw(k,id){if(!['student','owner','admin','self'].includes(k))return;const L=k==='student'?students:k==='owner'?owners:admins;const u=k==='self'?null:window.cbFindAccount(L,id);if(k!=='self'&&!u)return;const p=prompt('New local app password for @'+(u?u.username:currentUser.username)+' (saved only in this browser):');if(p===null)return;if(!p.trim()){alert('Password cannot be empty.');return;}if(u){u.password=p.trim();}saveStateLocally();alert('Local app password updated in this browser.');}
 
 /* accessibility: labels, dialogs, skip link, Escape to close */
 function a11y(){
  document.querySelectorAll('input,select,textarea').forEach(e=>{if(!e.getAttribute('aria-label')&&!e.closest('label')&&!(e.id&&document.querySelector('label[for="'+e.id+'"]')))e.setAttribute('aria-label',e.placeholder||(e.dataset.stock||e.dataset.ownerStock?'Stock quantity':'Field'));});
  const L={cartBtn:'Open cart',notificationBtn:'Notifications'},M={'−':'Decrease quantity','+':'Increase quantity','×':'Close'};
  document.querySelectorAll('button:not([aria-label])').forEach(b=>{const t=b.textContent.trim();if(!t||t.length===1)b.setAttribute('aria-label',M[t]||L[b.id]||(b.dataset.close?'Close':'Button'));});}
-['tokenModal','reviewModal','foodModal','studentModal','ownerModal','adminModal','cartDrawer'].forEach(i=>{$(i).setAttribute('role','dialog');$(i).setAttribute('aria-modal','true');});
+['tokenModal','reviewModal','foodModal','studentModal','ownerModal','adminModal','adminPassResetModal','cartDrawer'].forEach(i=>{const el=$(i);if(el){el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');}});
 $('loginError').setAttribute('role','alert');$('reportStatus').setAttribute('role','status');$('serviceStatus').setAttribute('aria-live','polite');
 $('skipLink').onclick=e=>{e.preventDefault();const m=document.querySelector('main:not(.hidden)');if(m){m.tabIndex=-1;m.focus();}};
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;['tokenModal','reviewModal','studentModal','ownerModal','adminModal','notificationPanel'].forEach(i=>$(i).classList.add('hidden'));closeFoodModal();closeCart();});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;['tokenModal','reviewModal','studentModal','ownerModal','adminModal','adminPassResetModal','notificationPanel'].forEach(i=>$(i)?.classList.add('hidden'));closeFoodModal();closeCart();});
 let _t;new MutationObserver(()=>{clearTimeout(_t);_t=setTimeout(a11y,50);}).observe(document.body,{childList:true,subtree:true});
-a11y();renderReports();renderAdminReports();renderStudents();renderOwners();saveState();
+a11y();renderReports();renderAdminReports();renderStudents();renderOwners();renderAdmins();saveState();
 
 </script>
 <script>
@@ -2913,49 +3018,13 @@ showClosedNote();
         msg='No Firebase account exists for this Login ID. Ask an administrator to create the account.';
       }
       if(e.code==='auth/wrong-password'||e.code==='auth/invalid-credential'||e.code==='auth/invalid-login-credentials'){
-        msg='The password is incorrect. Use the password set for this Firebase account or use Forgot password.';
+        msg='The password is incorrect. Please check your password or contact an administrator.';
       }
       if(e.code==='auth/invalid-email')msg='Enter a valid email address or Login ID.';
       if(e.code==='auth/too-many-requests')msg='Too many attempts. Try again later.';
       error.textContent=msg;error.classList.remove('hidden');
     }finally{btn.disabled=false;btn.textContent='Continue as '+({student:'Student Login',owner:'Shop Owner Login',admin:'Admin Login'}[loginRole]);}
   }
-
-  async function sendPasswordReset(){
-    const input=$('loginUser').value.trim();
-    const statusMessage=$('passwordResetStatus');
-    const btn=$('passwordResetBtn');
-    $('loginError').classList.add('hidden');
-    statusMessage.classList.add('hidden');
-    if(!input){
-      statusMessage.textContent='Enter your account email or login ID first.';
-      statusMessage.className='mt-2 text-center text-sm font-semibold text-amber-700';
-      return;
-    }
-    const email=input.includes('@')?input:(input.toLowerCase()+'@campusbite.app');
-    btn.disabled=true;
-    btn.textContent='Sending reset email…';
-    try{
-      await fbAuth.sendPasswordResetEmail(email);
-      statusMessage.textContent='Password reset email sent. Check your inbox.';
-      statusMessage.className='mt-2 text-center text-sm font-semibold text-emerald-700';
-    }catch(error){
-      let message='Could not send the password reset email. Please try again.';
-      if(error.code==='auth/invalid-email')message='Enter a valid account email or login ID.';
-      else if(error.code==='auth/user-not-found')message='No Firebase account was found for that email or login ID.';
-      else if(error.code==='auth/too-many-requests')message='Too many requests. Please wait and try again later.';
-      else if(error.code==='auth/operation-not-allowed')message='Password reset is not enabled for this Firebase project.';
-      else if(error.code==='auth/network-request-failed')message='Network error. Check your connection and try again.';
-      statusMessage.textContent=message;
-      statusMessage.className='mt-2 text-center text-sm font-semibold text-red-600';
-      console.error('Password reset email failed:',error);
-    }finally{
-      statusMessage.classList.remove('hidden');
-      btn.disabled=false;
-      btn.textContent='Forgot password?';
-    }
-  }
-  $('passwordResetBtn').onclick=sendPasswordReset;
 
   /* Admin creates a real Firebase Auth account without logging the admin out. */
   async function createPortalAccount(role,name,username,password,className,shop=null){
@@ -3410,7 +3479,7 @@ showClosedNote();
       if(err.message === 'WRONG_PORTAL') msg = 'This account belongs to a different portal. Select the matching portal and try again.';
       if(err.code === 'auth/user-not-found') msg = 'No Firebase account exists for this Login ID. Ask an administrator to create the account.';
       if(err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential' || err.code === 'auth/invalid-login-credentials'){
-        msg = 'The password is incorrect. Use the password set for this Firebase account or use Forgot password.';
+        msg = 'The password is incorrect. Please check your password or contact an administrator.';
       }
       if(err.code === 'auth/invalid-email') msg = 'Enter a valid email address or Login ID.';
       if(err.code === 'auth/network-request-failed') msg = 'Network error. Check your connection and try again.';

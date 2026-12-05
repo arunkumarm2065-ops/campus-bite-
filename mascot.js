@@ -58,12 +58,13 @@
   } catch (e) {}
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var timer = null, liveTimer = null, activityTimer = null, busy = false, root, wrap, body, bubble, pupils = [], cur = 'samosa';
+  var activeAnim = null, pupilRaf = 0, lastPtrX = 0, lastPtrY = 0;
   var showSource = 'random';
   var queue = [], annDone = {};   // annDone: callbacks fired when an announcement line is actually spoken
 
   /* ---------------- styles ---------------- */
   var css = '\
-.cbm{position:fixed;left:0;top:0;width:112px;height:136px;z-index:9998;pointer-events:none;perspective:680px;will-change:transform;display:none}\
+.cbm{position:fixed;left:0;top:0;width:112px;height:136px;z-index:9998;pointer-events:none;perspective:680px;will-change:transform;contain:layout style;backface-visibility:hidden;display:none}\
 .cbm.on{display:block}\
 .cbm-hit{position:absolute;inset:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}\
 .cbm-wrap{position:absolute;inset:0;transform-style:preserve-3d}\
@@ -145,8 +146,8 @@ html.cb-off .cbm{display:none!important}\
 /* ---------------- Login Page Continuous Animated Tom & Jerry (SVG Rig, No Static Images) ---------------- */\
 .cblb-host{position:relative}\
 .cblb{position:absolute;right:calc(100% + 10px);bottom:6px;width:206px;height:198px;z-index:4;pointer-events:auto;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transform-origin:right bottom;overflow:visible}\
-.cblb-stage{position:relative;width:100%;height:100%;will-change:transform;overflow:visible}\
-.cblb-svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 18px rgba(2,6,23,.52))}\
+.cblb-stage{position:relative;width:100%;height:100%;will-change:transform;transform:translateZ(0);backface-visibility:hidden;contain:layout style;overflow:visible}\
+.cblb-svg{display:block;width:100%;height:100%;overflow:visible;transform:translateZ(0)}\
 .cblb-tip{position:absolute;left:50%;bottom:calc(100% + 2px);transform:translate(-50%,6px) scale(.86);opacity:0;white-space:nowrap;background:#ffffff;color:#0f172a!important;font:800 11px/1.2 system-ui,Arial,sans-serif;padding:6px 11px;border-radius:9999px;box-shadow:0 8px 22px rgba(2,6,23,.38);pointer-events:none;transition:opacity .22s ease,transform .22s cubic-bezier(.34,1.56,.64,1);z-index:5}\
 .cblb-tip::after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:#ffffff}\
 .cblb-tip.on{opacity:1;transform:translate(-50%,0) scale(1)}\
@@ -187,30 +188,39 @@ html.cb-off .cblb{display:none!important}\
       holding = true; clearTimeout(holdTimer); holdTimer = setTimeout(function () { holding = false; }, 5000);
     });
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) {
+      if (document.hidden) {
+        abortRoutine();
+      } else {
         schedule(randomVisits === 0 ? (loggedIn() ? FIRST_DELAY : LOGIN_FIRST_DELAY) : undefined);
         requestLive();
       }
     });
     addEventListener('pointermove', function (e) {
       if (!root.classList.contains('on')) return;
-      var r = root.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-      var d = Math.hypot(dx, dy) || 1, k = Math.min(3.5, d / 40);
-      pupils.forEach(function (p) { p.style.transform = 'translate(' + (dx / d * k) + 'px,' + (dy / d * k) + 'px)'; });
+      lastPtrX = e.clientX; lastPtrY = e.clientY;
+      if (pupilRaf) return;
+      pupilRaf = requestAnimationFrame(function () {
+        pupilRaf = 0;
+        if (!root || !root.classList.contains('on')) return;
+        var r = root.getBoundingClientRect(), dx = lastPtrX - (r.left + r.width / 2), dy = lastPtrY - (r.top + r.height / 2);
+        var d = Math.hypot(dx, dy) || 1, k = Math.min(3.5, d / 40);
+        var tx = (dx / d * k).toFixed(2) + 'px', ty = (dy / d * k).toFixed(2) + 'px';
+        pupils.forEach(function (p) { p.style.transform = 'translate3d(' + tx + ',' + ty + ',0)'; });
+      });
     }, { passive: true });
   }
 
   function dress(key) {
     var c = CHARS[key]; cur = key;
-    // Fast 5-layer GPU-only 3D extrusion (no per-slice filters -> smooth 60fps)
-    var L = '', zs = [-11, -5, 0, 5, 11], i;
+    // Fast 3-layer GPU-only 3D extrusion (lightweight compositor layers -> smooth 60fps)
+    var L = '', zs = [-9, 0, 9], i;
     for (i = 0; i < zs.length; i++) {
       var cls = i === zs.length - 1 ? ' is-front' : (i === 0 ? ' is-back' : '');
       L += '<div class="cbm-layer' + cls + '" style="transform:translateZ(' + zs[i] + 'px)"></div>';
     }
     var torso = '';
     if (c.type !== 'tri') {
-      var TL = '', tzs = [-8, 0, 8];
+      var TL = '', tzs = [-6, 6];
       for (i = 0; i < tzs.length; i++) {
         TL += '<div class="cbm-tlayer' + (i === tzs.length - 1 ? ' is-front' : '') + '" style="transform:translateZ(' + tzs[i] + 'px)"></div>';
       }
@@ -273,12 +283,32 @@ html.cb-off .cblb{display:none!important}\
       .then(function () { bubble.classList.remove('on'); });
   }
   function setAnim(cls) { body.className = 'cbm-body' + (cls ? ' ' + cls : ''); }
-  function place(x, y) { root.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
+  function place(x, y) { root.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)'; }
+  function cancelMove() {
+    if (activeAnim) { try { activeAnim.cancel(); } catch (e) {} activeAnim = null; }
+  }
+  function abortRoutine() {
+    cancelMove();
+    holding = false; clearTimeout(holdTimer);
+    busy = false;
+    if (root) { root.classList.remove('on'); }
+    if (bubble) { bubble.classList.remove('on'); }
+    if (wrap) { wrap.style.transform = ''; }
+    if (body) { setAnim(''); }
+  }
   function move(x, y, ms, ease) {
-    var from = root.style.transform || 'translate(0px,0px)';
-    return root.animate([{ transform: from }, { transform: 'translate(' + x + 'px,' + y + 'px)' }],
-      { duration: ms, easing: ease || 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' }).finished
-      .then(function () { place(x, y); });
+    cancelMove();
+    var from = root.style.transform || 'translate3d(0px,0px,0)';
+    var to = 'translate3d(' + x + 'px,' + y + 'px,0)';
+    if (typeof root.animate !== 'function') { place(x, y); return wait(ms); }
+    var a = root.animate([{ transform: from }, { transform: to }],
+      { duration: ms, easing: ease || 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+    activeAnim = a;
+    return Promise.race([a.finished.catch(function () {}), wait(ms + 120)]).then(function () {
+      if (activeAnim === a) activeAnim = null;
+      place(x, y);
+      try { a.cancel(); } catch (e) {}
+    });
   }
   function W() { return innerWidth; } function H() { return innerHeight; } function SZ() { return root.offsetWidth || 110; }
   function safeX() { var s = SZ(), m = Math.min(110, Math.max(10, (W() - s) / 2)); return rnd(m, W() - s - m); }
@@ -482,7 +512,7 @@ html.cb-off .cblb{display:none!important}\
       clearTimeout(liveTimer);
       queue.length = 0;
       base = null;
-      if (root) { root.classList.remove('on'); bubble.classList.remove('on'); }
+      abortRoutine();
       schedule(LOGIN_FIRST_DELAY);
     }
     wasIn = inNow;
@@ -576,7 +606,7 @@ html.cb-off .cblb{display:none!important}\
       clearTimeout(timer);
       clearTimeout(liveTimer);
       queue.length = 0;
-      if (root) { root.classList.remove('on'); bubble.classList.remove('on'); }
+      abortRoutine();
     } else if (changed) {
       schedule(firstDelay());
       requestLive();
