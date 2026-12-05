@@ -221,7 +221,18 @@
 
     h += '<p class="text-xs font-black text-slate-500 uppercase tracking-wider px-1">Settings</p>';
     var dark = document.body.classList.contains('theme-dark');
+    var style = (window.CBTheme && CBTheme.getStyle) ? CBTheme.getStyle() : (document.body.classList.contains('theme-wok') ? 'wok' : 'classic');
     var set = '';
+    set += '<div class="p-4">'
+      + '<div class="flex items-center justify-between gap-2 mb-3">'
+      + '<div><p class="font-black text-slate-900">🎨 App Theme</p>'
+      + '<p class="text-xs text-slate-500">Choose between Classic and The Wok style</p></div>'
+      + '<span class="text-[11px] font-black px-2.5 py-1 rounded-full ' + (style === 'wok' ? 'bg-rose-100 text-rose-800' : 'bg-orange-100 text-orange-700') + '">' + (style === 'wok' ? 'The Wok' : 'Classic') + '</span>'
+      + '</div>'
+      + '<div class="grid grid-cols-2 gap-2.5">'
+      + themeOptionCard('classic', 'Classic', 'Old style • Orange', style === 'classic', ['#f97316', '#0f172a', '#ffffff'])
+      + themeOptionCard('wok', 'The Wok', 'Crimson, gold & cream', style === 'wok', ['#980c28', '#f5b81d', '#faf5eb'])
+      + '</div></div>';
     if ($('themeToggle')) set += row(dark ? '☀️' : '🌙', 'Dark mode', dark ? 'On — tap to switch to light' : 'Off — tap to switch to dark', 'theme');
     if (me() && me().email) set += row('🔒', 'Change password', 'Keep your account safe', 'pass');
     if (set) h += card(set);
@@ -233,6 +244,20 @@
     return shell(h, animate);
   }
   function stat(v, k) { return '<div class="bg-white border rounded-2xl py-3 px-1"><p class="text-lg font-black truncate">' + esc(v) + '</p><p class="text-[11px] text-slate-500 font-bold">' + k + '</p></div>'; }
+  function themeOptionCard(id, title, sub, active, colors) {
+    var swatches = colors.map(function (c) {
+      return '<span class="w-4 h-4 rounded-full border border-black/15" style="background:' + c + '"></span>';
+    }).join('');
+    var ring = active
+      ? (id === 'wok' ? 'border-2 border-[#980c28] bg-[#fff8ef] ring-2 ring-[#f5b81d]/60' : 'border-2 border-orange-500 bg-orange-50/70')
+      : 'border border-slate-200 bg-slate-50/70 hover:border-slate-300';
+    return '<button type="button" data-act="style" data-style="' + id + '" aria-pressed="' + String(active) + '" class="rounded-2xl p-3 text-left transition ' + ring + '">'
+      + '<div class="flex items-center justify-between gap-1 mb-2"><span class="flex items-center -space-x-1">' + swatches + '</span>'
+      + (active ? '<span class="text-[10px] font-black uppercase px-1.5 py-0.5 rounded-full ' + (id === 'wok' ? 'bg-[#980c28] text-[#f5b81d]' : 'bg-orange-500 text-white') + '">Active</span>' : '')
+      + '</div>'
+      + '<p class="font-black text-sm text-slate-900 leading-tight">' + title + '</p>'
+      + '<p class="text-[11px] text-slate-500 mt-0.5 leading-tight">' + sub + '</p></button>';
+  }
 
   function field(id, label, val, extra) {
     return '<label class="block text-xs font-bold text-slate-500">' + label
@@ -320,7 +345,22 @@
     }
     if (act === 'save') return saveProfile(t);
     if (act === 'savepass') return savePass(t);
-    if (act === 'theme') { var tg = $('themeToggle'); if (tg) tg.click(); return setTimeout(render, 60); }
+    if (act === 'theme') {
+      if (window.CBTheme && CBTheme.setMode) {
+        CBTheme.setMode(document.body.classList.contains('theme-dark') ? 'light' : 'dark');
+      } else {
+        var tg = $('themeToggle');
+        if (tg) tg.click();
+      }
+      return setTimeout(render, 60);
+    }
+    if (act === 'style') {
+      var nextStyle = t.getAttribute('data-style') === 'wok' ? 'wok' : 'classic';
+      if (window.CBTheme && CBTheme.setStyle) CBTheme.setStyle(nextStyle);
+      render();
+      toast(nextStyle === 'wok' ? 'Theme: The Wok (Crimson & Gold) ✨' : 'Theme: Classic CampusBite');
+      return;
+    }
     if (act === 'go') { var id = t.getAttribute('data-id'); closePanel(); var tab = $(id); if (tab) setTimeout(function () { tab.click(); }, 30); return; }
     if (act === 'wallet') { closePanel(); return setTimeout(function () { if (window.CBWallet) CBWallet.open(); }, 30); }
     if (act === 'rewards') { closePanel(); return setTimeout(function () { if (window.CBRewards) CBRewards.open(); }, 30); }

@@ -251,6 +251,17 @@
   var launcher, panel, log, input, hist = [], busy = false, lastRole = '';
   function iconHtml() { return CFG.iconType === 'image' ? '<img alt="" src="' + CFG.icon + '">' : esc(CFG.icon || '💬'); }
   function isOpen() { return !!panel && panel.classList.contains('open'); }
+  function isCartOpen() {
+    var cd = $('cartDrawer');
+    return !!(cd && !cd.classList.contains('hidden') && !cd.classList.contains('cart-drawer-closing'));
+  }
+  function reachedBottom() {
+    var docH = Math.max(document.documentElement.scrollHeight || 0, document.body ? document.body.scrollHeight : 0);
+    var viewH = window.innerHeight || document.documentElement.clientHeight || 0;
+    var scrollTop = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+    if (docH <= viewH + 40) return true;
+    return (scrollTop + viewH) >= (docH - 90);
+  }
   function greetingHtml() {
     return CFG.greeting
       ? esc(CFG.greeting).replace(/\{name\}/gi, esc(botName())).replace(/\n/g, '<br>')
@@ -261,7 +272,8 @@
   function css() {
     if ($('cbChatCss')) return;
     var st = document.createElement('style'); st.id = 'cbChatCss';
-    st.textContent = '#cbChatBtn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9990;width:56px;height:56px;padding:0;overflow:hidden;line-height:1;border-radius:9999px;border:0;background:#f97316;color:#fff;font-size:26px;box-shadow:0 10px 30px rgba(249,115,22,.45);cursor:pointer;transition:transform .2s}'
+    st.textContent = '#cbChatBtn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9990;width:56px;height:56px;padding:0;overflow:hidden;line-height:1;border-radius:9999px;border:0;background:#f97316;color:#fff;font-size:26px;box-shadow:0 10px 30px rgba(249,115,22,.45);cursor:pointer;transition:transform .22s ease,opacity .22s ease}'
+      + '#cbChatBtn.cbc-hidden{opacity:0;transform:translateY(14px) scale(.82);pointer-events:none}'
       + '#cbChatBtn:hover{transform:scale(1.07)}#cbChatBtn:focus-visible{outline:3px solid #0f172a;outline-offset:3px}'
       + '#cbChatBtn img,#cbChatAv img{width:100%;height:100%;object-fit:cover;display:block}'
       + '#cbChatAv{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:20px;overflow:hidden;flex:none}'
@@ -298,11 +310,20 @@
     applyCfg(); chips();
   }
   /* shows / hides the bot and repaints icon, name and greeting from the admin's settings */
+  function updateLauncherVisibility() {
+    if (!launcher) return;
+    var enabled = CFG.enabled && !!role();
+    var cartOpen = isCartOpen();
+    if ((!enabled || cartOpen) && isOpen()) toggle();
+    launcher.style.display = (enabled && !cartOpen) ? '' : 'none';
+    var visible = enabled && !cartOpen && (reachedBottom() || isOpen());
+    launcher.classList.toggle('cbc-hidden', !visible);
+    launcher.setAttribute('aria-hidden', String(!visible));
+    launcher.tabIndex = visible ? 0 : -1;
+  }
   function applyCfg() {
     if (!launcher) return;
-    var show = CFG.enabled && !!role();
-    launcher.style.display = show ? '' : 'none';
-    if (!show && isOpen()) toggle();
+    updateLauncherVisibility();
     paintLauncher();
     var av = $('cbChatAv'); if (av) av.innerHTML = iconHtml();
     var nm = $('cbChatName'); if (nm) nm.textContent = botName();
@@ -327,6 +348,7 @@
     var open = !isOpen();
     panel.classList.toggle('open', open); launcher.setAttribute('aria-expanded', String(open)); paintLauncher();
     if (open) { chips(); setTimeout(function () { input.focus(); }, 50); }
+    else updateLauncherVisibility();
   }
   function add(who, html) {
     var d = document.createElement('div'); d.className = 'cbc-m ' + (who === 'bot' ? 'cbc-b' : 'cbc-u');
@@ -359,12 +381,28 @@
   }
   function boot() {
     mount();
+    window.addEventListener('scroll', updateLauncherVisibility, { passive: true });
+    window.addEventListener('resize', updateLauncherVisibility, { passive: true });
+    var cd = $('cartDrawer');
+    if (cd && window.MutationObserver) {
+      new MutationObserver(updateLauncherVisibility).observe(cd, { attributes: true, attributeFilter: ['class'] });
+    }
+    var menuEl = $('menu');
+    if (menuEl && window.MutationObserver) {
+      new MutationObserver(updateLauncherVisibility).observe(menuEl, { childList: true });
+    }
+    if (window.MutationObserver) {
+      var viewObs = new MutationObserver(updateLauncherVisibility);
+      document.querySelectorAll('#studentView,#studentOrdersView,#kitchenView,#ownerView,#adminView,#reportView').forEach(function (v) {
+        viewObs.observe(v, { attributes: true, attributeFilter: ['class'] });
+      });
+    }
     if (window.firebase && firebase.apps && firebase.apps.length) firebase.auth().onAuthStateChanged(function () { setTimeout(sync, 250); });
     setInterval(sync, 2000); sync();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true }); else boot();
   window.CBChat = {
-    open: function () { mount(); if (!isOpen()) toggle(); },
+    open: function () { mount(); if (!isCartOpen() && !isOpen()) toggle(); },
     answer: answer,
     fallbackHtml: fallbackHtml,
     get config() { return CFG; }

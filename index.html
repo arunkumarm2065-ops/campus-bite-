@@ -10,6 +10,134 @@
   <style>
     body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     .glass { background: rgba(255,255,255,.82); backdrop-filter: blur(14px); }
+    .liquid-glass-cta {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.48);
+      background: linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.02)),linear-gradient(110deg,#f97316,#ea580c 62%,#c2410c);
+      -webkit-backdrop-filter: blur(16px) saturate(1.45);
+      backdrop-filter: blur(16px) saturate(1.45);
+      box-shadow: 0 12px 28px rgba(234,88,12,.24),inset 0 1px 0 rgba(255,255,255,.58),inset 0 -1px 0 rgba(124,45,18,.16);
+      transition: transform .24s cubic-bezier(.22,1,.36,1),box-shadow .3s ease,filter .3s ease;
+    }
+    .liquid-glass-cta::before,
+    .liquid-glass-cta::after {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .liquid-glass-cta::before {
+      inset: -45%;
+      background: radial-gradient(ellipse at 28% 42%,rgba(255,255,255,.2),transparent 42%),radial-gradient(ellipse at 72% 58%,rgba(253,186,116,.28),transparent 40%);
+      opacity: .58;
+      transition: transform .75s cubic-bezier(.16,1,.3,1);
+    }
+    .liquid-glass-cta::after {
+      top: -50%;
+      left: -65%;
+      width: 42%;
+      height: 200%;
+      background: linear-gradient(105deg,transparent 18%,rgba(255,255,255,.3) 50%,transparent 82%);
+      transform: translateX(-160%) skewX(-20deg);
+      transition: transform .65s cubic-bezier(.16,1,.3,1);
+    }
+    .liquid-glass-cta:hover {
+      box-shadow: 0 16px 34px rgba(234,88,12,.3),inset 0 1px 0 rgba(255,255,255,.68),inset 0 -1px 0 rgba(124,45,18,.18);
+      filter: brightness(1.04);
+    }
+    .liquid-glass-cta:hover::before { transform: translate3d(5%,-4%,0) scale(1.08); }
+    .liquid-glass-cta:hover::after { transform: translateX(430%) skewX(-20deg); }
+    .liquid-glass-cta:active { transform: scale(.97); }
+    .liquid-glass-cta:disabled { filter: saturate(.75); }
+    .slide-unlock {
+      display: block;
+      height: 58px;
+      padding: 0;
+      touch-action: pan-y;
+      user-select: none;
+      cursor: grab;
+    }
+    .slide-unlock:active { transform: none; }
+    .slide-unlock.dragging { cursor: grabbing; }
+    .slide-unlock-fill {
+      position: absolute;
+      z-index: 1;
+      top: 6px;
+      bottom: 6px;
+      left: 6px;
+      width: calc(var(--unlock-x, 0px) + 46px);
+      border-radius: 9999px;
+      background: #4cd08a;
+      pointer-events: none;
+      transition: width .45s cubic-bezier(.34,1.56,.64,1);
+    }
+    .slide-unlock.dragging .slide-unlock-fill { transition: none; }
+    .slide-unlock.unlocked .slide-unlock-fill { width: calc(100% - 12px); }
+    .slide-unlock-label {
+      position: absolute;
+      z-index: 2;
+      top: 50%;
+      right: 12px;
+      left: 58px;
+      overflow: hidden;
+      transform: translateY(-50%);
+      text-align: center;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .slide-unlock-thumb {
+      position: absolute;
+      z-index: 3;
+      top: 5px;
+      left: calc(6px + var(--unlock-x, 0px));
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.75);
+      border-radius: 9999px;
+      background: rgba(255,255,255,.94);
+      color: #c2410c;
+      box-shadow: 0 3px 10px rgba(124,45,18,.24),inset 0 1px 0 rgba(255,255,255,.9);
+      touch-action: none;
+      transition: left .45s cubic-bezier(.34,1.56,.64,1),background-color .2s ease,color .2s ease;
+      cursor: inherit;
+    }
+    .slide-unlock.dragging .slide-unlock-thumb { transition: none; }
+    .slide-unlock.unlocked .slide-unlock-thumb { background: #4cd08a; color: #fff; }
+    .slide-unlock:disabled { cursor: not-allowed; }
+    .slide-unlock { cursor: pointer; touch-action: manipulation; }
+    .slide-unlock:active { transform: scale(.97); }
+    .slide-unlock-fill,
+    .slide-unlock-thumb { display: none; }
+    .slide-unlock-label {
+      position: relative;
+      top: auto;
+      right: auto;
+      left: auto;
+      display: block;
+      overflow: visible;
+      transform: none;
+      text-overflow: clip;
+    }
+    @media (max-width: 639px) and (pointer: coarse) {
+      .slide-unlock { cursor: grab; touch-action: pan-y; }
+      .slide-unlock:active { transform: none; }
+      .slide-unlock-fill { display: block; }
+      .slide-unlock-thumb { display: grid; }
+      .slide-unlock-label {
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        left: 58px;
+        overflow: hidden;
+        transform: translateY(-50%);
+        text-overflow: ellipsis;
+      }
+    }
     .modal-backdrop { background: rgba(15,23,42,.55); backdrop-filter: blur(5px); }
     .modal-backdrop[role="dialog"], #cartDrawer { opacity:0; transition:opacity .24s ease, display .24s allow-discrete; }
     .modal-backdrop[role="dialog"]:not(.hidden), #cartDrawer:not(.hidden) { opacity:1; }
@@ -107,6 +235,283 @@
     .cancelled-dot { animation: cancelledPulse .9s ease-in-out infinite alternate; }
     @keyframes cancelledPulse { from { opacity:.5; transform:scale(.9);} to { opacity:1; transform:scale(1.15);} }
     @keyframes spin { to { transform: rotate(360deg); } }
+    #orderProcessingLoader.hidden { display: none; }
+    .food-run-track {
+      position: relative;
+      height: 86px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+      border: 1px solid #fed7aa;
+    }
+    body.theme-dark .food-run-track {
+      background: linear-gradient(180deg, rgba(249,115,22,.16) 0%, rgba(15,23,42,.92) 100%) !important;
+      border-color: rgba(251,146,60,.34) !important;
+    }
+    .food-run-lane {
+      position: absolute;
+      left: -40px;
+      right: 0;
+      bottom: 13px;
+      height: 2px;
+      background: repeating-linear-gradient(90deg, rgba(249,115,22,.48) 0 12px, transparent 12px 22px);
+      animation: foodLaneScroll .45s linear infinite;
+    }
+    @keyframes foodLaneScroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-22px); }
+    }
+    .food-run-goal {
+      position: absolute;
+      right: 10px;
+      bottom: 15px;
+      font-size: 22px;
+      line-height: 1;
+      z-index: 2;
+      filter: drop-shadow(0 3px 6px rgba(15,23,42,.15));
+      animation: foodGoalPulse .9s ease-in-out infinite alternate;
+    }
+    @keyframes foodGoalPulse {
+      from { transform: scale(.96); }
+      to { transform: scale(1.1); }
+    }
+    .food-run-stage {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .food-runner {
+      position: absolute;
+      bottom: 14px;
+      left: -56px;
+      width: 44px;
+      height: 52px;
+      animation: foodRunAcross 2.1s linear infinite;
+      animation-delay: var(--run-delay, 0s);
+      will-change: left, opacity;
+    }
+    @keyframes foodRunAcross {
+      0%   { left: -56px; opacity: 0; }
+      10%  { opacity: 1; }
+      86%  { opacity: 1; }
+      100% { left: calc(100% - 14px); opacity: 0; }
+    }
+    .food-runner-body {
+      position: relative;
+      display: grid;
+      place-items: center;
+      transform-origin: center bottom;
+      animation: foodStride .28s ease-in-out infinite alternate;
+    }
+    @keyframes foodStride {
+      0%   { transform: translateY(0) rotate(-4deg) scale(1.04, .95); }
+      100% { transform: translateY(-9px) rotate(10deg) scale(.97, 1.04); }
+    }
+    .food-runner-icon {
+      display: block;
+      font-size: 30px;
+      line-height: 1;
+      filter: drop-shadow(0 4px 6px rgba(15,23,42,.18));
+    }
+    .food-runner-legs {
+      position: relative;
+      width: 18px;
+      height: 11px;
+      margin-top: -2px;
+    }
+    .food-runner-legs i {
+      position: absolute;
+      top: 0;
+      width: 4px;
+      height: 11px;
+      border-radius: 999px;
+      background: #ea580c;
+      transform-origin: top center;
+    }
+    .food-runner-legs i:first-child {
+      left: 3px;
+      animation: foodLegA .22s ease-in-out infinite alternate;
+    }
+    .food-runner-legs i:last-child {
+      right: 3px;
+      background: #c2410c;
+      animation: foodLegB .22s ease-in-out infinite alternate;
+    }
+    @keyframes foodLegA {
+      from { transform: rotate(-34deg); }
+      to   { transform: rotate(34deg); }
+    }
+    @keyframes foodLegB {
+      from { transform: rotate(34deg); }
+      to   { transform: rotate(-34deg); }
+    }
+    .food-runner-dust {
+      position: absolute;
+      left: -14px;
+      bottom: 8px;
+      font-size: 13px;
+      line-height: 1;
+      opacity: .75;
+      transform: scaleX(-1);
+      animation: foodDust .35s ease-in-out infinite alternate;
+    }
+    @keyframes foodDust {
+      from { opacity: .35; transform: scaleX(-1) translateX(2px) scale(.85); }
+      to   { opacity: .85; transform: scaleX(-1) translateX(-4px) scale(1.1); }
+    }
+    .food-runner-shadow {
+      position: absolute;
+      left: 50%;
+      bottom: -3px;
+      width: 24px;
+      height: 5px;
+      margin-left: -12px;
+      border-radius: 999px;
+      background: rgba(124,45,18,.2);
+      animation: foodShadow .28s ease-in-out infinite alternate;
+    }
+    @keyframes foodShadow {
+      from { transform: scaleX(1.08); opacity: .28; }
+      to   { transform: scaleX(.68); opacity: .14; }
+    }
+    .food-run-bar {
+      position: relative;
+      height: 6px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #ffedd5;
+    }
+    body.theme-dark .food-run-bar {
+      background: rgba(148,163,184,.2);
+    }
+    .food-run-bar > span {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 44%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #fb923c, #f97316, #ea580c);
+      animation: foodBarSlide 1.15s ease-in-out infinite;
+    }
+    @keyframes foodBarSlide {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(240%); }
+    }
+    #placeOrder.is-placing .slide-unlock-fill,
+    #placeOrder.is-placing .slide-unlock-thumb {
+      display: none !important;
+    }
+    #placeOrder.is-placing .slide-unlock-label {
+      position: relative;
+      top: auto;
+      right: auto;
+      left: auto;
+      transform: none;
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .food-run-stage {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+      }
+      .food-runner {
+        position: static;
+        opacity: 1;
+        height: auto;
+      }
+      .food-runner-dust, .food-runner-shadow { display: none; }
+    }
+    html.cb-off .food-run-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    html.cb-off .food-runner {
+      position: static;
+      opacity: 1;
+      height: auto;
+      animation: none;
+    }
+    html.cb-off .food-runner-body,
+    html.cb-off .food-runner-legs i,
+    html.cb-off .food-run-lane,
+    html.cb-off .food-run-goal,
+    html.cb-off .food-run-bar > span { animation: none; }
+    html.cb-off .food-runner-dust, html.cb-off .food-runner-shadow { display: none; }
+    /*
+     * From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/thin-duck-22
+     * MIT License, Copyright (c) vinodjangid07 (Vinod Jangid)
+     */
+    .cb-logout-btn {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex: 0 0 auto;
+      width: 45px;
+      height: 45px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      font-size: 15px;
+      transition: width .3s ease, border-radius .3s ease, transform .3s ease, box-shadow .3s ease, background .3s ease;
+      box-shadow: 2px 2px 10px rgba(234, 88, 12, 0.28);
+      background: linear-gradient(135deg, #f97316, #ea580c);
+    }
+    .cb-logout-btn.hidden {
+      display: none;
+    }
+    .cb-logout-btn__sign {
+      width: 100%;
+      transition-duration: .3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cb-logout-btn__sign svg {
+      width: 17px;
+      height: 17px;
+    }
+    .cb-logout-btn__sign svg path {
+      fill: white;
+    }
+    .cb-logout-btn__text {
+      position: absolute;
+      right: 0%;
+      width: 0%;
+      opacity: 0;
+      color: white;
+      font-size: 1.15em;
+      font-weight: 600;
+      white-space: nowrap;
+      text-align: center;
+      transition-duration: .3s;
+    }
+    .cb-logout-btn:hover,
+    .cb-logout-btn:focus-visible {
+      width: 125px;
+      border-radius: 40px;
+      transition-duration: .3s;
+    }
+    .cb-logout-btn:hover .cb-logout-btn__sign,
+    .cb-logout-btn:focus-visible .cb-logout-btn__sign {
+      width: 30%;
+      transition-duration: .3s;
+      padding-left: 14px;
+    }
+    .cb-logout-btn:hover .cb-logout-btn__text,
+    .cb-logout-btn:focus-visible .cb-logout-btn__text {
+      opacity: 1;
+      width: 70%;
+      transition-duration: .3s;
+      padding-right: 10px;
+    }
+    .cb-logout-btn:active {
+      transform: translate(2px, 2px);
+    }
     .qr { background: repeating-linear-gradient(90deg,#111 0 4px,#fff 4px 8px), repeating-linear-gradient(0deg,transparent 0 5px,#111 5px 8px); background-blend-mode:multiply; }
     :focus-visible{outline:3px solid #f97316;outline-offset:2px}
     main .text-slate-400,#cartDrawer .text-slate-400{color:#64748b}
@@ -138,7 +543,7 @@ header>div>div:last-child{min-width:0}
   header>div{padding-top:.65rem;padding-bottom:.65rem}
   header>div>div:first-child{flex:1;min-width:0}
   header>div>div:last-child{gap:.35rem}
-  #studentTab,#myOrdersTab,#vendorTab,#foodMenuTab,#adminTab,#reportTab,#logoutBtn{padding:.55rem .7rem;font-size:.75rem}
+  #studentTab,#myOrdersTab,#vendorTab,#foodMenuTab,#adminTab,#reportTab{padding:.55rem .7rem;font-size:.75rem}
   #cartBtn{width:2.6rem;height:2.6rem;flex:0 0 auto}
   main{padding-left:.8rem!important;padding-right:.8rem!important}
   #studentView>section:first-child{padding:1.25rem}
@@ -233,7 +638,14 @@ header>div>div:last-child{min-width:0}
           <i data-lucide="bell" class="w-5 h-5"></i><span id="notificationBadge" class="hidden absolute -top-1 -right-1 min-w-5 h-5 rounded-full bg-red-500 text-white text-[10px] font-black grid place-items-center">0</span>
         </button>
         <span id="roleBadge" class="hidden md:inline-flex px-3 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs"></span>
-        <button id="logoutBtn" class="hidden px-3 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Logout</button>
+        <!--
+          From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/thin-duck-22
+          MIT License, Copyright (c) vinodjangid07 (Vinod Jangid)
+        -->
+        <button id="logoutBtn" type="button" class="cb-logout-btn hidden" aria-label="Logout">
+          <span class="cb-logout-btn__sign" aria-hidden="true"><svg viewBox="0 0 512 512"><path d="M377.9 105.9L500.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L377.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1-128 0c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM160 96L96 96c-17.7 0-32 14.3-32 32l0 256c0 17.7 14.3 32 32 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-64 0c-53 0-96-43-96-96L0 128C0 75 43 32 96 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32z"></path></svg></span>
+          <span class="cb-logout-btn__text">Logout</span>
+        </button>
         <button id="cartBtn" class="relative w-11 h-11 rounded-xl bg-slate-900 text-white grid place-items-center">
           <i data-lucide="shopping-bag" class="w-5 h-5"></i>
           <span id="cartCount" class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-orange-500 text-white text-[10px] font-black grid place-items-center">0</span>
@@ -285,13 +697,17 @@ header>div>div:last-child{min-width:0}
         <option value="high">Price: High → Low</option>
       </select>
     </div>
-    <div class="flex gap-2 overflow-x-auto py-5">
-      <button class="cat-btn active px-4 py-2 rounded-full bg-slate-900 text-white font-bold text-sm" data-cat="All">All</button>
-      <button class="cat-btn px-4 py-2 rounded-full bg-white border border-slate-200 font-bold text-sm" data-cat="Meals">Meals</button>
-      <button class="cat-btn px-4 py-2 rounded-full bg-white border border-slate-200 font-bold text-sm" data-cat="Snacks">Snacks</button>
-      <button class="cat-btn px-4 py-2 rounded-full bg-white border border-slate-200 font-bold text-sm" data-cat="Beverages">Beverages</button>
-      <button class="cat-btn px-4 py-2 rounded-full bg-white border border-slate-200 font-bold text-sm" data-cat="Favorites">♥ Favorites</button>
-      <button class="cat-btn px-4 py-2 rounded-full bg-white border border-red-200 text-red-600 font-bold text-sm" data-cat="Clearance">🔥 Clearance</button>
+    <div class="py-5">
+      <div id="menuCategoryTabs" class="relative flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full border border-slate-200 bg-slate-100 p-1 [scrollbar-width:none] [&amp;::-webkit-scrollbar]:hidden" role="tablist" aria-label="Menu categories">
+        <span class="pointer-events-none absolute left-0 top-0 z-0 block h-[30px] w-0 rounded-full bg-slate-900/10 opacity-0 transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(.32,.72,0,1)] data-[visible]:opacity-100 motion-reduce:transition-none" data-category-glide aria-hidden="true"></span>
+        <span class="pointer-events-none absolute left-0 top-0 z-0 block h-[30px] w-0 rounded-full bg-slate-900 opacity-0 transition-[transform,width,opacity] duration-[380ms] ease-[cubic-bezier(.32,.72,0,1)] data-[visible]:opacity-100 motion-reduce:transition-none" data-category-indicator aria-hidden="true"></span>
+        <button type="button" role="tab" aria-selected="true" tabindex="0" class="cat-btn relative z-[1] m-0 flex h-[30px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border-0 bg-transparent px-[13px] text-[12px] font-medium leading-none text-slate-600 transition-colors duration-[280ms] ease-[cubic-bezier(.4,0,.2,1)] hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 data-[selected]:text-white data-[selected]:hover:text-white" data-cat="All" data-selected="true">All</button>
+        <button type="button" role="tab" aria-selected="false" tabindex="-1" class="cat-btn relative z-[1] m-0 flex h-[30px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border-0 bg-transparent px-[13px] text-[12px] font-medium leading-none text-slate-600 transition-colors duration-[280ms] ease-[cubic-bezier(.4,0,.2,1)] hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 data-[selected]:text-white data-[selected]:hover:text-white" data-cat="Meals">Meals</button>
+        <button type="button" role="tab" aria-selected="false" tabindex="-1" class="cat-btn relative z-[1] m-0 flex h-[30px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border-0 bg-transparent px-[13px] text-[12px] font-medium leading-none text-slate-600 transition-colors duration-[280ms] ease-[cubic-bezier(.4,0,.2,1)] hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 data-[selected]:text-white data-[selected]:hover:text-white" data-cat="Snacks">Snacks</button>
+        <button type="button" role="tab" aria-selected="false" tabindex="-1" class="cat-btn relative z-[1] m-0 flex h-[30px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border-0 bg-transparent px-[13px] text-[12px] font-medium leading-none text-slate-600 transition-colors duration-[280ms] ease-[cubic-bezier(.4,0,.2,1)] hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 data-[selected]:text-white data-[selected]:hover:text-white" data-cat="Beverages">Beverages</button>
+        <button type="button" role="tab" aria-selected="false" tabindex="-1" class="cat-btn relative z-[1] m-0 flex h-[30px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border-0 bg-transparent px-[13px] text-[12px] font-medium leading-none text-slate-600 transition-colors duration-[280ms] ease-[cubic-bezier(.4,0,.2,1)] hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 data-[selected]:text-white data-[selected]:hover:text-white" data-cat="Favorites">♥ Favorites</button>
+        <button type="button" role="tab" aria-selected="false" tabindex="-1" class="cat-btn relative z-[1] m-0 flex h-[30px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border-0 bg-transparent px-[13px] text-[12px] font-medium leading-none text-slate-600 transition-colors duration-[280ms] ease-[cubic-bezier(.4,0,.2,1)] hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 data-[selected]:text-white data-[selected]:hover:text-white" data-cat="Clearance">🔥 Clearance</button>
+      </div>
     </div>
 
     <div class="flex items-end justify-between mb-3">
@@ -564,9 +980,27 @@ header>div>div:last-child{min-width:0}
           <label class="border-2 border-orange-500 rounded-xl p-3 flex gap-3 cursor-pointer"><input type="radio" name="pay" value="wallet" checked><span><b>Campus Wallet</b><small class="block text-slate-500">Pay from your wallet balance</small></span></label>
           <label class="border rounded-xl p-3 flex gap-3 cursor-pointer"><input type="radio" name="pay" value="upi"><span><b>UPI / Net Banking</b><small class="block text-slate-500">Online payment</small></span></label>
         </div>
-        <button id="placeOrder" class="w-full mt-4 py-3.5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-black shadow-lg shadow-orange-200">Place Order • <span id="buttonTotal">₹2</span></button>
+        <button id="placeOrder" type="button" class="liquid-glass-cta slide-unlock w-full mt-4 rounded-2xl text-white font-black" aria-label="Slide to complete your purchase" aria-describedby="placeOrderHelp" data-unlocked="false">
+          <span class="slide-unlock-fill" aria-hidden="true"></span>
+          <span class="slide-unlock-label" aria-hidden="true"><span id="placeOrderInstruction">Place Order</span> • <span id="buttonTotal">₹2</span></span>
+          <span class="slide-unlock-thumb" aria-hidden="true">›</span>
+        </button>
+        <p id="placeOrderHelp" class="sr-only">Select Place Order to submit your order.</p>
       </div>
     </aside>
+  </div>
+
+  <div id="orderProcessingLoader" class="fixed inset-0 z-[55] hidden modal-backdrop grid place-items-center p-4" role="status" aria-live="polite" aria-modal="true" aria-labelledby="orderProcessingTitle">
+    <div class="food-run-card bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-orange-100 pop">
+      <div class="food-run-track" aria-hidden="true">
+        <div class="food-run-lane"></div>
+        <div id="foodRunnerStage" class="food-run-stage"></div>
+        <span class="food-run-goal">🍽️</span>
+      </div>
+      <div class="food-run-bar mt-4" aria-hidden="true"><span></span></div>
+      <h3 id="orderProcessingTitle" class="text-xl font-black mt-4 text-slate-900">Placing your order...</h3>
+      <p id="orderProcessingSubtext" class="text-sm text-slate-500 mt-1">Running your food to the kitchen</p>
+    </div>
   </div>
 
   <div id="tokenModal" class="fixed inset-0 z-[60] hidden modal-backdrop grid place-items-center p-4">
@@ -1354,7 +1788,7 @@ function renderOrders(){
  setMotionText(document.getElementById('readyCount'),visibleOrders.filter(({o})=>o.status==='Ready').length);
  lucide.createIcons();
 }
-document.querySelectorAll('.cat-btn').forEach(b=>b.onclick=()=>{document.querySelectorAll('.cat-btn').forEach(x=>x.classList.remove('bg-slate-900','text-white'));document.querySelectorAll('.cat-btn').forEach(x=>x.classList.add('bg-white','border','border-slate-200'));b.classList.remove('bg-white','border','border-slate-200');b.classList.add('bg-slate-900','text-white');renderMenu(b.dataset.cat)});
+document.querySelectorAll('.cat-btn').forEach(b=>b.onclick=()=>renderMenu(b.dataset.cat));
 document.getElementById('cartBtn').onclick=openCart;
 document.querySelectorAll('[data-close="cart"]').forEach(x=>x.onclick=closeCart);
 document.getElementById('studentTab').onclick=()=>{if(!currentRole)return;if(showOnly('studentView')&&currentRole==='student'){renderMenu();renderMyPurchases();}};
@@ -1413,7 +1847,24 @@ function updateServiceStatus(){
    statusBadge.className='text-xs font-black px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
  }
  const orderBtn=document.getElementById('placeOrder');
- if(orderBtn){orderBtn.disabled=!isCanteenOpenNow()||cart.length===0;orderBtn.classList.toggle('opacity-50',orderBtn.disabled);orderBtn.classList.toggle('cursor-not-allowed',orderBtn.disabled);}
+ if(orderBtn){orderBtn.disabled=orderBtn.dataset.submitting==='true'||!isCanteenOpenNow()||cart.length===0;orderBtn.classList.toggle('cursor-not-allowed',orderBtn.disabled);if(orderBtn.disabled)resetPurchaseUnlock();}
+}
+function purchaseSlideMode(){
+ return window.matchMedia && window.matchMedia('(max-width: 639px) and (pointer: coarse)').matches;
+}
+function resetPurchaseUnlock(){
+ const button=document.getElementById('placeOrder');if(!button||button.dataset.submitting==='true')return;
+ button.dataset.unlocked='false';
+ button.dataset.unlockX='0';
+ button.classList.remove('dragging','unlocked');
+ button.style.setProperty('--unlock-x','0px');
+ const slideMode=purchaseSlideMode();
+ button.setAttribute('aria-label',slideMode?'Slide to complete your purchase':'Place order');
+ button.removeAttribute('aria-busy');
+ const instruction=document.getElementById('placeOrderInstruction');
+ if(instruction)instruction.textContent=slideMode?'Slide to place order':'Place Order';
+ const help=document.getElementById('placeOrderHelp');
+ if(help)help.textContent=slideMode?'Drag the round handle to the right and release near the end to place your order. You can also press Enter or Space.':'Select Place Order to submit your order.';
 }
 function renderSpecialServices(){
  const el=document.getElementById('specialServiceList'); if(!el)return;
@@ -1952,7 +2403,7 @@ $('logoutBtn').onclick=()=>{currentRole='';currentUser={username:'',name:''};car
 
 /* stock-safe cart */
 /* live status + counts */
-const _rc=renderCart;renderCart=function(){_rc();updateServiceStatus();};
+const _rc=renderCart;renderCart=function(){_rc();updateServiceStatus();resetPurchaseUnlock();};
 const _uss=updateServiceStatus;updateServiceStatus=function(){_uss();const c=$('countdown');if(c&&c.previousSibling)c.previousSibling.textContent=isCanteenOpenNow()?'Break ends in ':'';};
 setInterval(updateServiceStatus,1000);setInterval(saveState,3000);addEventListener('beforeunload',saveState);
 
@@ -2043,6 +2494,7 @@ function getOrderFrequencyMap(){
 function toggleFav(id){favs.has(id)?favs.delete(id):favs.add(id);renderMenu();saveState();}
 function renderMenu(filter){
  if(filter)currentCat=filter;
+ syncCategoryTabs();
  const el=$('menu');if(!el)return;
  const q=($('menuSearch')?.value||'').trim().toLowerCase();
  const sort=$('menuSort')?.value||'pop';
@@ -2073,6 +2525,85 @@ function renderMenu(filter){
 }
 $('menuSearch').oninput=()=>renderMenu();$('menuSort').onchange=()=>renderMenu();
 $('menuCanteen').onchange=()=>renderMenu();
+
+function syncCategoryTabs(){
+ const track=$('menuCategoryTabs');if(!track)return;
+ const indicator=track.querySelector('[data-category-indicator]');if(!indicator)return;
+ const tabs=Array.from(track.querySelectorAll('.cat-btn'));
+ tabs.forEach(tab=>{
+  const selected=tab.dataset.cat===currentCat;
+  tab.toggleAttribute('data-selected',selected);
+  tab.setAttribute('aria-selected',String(selected));
+  tab.tabIndex=selected?0:-1;
+ });
+ const active=tabs.find(tab=>tab.dataset.cat===currentCat);
+ if(!active)return;
+ const previous=indicator.dataset.key;
+ const animate=!!previous&&previous!==currentCat;
+ const place=(shouldAnimate,scrollIntoView)=>{
+  const bounds=track.getBoundingClientRect(),rect=active.getBoundingClientRect();
+  if(!shouldAnimate)indicator.style.transition='none';
+  indicator.style.transform=`translateX(${rect.left-bounds.left+track.scrollLeft-track.clientLeft}px)`;
+  indicator.style.width=`${rect.width}px`;
+  indicator.dataset.visible='';
+  indicator.dataset.key=currentCat;
+  if(!shouldAnimate){void indicator.offsetWidth;indicator.style.transition='';}
+  if(scrollIntoView){
+   const left=active.offsetLeft-24,right=active.offsetLeft+active.offsetWidth+24;
+   if(left<track.scrollLeft)track.scrollTo({left,behavior:shouldAnimate?'smooth':'auto'});
+   else if(right>track.scrollLeft+track.clientWidth)track.scrollTo({left:right-track.clientWidth,behavior:shouldAnimate?'smooth':'auto'});
+  }
+ };
+ place(animate,true);
+}
+
+function initCategoryGlide(){
+ const track=$('menuCategoryTabs');if(!track)return;
+ const glide=track.querySelector('[data-category-glide]');if(!glide)return;
+ let shown=false;
+ const place=tab=>{
+  const bounds=track.getBoundingClientRect(),rect=tab.getBoundingClientRect();
+  const x=rect.left-bounds.left+track.scrollLeft-track.clientLeft;
+  const y=rect.top-bounds.top+track.scrollTop-track.clientTop;
+  if(!shown)glide.style.transition='opacity 180ms ease';
+  glide.style.transform=`translate(${x}px, ${y}px)`;
+  glide.style.width=`${rect.width}px`;
+  glide.style.height=`${rect.height}px`;
+  if(!shown){void glide.offsetWidth;glide.style.transition='';shown=true;}
+  glide.dataset.visible='';
+ };
+ const hide=()=>{shown=false;delete glide.dataset.visible;};
+ ['pointerover','focusin'].forEach(type=>track.addEventListener(type,event=>{
+  const tab=event.target instanceof Element?event.target.closest('.cat-btn'):null;
+  if(tab&&track.contains(tab))place(tab);
+ }));
+ track.addEventListener('pointerleave',hide);
+ track.addEventListener('focusout',event=>{
+  const inside=event.relatedTarget instanceof Node&&track.contains(event.relatedTarget);
+  if(!inside&&!track.matches(':hover'))hide();
+ });
+ track.addEventListener('keydown',event=>{
+  const tabs=Array.from(track.querySelectorAll('.cat-btn'));
+  const index=tabs.indexOf(event.target);
+  if(index<0)return;
+  let next=-1;
+  if(event.key==='ArrowRight')next=(index+1)%tabs.length;
+  else if(event.key==='ArrowLeft')next=(index-1+tabs.length)%tabs.length;
+  else if(event.key==='Home')next=0;
+  else if(event.key==='End')next=tabs.length-1;
+  if(next>=0){event.preventDefault();tabs[next].focus();tabs[next].click();}
+ });
+ if(window.ResizeObserver){
+  let lastWidth=track.getBoundingClientRect().width;
+  new ResizeObserver(()=>{
+   const width=track.getBoundingClientRect().width;
+   if(Math.abs(width-lastWidth)<0.5)return;
+   lastWidth=width;
+   syncCategoryTabs();
+  }).observe(track);
+ }
+}
+initCategoryGlide();
 
 /* reorder */
 function reorder(o){for(const p of o.items.split(' + ')){const m=p.match(/^(\d+) × (.+)$/),f=m&&menu.find(x=>x.name===m[2]);if(f)for(let k=0;k<+m[1];k++)if(!add(f.id))break;}openCart();}
@@ -3137,6 +3668,80 @@ showClosedNote();
   const paymentRadios = document.querySelectorAll('input[name="pay"]');
   const pickupRadios = document.querySelectorAll('input[name="pickupType"]');
 
+  function initPurchaseSlideUnlock(button){
+    const thumb=button.querySelector('.slide-unlock-thumb');
+    let startX=0,startValue=0,pointerId=null;
+    const modeQuery=window.matchMedia('(max-width: 639px) and (pointer: coarse)');
+    const maxTravel=()=>Math.max(0,button.clientWidth-thumb.offsetWidth-12);
+    const setPosition=value=>{
+      const max=maxTravel();
+      const x=Math.min(Math.max(value,0),max);
+      button.dataset.unlockX=String(x);
+      button.style.setProperty('--unlock-x',x+'px');
+    };
+    const latch=()=>{
+      const max=maxTravel();
+      setPosition(max);
+      button.classList.remove('dragging');
+      button.classList.add('unlocked');
+      button.dataset.unlocked='true';
+      button.click();
+    };
+    button.addEventListener('pointerdown',event=>{
+      if(!purchaseSlideMode()||button.disabled||button.dataset.submitting==='true'||!event.isPrimary)return;
+      const target=event.target instanceof Element?event.target.closest('.slide-unlock-thumb'):null;
+      if(!target)return;
+      event.preventDefault();
+      pointerId=event.pointerId;
+      startX=event.clientX;
+      startValue=Number(button.dataset.unlockX)||0;
+      button.classList.add('dragging');
+      button.setPointerCapture(pointerId);
+    });
+    button.addEventListener('pointermove',event=>{
+      if(pointerId!==event.pointerId)return;
+      setPosition(startValue+event.clientX-startX);
+    });
+    const finishDrag=event=>{
+      if(pointerId!==event.pointerId)return;
+      pointerId=null;
+      button.classList.remove('dragging');
+      if(!purchaseSlideMode()||button.disabled||button.dataset.submitting==='true')return resetPurchaseUnlock();
+      const max=maxTravel();
+      if(max>0&&(Number(button.dataset.unlockX)||0)>=max*.85)latch();
+      else resetPurchaseUnlock();
+    };
+    button.addEventListener('pointerup',finishDrag);
+    button.addEventListener('pointercancel',event=>{
+      if(pointerId!==event.pointerId)return;
+      pointerId=null;
+      resetPurchaseUnlock();
+    });
+    button.addEventListener('click',event=>{
+      if(!purchaseSlideMode())return;
+      if(button.dataset.unlocked==='true')return;
+      if(event.isTrusted&&event.detail===0&&!button.disabled){
+        setPosition(maxTravel());
+        button.classList.add('unlocked');
+        button.dataset.unlocked='true';
+        return;
+      }
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    });
+    button.addEventListener('keydown',event=>{
+      if(purchaseSlideMode()&&(event.key==='Enter'||event.key===' ')&&!button.disabled){
+        event.preventDefault();
+        latch();
+      }
+    });
+    const onModeChange=()=>{pointerId=null;resetPurchaseUnlock();};
+    if(modeQuery.addEventListener)modeQuery.addEventListener('change',onModeChange);
+    else modeQuery.addListener(onModeChange);
+    resetPurchaseUnlock();
+  }
+  initPurchaseSlideUnlock(placeOrderBtn);
+
   function updatePaymentUI(){
     paymentRadios.forEach(radio => {
       const label = radio.closest('label');
@@ -3156,8 +3761,102 @@ showClosedNote();
   updatePaymentUI();
   updatePickupUI();
 
+  function pickOrderFoodEmojis(orderItems){
+    const fallback = ['🥟', '🍔', '🍟', '☕'];
+    const nameMap = [
+      [/samosa|puff|kachori/i, '🥟'],
+      [/chai|tea|coffee|espresso|latte/i, '☕'],
+      [/burger/i, '🍔'],
+      [/fries|chips/i, '🍟'],
+      [/sandwich|toast/i, '🥪'],
+      [/pizza/i, '🍕'],
+      [/wrap|roll|shawarma/i, '🌯'],
+      [/rice|biryani|pulao/i, '🍚'],
+      [/noodle|maggi|pasta/i, '🍜'],
+      [/juice|shake|soda|lime|cola|drink/i, '🥤'],
+      [/meal|thali|curry/i, '🍛']
+    ];
+    const picked = [];
+    (Array.isArray(orderItems) ? orderItems : []).forEach(entry => {
+      const food = entry && entry.food ? entry.food : {};
+      let icon = (food.emoji || '').trim();
+      if(!icon || icon === '🍽️'){
+        const match = nameMap.find(([pattern]) => pattern.test(food.name || ''));
+        icon = match ? match[1] : '';
+      }
+      if(icon && !picked.includes(icon)) picked.push(icon);
+    });
+    let idx = 0;
+    while(picked.length < 3){
+      const next = fallback[idx++ % fallback.length];
+      if(!picked.includes(next)) picked.push(next);
+    }
+    return picked.slice(0, 3);
+  }
+
+  function showOrderProcessingLoader(orderItems, total){
+    const overlay = document.getElementById('orderProcessingLoader');
+    const stage = document.getElementById('foodRunnerStage');
+    const subtext = document.getElementById('orderProcessingSubtext');
+    if(placeOrderBtn) placeOrderBtn.classList.add('is-placing');
+    if(!overlay) return;
+    if(stage){
+      const icons = pickOrderFoodEmojis(orderItems);
+      const delays = ['0s', '-0.7s', '-1.4s'];
+      stage.replaceChildren(...icons.map((icon, idx) => {
+        const runner = document.createElement('div');
+        runner.className = 'food-runner';
+        runner.style.setProperty('--run-delay', delays[idx % delays.length]);
+
+        const dust = document.createElement('span');
+        dust.className = 'food-runner-dust';
+        dust.textContent = '💨';
+
+        const body = document.createElement('div');
+        body.className = 'food-runner-body';
+
+        const iconEl = document.createElement('span');
+        iconEl.className = 'food-runner-icon';
+        iconEl.textContent = icon;
+
+        const legs = document.createElement('span');
+        legs.className = 'food-runner-legs';
+        legs.appendChild(document.createElement('i'));
+        legs.appendChild(document.createElement('i'));
+
+        body.append(iconEl, legs);
+
+        const shadow = document.createElement('span');
+        shadow.className = 'food-runner-shadow';
+
+        runner.append(dust, body, shadow);
+        return runner;
+      }));
+    }
+    if(subtext){
+      const count = (Array.isArray(orderItems) ? orderItems : []).reduce((sum, entry) => sum + Number(entry.quantity || 1), 0);
+      const itemLabel = count === 1 ? '1 item' : `${count} items`;
+      subtext.textContent = `Running ${itemLabel} to the kitchen • ₹${total}`;
+    }
+    overlay.classList.remove('hidden');
+  }
+
+  function hideOrderProcessingLoader(){
+    const overlay = document.getElementById('orderProcessingLoader');
+    if(overlay) overlay.classList.add('hidden');
+    const stage = document.getElementById('foodRunnerStage');
+    if(stage) stage.innerHTML = '';
+    if(placeOrderBtn) placeOrderBtn.classList.remove('is-placing');
+  }
+
   placeOrderBtn.onclick = async function(){
-    if(placeOrderBtn.disabled) return;
+    if(placeOrderBtn.disabled||(purchaseSlideMode()&&placeOrderBtn.dataset.unlocked!=='true')||placeOrderBtn.dataset.submitting==='true') return;
+    placeOrderBtn.dataset.unlocked='false';
+    placeOrderBtn.dataset.submitting='true';
+    placeOrderBtn.setAttribute('aria-label','Completing your purchase');
+    placeOrderBtn.setAttribute('aria-busy','true');
+    const instruction=document.getElementById('placeOrderInstruction');
+    if(instruction)instruction.textContent='Completing order';
     placeOrderBtn.disabled = true;
     try {
       if(!isCanteenOpenNow()){
@@ -3202,6 +3901,8 @@ showClosedNote();
       if(!ownerId){
         throw new Error('This menu item is missing its shop owner assignment. Please ask the canteen administrator to update the menu.');
       }
+
+      showOrderProcessingLoader(orderItems, total);
 
       const orderRef = db.collection('orders').doc();
       const stateRef = db.collection('campusbite').doc('state');
@@ -3364,6 +4065,7 @@ showClosedNote();
       cart = [];
       closeCart();
       renderAll();
+      hideOrderProcessingLoader();
       document.getElementById('tokenModal').classList.remove('hidden');
       replayAnimation(document.querySelector('#tokenModal .token-pass'),'token-pass');
       setStatus(synced ? true : false, synced ? 'Order placed • synced' : 'Order placed • sync incomplete');
@@ -3371,6 +4073,7 @@ showClosedNote();
         alert('Your order was placed, but stock and notifications could not sync. Please notify the canteen owner.');
       }
     } catch(error) {
+      hideOrderProcessingLoader();
       console.error('CampusBite order error:', error);
       const message = error.code === 'permission-denied'
         ? 'Firestore denied the order write. Publish the latest firestore.rules (orders, wallets and walletTxns) and check that signed-in users can access campusbite/state.'
@@ -3378,7 +4081,10 @@ showClosedNote();
       alert(message);
       setStatus(false, 'Order failed');
     } finally {
-      placeOrderBtn.disabled = false;
+      hideOrderProcessingLoader();
+      placeOrderBtn.dataset.submitting='false';
+      resetPurchaseUnlock();
+      updateServiceStatus();
     }
   };
 
@@ -3443,6 +4149,7 @@ showClosedNote();
 <script src="master-control.js"></script>
 <script src="mascot.js"></script>
 <script src="theme-override.js"></script>
+<script src="wok-theme.js"></script>
 <script src="role-access.js"></script>
 <script src="analytics.js"></script>
 <script src="wallet.js"></script>

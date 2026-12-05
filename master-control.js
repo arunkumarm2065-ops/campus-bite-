@@ -28,7 +28,8 @@
     closedShops: {},
     announcement: { enabled: false, text: '', messages: { student: '', owner: '', admin: '' }, level: 'info', style: 'both' },
     lowStock: 10,
-    animations: true
+    animations: true,
+    themeToggleStyle: 'clouds'
   };
   var cfg = clone(DEFAULTS);
   var applied = '';            // coupon code currently applied in this student's cart
@@ -82,6 +83,7 @@
     }
     if (Number(remote.lowStock) > 0) c.lowStock = Number(remote.lowStock);
     if (typeof remote.animations === 'boolean') c.animations = remote.animations;
+    if (remote.themeToggleStyle === 'bb8' || remote.themeToggleStyle === 'clouds') c.themeToggleStyle = remote.themeToggleStyle;
     cfg = c;
   }
   try { merge(JSON.parse(localStorage.getItem(LS) || 'null')); } catch (e) {}
@@ -235,50 +237,86 @@
   function refreshCart() { try { if (typeof renderCart === 'function') renderCart(); } catch (e) { console.error(e); } }
 
   /* ---------------- announcement banner + global switches ---------------- */
-  var BANNER_CSS = '#cbAnnounce{position:relative;overflow:hidden;display:flex;flex-wrap:nowrap;box-sizing:border-box;align-items:center;gap:10px;padding:0 0 0 12px;height:40px;font-weight:800;font-size:14px;border-bottom:1px solid rgba(0,0,0,.06)}'
-    + '#cbAnnounce .cba-tag{flex:0 0 auto;position:relative;z-index:2;padding:3px 10px;border-radius:9999px;background:currentColor;font-size:11px;letter-spacing:.06em;text-transform:uppercase}'
-    + '#cbAnnounce .cba-tag span{color:#fff;mix-blend-mode:normal}'
+  var BANNER_CSS = '#cbAnnounce{position:relative;overflow:hidden;display:flex;flex-wrap:nowrap;box-sizing:border-box;align-items:center;gap:10px;padding:0 0 0 12px;height:46px;font-weight:800;font-size:14px;border-bottom:1px solid rgba(15,23,42,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 4px 14px rgba(15,23,42,.05)}'
+    + '#cbAnnounce::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:2px;background:repeating-linear-gradient(90deg,rgba(15,23,42,.14) 0 8px,transparent 8px 16px);pointer-events:none}'
+    + '#cbAnnounce .cba-tag{flex:0 0 auto;position:relative;z-index:2;padding:4px 11px;border-radius:9999px;background:var(--cba-badge,linear-gradient(135deg,#2563eb,#0ea5e9));font-size:11px;letter-spacing:.07em;text-transform:uppercase;box-shadow:0 3px 10px rgba(15,23,42,.18)}'
+    + '#cbAnnounce .cba-tag span{color:#fff;font-weight:900;text-shadow:0 1px 1px rgba(0,0,0,.2)}'
     + '#cbAnnounce .cba-view{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}'
-    + '#cbAnnounce .cba-track{display:inline-flex;white-space:nowrap;will-change:transform;animation:cbaScroll var(--cba-dur,24s) linear infinite}'
+    + '#cbAnnounce .cba-track{display:inline-flex;align-items:center;white-space:nowrap;will-change:transform;animation:cbaScroll var(--cba-dur,24s) linear infinite}'
     + '#cbAnnounce:hover .cba-track,#cbAnnounce:active .cba-track,#cbAnnounce:focus-within .cba-track{animation-play-state:paused}'
     + '#cbAnnounce .cba-item{padding-right:72px}'
     + '#cbAnnounce .cba-item.cba-veh{display:inline-flex;align-items:center;padding-right:130px}'
-    + '#cbAnnounce .cba-train,#cbAnnounce .cba-plane{display:inline-block;flex:0 0 auto;overflow:visible}'
-    + '#cbAnnounce .cba-train{height:30px;width:60px}'
-    + '#cbAnnounce .cba-plane{height:26px;width:48px;animation:cbaBob 2.2s ease-in-out infinite}'
-    + '#cbAnnounce .cba-smoke{animation:cbaSmoke 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}'
-    + '#cbAnnounce .cba-smoke2{animation-delay:.8s}'
-    + '#cbAnnounce .cba-hitch{display:inline-block;flex:0 0 auto;width:6px;height:2px;background:currentColor;margin-top:6px}'
-    + '#cbAnnounce .cba-car{position:relative;display:inline-flex;align-items:center;flex:0 0 auto;height:24px;margin-top:2px;border:2px solid currentColor;border-radius:6px;background:rgba(255,255,255,.75)}'
-    + '#cbAnnounce .cba-car::before,#cbAnnounce .cba-car::after{content:"";position:absolute;bottom:-6px;width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 2px rgba(255,255,255,.9)}'
+    + '#cbAnnounce .cba-train,#cbAnnounce .cba-plane{display:inline-block;flex:0 0 auto;overflow:visible;filter:drop-shadow(0 3px 5px rgba(15,23,42,.22))}'
+    + '#cbAnnounce .cba-train{height:36px;width:74px}'
+    + '#cbAnnounce .cba-plane{height:32px;width:62px;animation:cbaBob 2s ease-in-out infinite}'
+    + '#cbAnnounce .cba-wheel{transform-box:fill-box;transform-origin:center;animation:cbaWheel .75s linear infinite}'
+    + '#cbAnnounce .cba-prop{transform-box:fill-box;transform-origin:center;animation:cbaProp .16s linear infinite}'
+    + '#cbAnnounce .cba-smoke{animation:cbaSmoke 1.5s ease-out infinite;transform-box:fill-box;transform-origin:center}'
+    + '#cbAnnounce .cba-smoke2{animation-delay:.5s}'
+    + '#cbAnnounce .cba-smoke3{animation-delay:1s}'
+    + '#cbAnnounce .cba-hitch{display:inline-block;flex:0 0 auto;width:7px;height:3px;border-radius:2px;background:linear-gradient(180deg,#64748b,#334155);margin-top:8px;box-shadow:0 1px 2px rgba(0,0,0,.25)}'
+    + '#cbAnnounce .cba-car{position:relative;display:inline-flex;align-items:center;flex:0 0 auto;height:28px;margin-top:1px;border-radius:8px;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.12),0 3px 8px rgba(15,23,42,.18)}'
+    + '#cbAnnounce .cba-car::before,#cbAnnounce .cba-car::after{content:"";position:absolute;bottom:-6px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e2e8f0 0 28%,#334155 32% 72%,#0f172a 76%);border:1.5px solid #cbd5e1;box-shadow:0 1px 2px rgba(0,0,0,.35)}'
     + '#cbAnnounce .cba-car::before{left:10px}#cbAnnounce .cba-car::after{right:10px}'
-    + '#cbAnnounce .cba-car0{width:46px;justify-content:space-evenly;padding:0 4px}'
-    + '#cbAnnounce .cba-car0 i{width:8px;height:8px;border-radius:2px;background:currentColor;opacity:.4}'
-    + '#cbAnnounce .cba-car1{padding:0 16px}'
-    + '#cbAnnounce .cba-lamp{display:inline-block;flex:0 0 auto;width:7px;height:7px;margin:2px 0 0 5px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 8px #ef4444}'
-    + '#cbAnnounce .cba-rope{display:inline-block;flex:0 0 auto;width:34px;height:0;border-top:2px dashed currentColor;opacity:.7;margin-left:-2px}'
-    + '#cbAnnounce .cba-flag{display:inline-block;flex:0 0 auto;padding:4px 26px 4px 14px;background:currentColor;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%);transform-origin:left center;animation:cbaWave 1.4s ease-in-out infinite}'
-    + '#cbAnnounce .cba-flag b{color:#fff;font-weight:800}'
-    + '@keyframes cbaBob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(2px)}}'
-    + '@keyframes cbaWave{0%,100%{transform:skewY(-1.5deg)}50%{transform:skewY(1.5deg)}}'
-    + '@keyframes cbaSmoke{from{transform:translate(0,0) scale(.5);opacity:.55}to{transform:translate(-8px,-9px) scale(1.3);opacity:0}}'
+    + '#cbAnnounce .cba-car0{width:54px;justify-content:space-evenly;padding:0 5px;border:1.5px solid #0284c7;background:linear-gradient(180deg,#38bdf8 0%,#0284c7 68%,#0369a1 100%)}'
+    + '#cbAnnounce .cba-car0::marker{display:none}'
+    + '#cbAnnounce .cba-car0 i{width:10px;height:10px;border-radius:3px;background:linear-gradient(180deg,#fef08a,#facc15);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 0 5px rgba(250,204,21,.55)}'
+    + '#cbAnnounce .cba-car1{padding:0 16px;border:1.5px solid #f59e0b;background:linear-gradient(180deg,#ffffff 0%,#fef3c7 100%);color:#0f172a;font-weight:900}'
+    + '#cbAnnounce .cba-lamp{display:inline-block;flex:0 0 auto;width:8px;height:8px;margin:2px 0 0 5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fca5a5,#ef4444 65%,#991b1b);box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 10px #ef4444;animation:cbaLamp 1s ease-in-out infinite alternate}'
+    + '#cbAnnounce .cba-rope{display:inline-block;flex:0 0 auto;width:36px;height:2px;background:repeating-linear-gradient(90deg,#f59e0b 0 6px,#fff 6px 10px);border-radius:2px;opacity:.9;margin-left:-3px;box-shadow:0 1px 2px rgba(0,0,0,.15)}'
+    + '#cbAnnounce .cba-flag{display:inline-block;flex:0 0 auto;padding:5px 28px 5px 14px;background:var(--cba-flag,linear-gradient(135deg,#f97316 0%,#ef4444 55%,#ec4899 100%));clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%);border-left:3px solid #fde047;transform-origin:left center;filter:drop-shadow(0 3px 6px rgba(15,23,42,.22));animation:cbaWave 1.3s ease-in-out infinite}'
+    + '#cbAnnounce .cba-flag b{color:#fff;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.28)}'
+    + '@keyframes cbaBob{0%,100%{transform:translateY(-2.5px) rotate(-1.5deg)}50%{transform:translateY(2.5px) rotate(1.5deg)}}'
+    + '@keyframes cbaWave{0%,100%{transform:skewY(-1.8deg)}50%{transform:skewY(1.8deg)}}'
+    + '@keyframes cbaWheel{to{transform:rotate(-360deg)}}'
+    + '@keyframes cbaProp{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.22)}}'
+    + '@keyframes cbaLamp{from{opacity:.7;transform:scale(.92)}to{opacity:1;transform:scale(1.12)}}'
+    + '@keyframes cbaSmoke{from{transform:translate(0,0) scale(.55);opacity:.8}to{transform:translate(-10px,-11px) scale(1.45);opacity:0}}'
     + '@keyframes cbaScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}'
-    + '@media (prefers-reduced-motion:reduce){#cbAnnounce .cba-track,#cbAnnounce .cba-flag,#cbAnnounce .cba-plane,#cbAnnounce .cba-smoke{animation:none}#cbAnnounce .cba-view{overflow-x:auto;-webkit-mask-image:none;mask-image:none}#cbAnnounce .cba-dup{display:none}}'
-    + 'html.cb-off #cbAnnounce .cba-track,html.cb-off #cbAnnounce .cba-flag,html.cb-off #cbAnnounce .cba-plane,html.cb-off #cbAnnounce .cba-smoke{animation:none}html.cb-off #cbAnnounce .cba-view{overflow-x:auto;-webkit-mask-image:none;mask-image:none}html.cb-off #cbAnnounce .cba-dup{display:none}';
-  /* Train: engine at the front (left, the direction of travel), the message sits on the LAST carriage at the back.
-     Airplane: the message is a banner towed on a rope BEHIND the plane. Both drive right-to-left. */
-  var TRAIN_SVG = '<svg class="cba-train" viewBox="0 0 60 30" fill="currentColor" aria-hidden="true">'
-    + '<circle class="cba-smoke" cx="11" cy="2" r="2.4" opacity=".5"/><circle class="cba-smoke cba-smoke2" cx="11" cy="2" r="2.4" opacity=".5"/>'
-    + '<rect x="6" y="3" width="10" height="2.5" rx="1"/><rect x="8" y="5" width="6" height="6"/>'
-    + '<rect x="4" y="10" width="34" height="13" rx="4"/><circle cx="24" cy="9" r="3.2"/>'
-    + '<rect x="38" y="5" width="16" height="18" rx="2"/><rect x="42" y="9" width="8" height="6" rx="1" fill="#fff"/>'
-    + '<path d="M0 24 L6 17 V24Z"/><rect x="2" y="23" width="52" height="2.5" rx="1"/>'
-    + '<g fill="currentColor" stroke="#fff" stroke-width="1.4"><circle cx="10" cy="26.2" r="3.2"/><circle cx="22" cy="26.2" r="3.2"/><circle cx="34" cy="26.2" r="3.2"/><circle cx="46" cy="26.2" r="3.2"/></g></svg>';
-  var PLANE_SVG = '<svg class="cba-plane" viewBox="0 0 48 26" fill="currentColor" aria-hidden="true">'
-    + '<rect x="3" y="10" width="40" height="6" rx="3"/>'
-    + '<path d="M17 10 L27 1 H31 L26 10Z"/><path d="M17 16 L27 25 H31 L26 16Z"/>'
-    + '<path d="M37 10 L45 4 H47 L43 10Z"/><path d="M37 16 L45 22 H47 L43 16Z"/>'
-    + '<circle cx="8" cy="13" r="1.3" fill="#fff"/><circle cx="12.5" cy="13" r="1.3" fill="#fff"/><circle cx="17" cy="13" r="1.3" fill="#fff"/></svg>';
+    + '@media (prefers-reduced-motion:reduce){#cbAnnounce .cba-track,#cbAnnounce .cba-flag,#cbAnnounce .cba-plane,#cbAnnounce .cba-smoke,#cbAnnounce .cba-wheel,#cbAnnounce .cba-prop,#cbAnnounce .cba-lamp{animation:none}#cbAnnounce .cba-view{overflow-x:auto;-webkit-mask-image:none;mask-image:none}#cbAnnounce .cba-dup{display:none}}'
+    + 'html.cb-off #cbAnnounce .cba-track,html.cb-off #cbAnnounce .cba-flag,html.cb-off #cbAnnounce .cba-plane,html.cb-off #cbAnnounce .cba-smoke,html.cb-off #cbAnnounce .cba-wheel,html.cb-off #cbAnnounce .cba-prop,html.cb-off #cbAnnounce .cba-lamp{animation:none}html.cb-off #cbAnnounce .cba-view{overflow-x:auto;-webkit-mask-image:none;mask-image:none}html.cb-off #cbAnnounce .cba-dup{display:none}';
+  /* Train: vivid 3D-shaded locomotive + glowing windows carriage + golden banner carriage.
+     Airplane: colorful 3D-shaded plane with spinning prop + waving gradient banner towed behind. */
+  var TRAIN_SVG = '<svg class="cba-train" viewBox="0 0 74 36" aria-hidden="true">'
+    + '<defs>'
+    + '<linearGradient id="cbaLoco" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fb7185"/><stop offset="45%" stop-color="#e11d48"/><stop offset="100%" stop-color="#9f1239"/></linearGradient>'
+    + '<linearGradient id="cbaCab" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#d97706"/></linearGradient>'
+    + '<linearGradient id="cbaBeam" x1="1" y1=".5" x2="0" y2=".5"><stop offset="0%" stop-color="#fde047" stop-opacity=".8"/><stop offset="100%" stop-color="#fde047" stop-opacity="0"/></linearGradient>'
+    + '</defs>'
+    + '<circle class="cba-smoke" cx="17" cy="4" r="2.8" fill="#ffffff" opacity=".85"/>'
+    + '<circle class="cba-smoke cba-smoke2" cx="20" cy="3" r="3.2" fill="#e2e8f0" opacity=".7"/>'
+    + '<circle class="cba-smoke cba-smoke3" cx="15" cy="5" r="2.2" fill="#cbd5e1" opacity=".6"/>'
+    + '<polygon points="0,20 12,17 12,24 0,27" fill="url(#cbaBeam)"/>'
+    + '<rect x="13" y="6" width="10" height="3" rx="1.2" fill="#334155"/><rect x="15" y="8" width="6" height="7" fill="#475569"/>'
+    + '<rect x="10" y="13" width="38" height="14" rx="5" fill="url(#cbaLoco)"/>'
+    + '<rect x="10" y="18" width="38" height="3" fill="#fde047"/>'
+    + '<circle cx="31" cy="12" r="3.8" fill="#f59e0b"/>'
+    + '<rect x="46" y="7" width="20" height="20" rx="3" fill="url(#cbaCab)"/>'
+    + '<rect x="44" y="5" width="24" height="3" rx="1.5" fill="#9f1239"/>'
+    + '<rect x="51" y="11" width="10" height="7" rx="1.5" fill="#bae6fd" stroke="#fff" stroke-width="1"/>'
+    + '<circle cx="10" cy="20" r="2.3" fill="#fef08a"/>'
+    + '<path d="M5 27 L12 20 V27Z" fill="#334155"/>'
+    + '<rect x="9" y="26" width="59" height="3" rx="1.5" fill="#1e293b"/>'
+    + '<g class="cba-wheel"><circle cx="18" cy="30" r="4" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.5"/><circle cx="18" cy="30" r="1.4" fill="#fbbf24"/></g>'
+    + '<g class="cba-wheel"><circle cx="30" cy="30" r="4" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.5"/><circle cx="30" cy="30" r="1.4" fill="#fbbf24"/></g>'
+    + '<g class="cba-wheel"><circle cx="43" cy="30" r="4" fill="#0f172a" stroke="#e2e8f0" stroke-width="1.5"/><circle cx="43" cy="30" r="1.4" fill="#fbbf24"/></g>'
+    + '<g class="cba-wheel"><circle cx="57" cy="30" r="4.5" fill="#0f172a" stroke="#fbbf24" stroke-width="1.6"/><circle cx="57" cy="30" r="1.6" fill="#fff"/></g>'
+    + '</svg>';
+  var PLANE_SVG = '<svg class="cba-plane" viewBox="0 0 62 32" aria-hidden="true">'
+    + '<defs>'
+    + '<linearGradient id="cbaHull" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#0284c7"/></linearGradient>'
+    + '<linearGradient id="cbaWing" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#ea580c"/></linearGradient>'
+    + '</defs>'
+    + '<path d="M23 12 L34 2 H39 L33 12Z" fill="url(#cbaWing)"/>'
+    + '<path d="M47 12 L57 4 H60 L54 12Z" fill="#e11d48"/>'
+    + '<path d="M8 16 C8 12 13 11 22 11 L52 12 C56 12 58 14 58 16 C58 18 55 20 50 20 L18 20 C12 20 8 18.5 8 16Z" fill="url(#cbaHull)" stroke="#0369a1" stroke-width=".8"/>'
+    + '<path d="M12 14 C15 12.2 19 12 22 12 L22 15.5 L12 15.5Z" fill="#38bdf8"/>'
+    + '<path d="M23 20 L34 30 H39 L33 20Z" fill="url(#cbaWing)"/>'
+    + '<path d="M47 20 L56 27 H59 L53 20Z" fill="#e11d48"/>'
+    + '<rect x="5" y="14" width="4" height="4" rx="1.5" fill="#f59e0b"/>'
+    + '<ellipse class="cba-prop" cx="4" cy="16" rx="1.8" ry="8.5" fill="#cbd5e1" opacity=".85"/>'
+    + '<circle cx="27" cy="15.5" r="1.4" fill="#0f172a"/><circle cx="32" cy="15.5" r="1.4" fill="#0f172a"/><circle cx="37" cy="15.5" r="1.4" fill="#0f172a"/>'
+    + '</svg>';
   function vehicles(style, msg) {
     var text = esc(msg);
     var train = '<span class="cba-item cba-veh">' + TRAIN_SVG + '<span class="cba-hitch"></span><span class="cba-car cba-car0"><i></i><i></i><i></i></span><span class="cba-hitch"></span><span class="cba-car cba-car1">' + text + '</span><span class="cba-lamp"></span></span>';
@@ -304,13 +342,20 @@
     }
     if (el.parentElement !== h.parentNode) h.parentNode.insertBefore(el, h.nextSibling);
     var lvl = paused ? 'bad' : a.level;
-    var colors = { info: ['#eff6ff', '#1d4ed8'], warn: ['#fffbeb', '#b45309'], bad: ['#fef2f2', '#b91c1c'] }[lvl] || ['#eff6ff', '#1d4ed8'];
+    var themes = {
+      info: { bg: 'linear-gradient(90deg,#e0f2fe 0%,#eff6ff 50%,#e0e7ff 100%)', fg: '#1e3a8a', badge: 'linear-gradient(135deg,#2563eb,#0284c7)', flag: 'linear-gradient(135deg,#2563eb 0%,#0ea5e9 55%,#06b6d4 100%)' },
+      warn: { bg: 'linear-gradient(90deg,#fef3c7 0%,#fffbeb 50%,#ffedd5 100%)', fg: '#9a3412', badge: 'linear-gradient(135deg,#f59e0b,#ea580c)', flag: 'linear-gradient(135deg,#f59e0b 0%,#f97316 55%,#ea580c 100%)' },
+      bad:  { bg: 'linear-gradient(90deg,#ffe4e6 0%,#fef2f2 50%,#ffedd5 100%)', fg: '#9f1239', badge: 'linear-gradient(135deg,#e11d48,#dc2626)', flag: 'linear-gradient(135deg,#e11d48 0%,#ef4444 55%,#f97316 100%)' }
+    };
+    var pal = themes[lvl] || themes.info;
     var msg = paused ? '⏸️ ' + (cfg.ordering.message || 'Ordering is paused by the admin.') : '📢 ' + announcementText;
     var style = (a.style === 'train' || a.style === 'plane' || a.style === 'text') ? a.style : 'both';
     var sig = lvl + '|' + style + '|' + msg;
     if (el.getAttribute('data-sig') !== sig) {           // only rebuild when something changed, so the scroll never restarts
       el.setAttribute('data-sig', sig);
-      el.style.background = colors[0]; el.style.color = colors[1];
+      el.style.background = pal.bg; el.style.color = pal.fg;
+      el.style.setProperty('--cba-badge', pal.badge);
+      el.style.setProperty('--cba-flag', pal.flag);
       var tag = paused ? 'Paused' : (lvl === 'bad' ? 'Urgent' : lvl === 'warn' ? 'Notice' : 'News');
       var item = vehicles(style, msg);
       el.innerHTML = '<span class="cba-tag"><span>' + tag + '</span></span><div class="cba-view"><div class="cba-track">' + item + '<span class="cba-dup" aria-hidden="true">' + item + '</span></div></div>';
@@ -342,6 +387,11 @@
       if (window.CampusBiteMotion && cfg.animations !== lastAnim) {
         CampusBiteMotion.setEnabled(cfg.animations !== false);
         lastAnim = cfg.animations !== false;
+      }
+    } catch (e) {}
+    try {
+      if (window.CBTheme && typeof CBTheme.setToggleStyle === 'function') {
+        CBTheme.setToggleStyle(cfg.themeToggleStyle === 'bb8' ? 'bb8' : 'clouds');
       }
     } catch (e) {}
     renderBox();
@@ -396,6 +446,7 @@
       + row('Coupons', 'Students can use coupon codes at checkout.', sw('coupons', cfg.couponsEnabled, 'Coupons'))
       + row('Animations', 'Interactive animations for everyone (students on reduced-motion stay off).', sw('animations', cfg.animations !== false, 'Animations'))
       + row('Fun mascots', 'Mascot characters with live updates.', sw('mascots', mascotOn, 'Mascots'))
+      + row('Light / dark switch UI', 'Admin only: choose which animated switch everyone sees in the header.', '<select id="cbmToggleStyle" aria-label="Light and dark switch UI" class="border rounded-xl px-3 py-1.5 text-sm font-bold bg-white"><option value="clouds"' + (cfg.themeToggleStyle !== 'bb8' ? ' selected' : '') + '>☁️ Clouds &amp; Stars</option><option value="bb8"' + (cfg.themeToggleStyle === 'bb8' ? ' selected' : '') + '>🤖 BB-8 Droid</option></select>')
       + row('Low-stock alert level', 'Mascots warn owners &amp; admin at or below this quantity.', '<input id="cbmLow" type="number" min="1" max="500" value="' + cfg.lowStock + '" class="w-20 border rounded-xl px-2 py-1.5 text-center font-bold">'));
 
     var shopRows = shops().map(function (s) {
@@ -486,6 +537,10 @@
   function onPanelChange(e) {
     if (e.target.id === 'cbmLow') { var n = Math.max(1, Math.min(500, Math.floor(Number(e.target.value) || 10))); cfg.lowStock = n; persist('low-stock level ' + n); }
     if (e.target.id === 'cbmPauseMsg') { cfg.ordering.message = e.target.value.trim().slice(0, 140); persist('pause message'); }
+    if (e.target.id === 'cbmToggleStyle' && role() === 'admin') {
+      cfg.themeToggleStyle = e.target.value === 'bb8' ? 'bb8' : 'clouds';
+      persist('switch UI: ' + (cfg.themeToggleStyle === 'bb8' ? 'BB-8 Droid' : 'Clouds & Stars'));
+    }
   }
 
   var BTN = 'adminMasterBtn', SEC = 'adminMasterSection';
@@ -544,6 +599,7 @@
   window.CBMaster = {
     get config() { return cfg; },
     lowStock: function () { return cfg.lowStock; },
+    getToggleStyle: function () { return cfg.themeToggleStyle === 'bb8' ? 'bb8' : 'clouds'; },
     guard: guard, discountFor: discountFor, consume: consume, afterOrder: afterOrder,
     renderCouponBox: renderBox, orderingAllowed: function (shopId) { return !guard(shopId); }
   };

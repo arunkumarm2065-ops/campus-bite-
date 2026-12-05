@@ -26,13 +26,13 @@
 
   /* ---------------- characters ---------------- */
   var CHARS = {
-    samosa: { name: 'Sammy', emoji: '🥟', type: 'tri', color: '#f59e0b', sound: '',
+    samosa: { name: 'Sammy', emoji: '🥟', type: 'tri', color: '#f59e0b', shade: '#b45309', sound: '',
       jokes: ["I'm 100% samosa, 0% calories! 🤥", "Warning: I'm too hot to handle 🔥", "I'm not fried, I'm just crispy 😎", "Order me! I'm triangle-tastic!", "Bro, who ate my chutney?!"] },
-    cat: { name: 'Whiskers', emoji: '🐱', type: 'round', color: '#fb923c', ear: 'point', sound: 'Meow! ',
+    cat: { name: 'Whiskers', emoji: '🐱', type: 'round', color: '#fb923c', shade: '#c2410c', ear: 'point', sound: 'Meow! ',
       jokes: ["I knocked the menu off the table. Again.", "Is that tuna on the menu? No? Disappointing.", "I'm not lazy, I'm in power-saving mode 😴", "Feed me first, then ask questions.", "Purrfect timing for a snack!"] },
-    dog: { name: 'Buddy', emoji: '🐶', type: 'round', color: '#d6a36b', ear: 'floppy', earColor: '#8b5a2b', sound: 'Woof! ',
+    dog: { name: 'Buddy', emoji: '🐶', type: 'round', color: '#d6a36b', shade: '#926130', ear: 'floppy', earColor: '#8b5a2b', sound: 'Woof! ',
       jokes: ["I can smell the samosas from here! 👃", "Throw me a snack, not a stick!", "Who's a good student? YOU are!", "Tail wagging at max speed 🐕", "I only bark for good food. Woof!"] },
-    dalmatian: { name: 'Spotty', emoji: '🐕', type: 'round', color: '#f8fafc', ear: 'floppy', earColor: '#1f2937', spots: true, sound: 'Arf! ',
+    dalmatian: { name: 'Spotty', emoji: '🐕', type: 'round', color: '#f8fafc', shade: '#cbd5e1', ear: 'floppy', earColor: '#1f2937', spots: true, sound: 'Arf! ',
       jokes: ["I have 99 spots but no table booked!", "Count my spots, then order lunch!", "Chai break? I'm in! ☕", "I'm not fat, I'm fluffy and well-fed.", "Sit. Stay. Order. Good human!"] }
   };
   var ORDER = Object.keys(CHARS), lastChar = '';
@@ -63,53 +63,69 @@
 
   /* ---------------- styles ---------------- */
   var css = '\
-.cbm{position:fixed;left:0;top:0;width:110px;height:130px;z-index:9998;pointer-events:none;perspective:600px;will-change:transform;display:none}\
+.cbm{position:fixed;left:0;top:0;width:112px;height:136px;z-index:9998;pointer-events:none;perspective:680px;will-change:transform;display:none}\
 .cbm.on{display:block}\
 .cbm-hit{position:absolute;inset:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}\
 .cbm-wrap{position:absolute;inset:0;transform-style:preserve-3d}\
 .cbm-body{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 60%}\
 .cbm-hold{position:absolute;left:50%;top:50%;transform-style:preserve-3d;pointer-events:auto;cursor:pointer}\
-.cbm-hold.tri{width:96px;height:112px;margin:-56px 0 0 -48px}\
-.cbm-hold.round{width:90px;height:86px;margin:-40px 0 0 -45px}\
-.cbm-layer{position:absolute;inset:0;background:var(--c)}\
-.tri .cbm-layer{clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:8px}\
-.round .cbm-layer{border-radius:50% 50% 46% 46%}\
-.cbm-spot{position:absolute;background:#1f2937;border-radius:50%;transform:translateZ(9px)}\
+.cbm-hold.tri{width:92px;height:114px;margin:-57px 0 0 -46px}\
+.cbm-hold.round{width:90px;height:118px;margin:-59px 0 0 -45px}\
+.cbm-head3d{position:absolute;left:50%;top:0;transform-style:preserve-3d}\
+.tri .cbm-head3d{width:90px;height:98px;margin-left:-45px}\
+.round .cbm-head3d{width:78px;height:72px;margin-left:-39px;top:6px}\
+.cbm-layer{position:absolute;inset:0;background:var(--s);backface-visibility:visible}\
+.tri .cbm-layer{clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:10px}\
+.round .cbm-layer{border-radius:50% 50% 45% 45%}\
+.cbm-layer.is-front{background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.45),transparent 54%),radial-gradient(circle at 74% 84%,rgba(0,0,0,.22),transparent 58%),var(--c)}\
+.cbm-layer.is-back{background:radial-gradient(circle at 65% 30%,rgba(255,255,255,.2),transparent 54%),var(--s)}\
+.cbm-torso{position:absolute;left:50%;top:64px;width:60px;height:42px;margin-left:-30px;transform-style:preserve-3d}\
+.tri .cbm-torso{display:none}\
+.cbm-tlayer{position:absolute;inset:0;background:var(--s);border-radius:46% 46% 44% 44%}\
+.cbm-tlayer.is-front{background:radial-gradient(circle at 34% 25%,rgba(255,255,255,.38),transparent 52%),radial-gradient(circle at 72% 88%,rgba(0,0,0,.2),transparent 55%),var(--c)}\
+.cbm-belly{position:absolute;left:50%;top:9px;width:32px;height:26px;margin-left:-16px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#fffbeb,#fde68a);transform:translateZ(10px)}\
+.cbm-foot{position:absolute;bottom:-6px;width:21px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--pc,#fff),var(--c) 85%);border:1.5px solid rgba(0,0,0,.2)}\
+.cbm-foot.l{left:6px;transform:translateZ(8px) rotate(-8deg)}.cbm-foot.r{right:6px;transform:translateZ(8px) rotate(8deg)}\
+.tri .cbm-foot{bottom:-9px;width:19px;height:10px;background:radial-gradient(circle at 35% 30%,#fde68a,#d97706 80%)}\
+.tri .cbm-foot.l{left:18px;transform:translateZ(6px) rotate(-10deg)}.tri .cbm-foot.r{right:18px;transform:translateZ(6px) rotate(10deg)}\
+.cbm-tail{position:absolute;right:-13px;bottom:8px;width:22px;height:9px;border-radius:999px;background:var(--e);border:1.5px solid rgba(0,0,0,.18);transform-origin:left center;transform:translateZ(-8px) rotate(-28deg);animation:cbmTail .6s ease-in-out infinite alternate}\
+@keyframes cbmTail{from{transform:translateZ(-8px) rotate(-20deg)}to{transform:translateZ(-8px) rotate(-42deg)}}\
+.cbm-spot{position:absolute;background:#1f2937;border-radius:50%;transform:translateZ(12px)}\
 .cbm-ear{position:absolute;transform-style:preserve-3d}\
-.cbm-ear.pt{top:-16px;width:30px;height:34px;background:var(--c);clip-path:polygon(50% 0,100% 100%,0 100%);transform:translateZ(2px)}\
-.cbm-ear.pt::after{content:"";position:absolute;left:8px;top:12px;width:14px;height:20px;background:#f9a8d4;clip-path:polygon(50% 0,100% 100%,0 100%)}\
-.cbm-ear.pt.l{left:4px;transform:translateZ(2px) rotate(-12deg)}.cbm-ear.pt.r{right:4px;transform:translateZ(2px) rotate(12deg)}\
-.cbm-ear.fl{top:4px;width:24px;height:46px;background:var(--e);border-radius:50% 50% 55% 55%;border:2px solid rgba(0,0,0,.18);transform-origin:50% 0;animation:cbmEar .7s ease-in-out infinite alternate}\
-.cbm-ear.fl.l{left:-14px;transform:translateZ(6px) rotate(14deg)}.cbm-ear.fl.r{right:-14px;transform:translateZ(6px) rotate(-14deg);animation-delay:.3s}\
+.cbm-ear.pt{top:-13px;width:25px;height:28px;background:var(--c);clip-path:polygon(50% 0,100% 100%,0 100%);transform:translateZ(3px)}\
+.cbm-ear.pt::after{content:"";position:absolute;left:7px;top:10px;width:11px;height:15px;background:#f9a8d4;clip-path:polygon(50% 0,100% 100%,0 100%)}\
+.cbm-ear.pt.l{left:4px;transform:translateZ(3px) rotate(-12deg)}.cbm-ear.pt.r{right:4px;transform:translateZ(3px) rotate(12deg)}\
+.cbm-ear.fl{top:6px;width:21px;height:38px;background:radial-gradient(circle at 30% 25%,var(--e),#111827 140%);border-radius:50% 50% 55% 55%;border:2px solid rgba(0,0,0,.22);transform-origin:50% 0;animation:cbmEar .7s ease-in-out infinite alternate}\
+.cbm-ear.fl.l{left:-11px;transform:translateZ(6px) rotate(14deg)}.cbm-ear.fl.r{right:-11px;transform:translateZ(6px) rotate(-14deg);animation-delay:.3s}\
 @keyframes cbmEar{from{transform:translateZ(6px) rotate(10deg)}to{transform:translateZ(6px) rotate(24deg)}}\
 .cbm-ear.fl.r{animation-name:cbmEarR}@keyframes cbmEarR{from{transform:translateZ(6px) rotate(-10deg)}to{transform:translateZ(6px) rotate(-24deg)}}\
-.cbm-face{position:absolute;inset:0;transform:translateZ(14px);transform-style:preserve-3d}\
-.cbm-eye{position:absolute;width:20px;height:24px;background:#fff;border-radius:50%;border:2px solid #451a03;overflow:hidden;animation:cbmBlink 4s infinite}\
-.tri .cbm-eye{top:50px;width:22px;height:26px}.tri .cbm-eye.l{left:20px}.tri .cbm-eye.r{right:20px}\
-.round .cbm-eye{top:22px}.round .cbm-eye.l{left:16px}.round .cbm-eye.r{right:16px}\
-.cbm-pupil{position:absolute;left:50%;top:50%;width:10px;height:12px;margin:-6px 0 0 -5px;background:#111;border-radius:50%}\
+.cbm-face{position:absolute;inset:0;transform:translateZ(13px);transform-style:preserve-3d}\
+.cbm-eye{position:absolute;width:18px;height:21px;background:radial-gradient(circle at 32% 28%,#fff,#e2e8f0);border-radius:50%;border:2px solid #451a03;overflow:hidden;animation:cbmBlink 4s infinite;transform:translateZ(3px)}\
+.tri .cbm-eye{top:41px;width:19px;height:22px}.tri .cbm-eye.l{left:20px}.tri .cbm-eye.r{right:20px}\
+.round .cbm-eye{top:18px}.round .cbm-eye.l{left:14px}.round .cbm-eye.r{right:14px}\
+.cbm-pupil{position:absolute;left:50%;top:50%;width:9px;height:11px;margin:-5.5px 0 0 -4.5px;background:#111;border-radius:50%}\
 .cbm-pupil::after{content:"";position:absolute;left:2px;top:2px;width:3px;height:3px;background:#fff;border-radius:50%}\
-@keyframes cbmBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}\
-.cbm-brow{position:absolute;top:42px;width:20px;height:4px;background:#451a03;border-radius:3px}\
-.cbm-brow.l{left:19px;transform:rotate(-14deg)}.cbm-brow.r{right:19px;transform:rotate(14deg)}\
-.cbm-mouth{position:absolute;left:50%;width:30px;height:15px;margin-left:-15px;background:#7f1d1d;border-radius:0 0 30px 30px;overflow:hidden;border:2px solid #451a03;border-top-width:1px}\
-.tri .cbm-mouth{top:84px}\
-.cbm-mouth::after{content:"";position:absolute;left:6px;bottom:-4px;width:14px;height:9px;background:#f87171;border-radius:50%}\
-.cbm-cheek{position:absolute;width:11px;height:7px;background:#f87171;opacity:.55;border-radius:50%}\
-.tri .cbm-cheek{top:74px}.tri .cbm-cheek.l{left:9px}.tri .cbm-cheek.r{right:9px}\
-.round .cbm-cheek{top:52px}.round .cbm-cheek.l{left:6px}.round .cbm-cheek.r{right:6px}\
-.cbm-snout{position:absolute;left:50%;top:44px;width:44px;height:32px;margin-left:-22px;background:#fef3c7;border-radius:50%;transform:translateZ(5px);box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}\
-.cbm-nose{position:absolute;left:50%;margin-left:-7px;width:14px;height:10px;background:#1f2937;border-radius:50% 50% 60% 60%}\
-.cbm-nose.cat{top:48px;background:#f472b6;border-radius:30% 30% 70% 70%;width:11px;margin-left:-5px;height:8px}\
-.cbm-nose.dog{top:4px}\
-.cbm-mouth.dog{top:62px;width:22px;height:12px;margin-left:-11px}\
-.cbm-mouth.cat{top:58px;width:18px;height:9px;margin-left:-9px}\
-.cbm-whisk{position:absolute;top:56px;width:26px;height:2px;background:#78350f;opacity:.7;border-radius:2px}\
-.cbm-whisk.l{left:-8px}.cbm-whisk.r{right:-8px}\
-.cbm-paw{position:absolute;top:74px;width:14px;height:14px;background:var(--pc,#fcd34d);border:2px solid rgba(0,0,0,.28);border-radius:50%;transform:translateZ(18px);animation:cbmArm .5s ease-in-out infinite alternate}\
-.tri .cbm-paw{top:84px}.cbm-paw.l{left:-8px}.cbm-paw.r{right:-8px;animation-delay:.25s}\
-@keyframes cbmArm{from{transform:translateZ(18px) translateY(0)}to{transform:translateZ(18px) translateY(-9px)}}\
-.cbm-shadow{position:absolute;left:50%;bottom:-6px;width:70px;height:12px;margin-left:-35px;background:rgba(0,0,0,.25);border-radius:50%;filter:blur(3px)}\
+@keyframes cbmBlink{0%,92%,100%{transform:translateZ(3px) scaleY(1)}95%{transform:translateZ(3px) scaleY(.1)}}\
+.cbm-brow{position:absolute;top:34px;width:18px;height:4px;background:#451a03;border-radius:3px;transform:translateZ(4px)}\
+.cbm-brow.l{left:19px;transform:translateZ(4px) rotate(-14deg)}.cbm-brow.r{right:19px;transform:translateZ(4px) rotate(14deg)}\
+.cbm-mouth{position:absolute;left:50%;width:24px;height:12px;margin-left:-12px;background:#7f1d1d;border-radius:0 0 24px 24px;overflow:hidden;border:2px solid #451a03;border-top-width:1px;transform:translateZ(4px)}\
+.tri .cbm-mouth{top:70px}\
+.cbm-mouth::after{content:"";position:absolute;left:5px;bottom:-4px;width:11px;height:7px;background:#f87171;border-radius:50%}\
+.cbm-cheek{position:absolute;width:10px;height:6px;background:#f87171;opacity:.6;border-radius:50%;transform:translateZ(3px)}\
+.tri .cbm-cheek{top:62px}.tri .cbm-cheek.l{left:10px}.tri .cbm-cheek.r{right:10px}\
+.round .cbm-cheek{top:42px}.round .cbm-cheek.l{left:5px}.round .cbm-cheek.r{right:5px}\
+.cbm-snout{position:absolute;left:50%;top:35px;width:36px;height:26px;margin-left:-18px;background:radial-gradient(circle at 40% 30%,#fffbeb,#fde68a);border-radius:50%;transform:translateZ(6px);transform-style:preserve-3d}\
+.cbm-nose{position:absolute;left:50%;margin-left:-6px;width:12px;height:9px;background:#1f2937;border-radius:50% 50% 60% 60%;transform:translateZ(6px)}\
+.cbm-nose.cat{top:39px;background:#ec4899;border-radius:30% 30% 70% 70%;width:10px;margin-left:-5px;height:8px}\
+.cbm-nose.dog{top:3px}\
+.cbm-mouth.dog{top:52px;width:19px;height:10px;margin-left:-9.5px;transform:translateZ(7px)}\
+.cbm-mouth.cat{top:48px;width:15px;height:8px;margin-left:-7.5px;transform:translateZ(5px)}\
+.cbm-whisk{position:absolute;top:45px;width:21px;height:2px;background:#78350f;opacity:.75;border-radius:2px;transform:translateZ(5px)}\
+.cbm-whisk.l{left:-7px}.cbm-whisk.r{right:-7px}\
+.cbm-paw{position:absolute;top:70px;width:15px;height:15px;background:radial-gradient(circle at 32% 28%,#fff6d6,var(--pc,#fcd34d) 65%,rgba(0,0,0,.16));border:1.5px solid rgba(0,0,0,.25);border-radius:50%;transform:translateZ(4px);animation:cbmArm .5s ease-in-out infinite alternate}\
+.cbm-paw.l{left:-6px}.cbm-paw.r{right:-6px;animation-delay:.25s}\
+@keyframes cbmArm{from{transform:translateZ(4px) translateY(0)}to{transform:translateZ(4px) translateY(-8px)}}\
+.cbm-shadow{position:absolute;left:50%;bottom:-4px;width:72px;height:12px;margin-left:-36px;background:rgba(0,0,0,.24);border-radius:50%}\
 .cbm-bubble{position:absolute;left:50%;bottom:100%;width:max-content;max-width:220px;transform:translate(-50%,6px) scale(.6);transform-origin:50% 100%;opacity:0;background:#fff;color:#1e293b;font:700 13px/1.3 system-ui,Arial,sans-serif;padding:8px 12px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:all .3s cubic-bezier(.34,1.56,.64,1);text-align:center;margin-bottom:4px;pointer-events:none}\
 .cbm-bubble small{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#f97316;margin-bottom:2px}\
 .cbm-bubble.live{border:2px solid #10b981}.cbm-bubble.live small{color:#10b981}\
@@ -118,14 +134,32 @@
 .cbm-bounce{animation:cbmBounce .45s ease-in-out infinite alternate}\
 @keyframes cbmBounce{from{transform:translateY(0) rotateY(-18deg) rotateZ(-5deg)}to{transform:translateY(-16px) rotateY(18deg) rotateZ(5deg)}}\
 .cbm-spin{animation:cbmSpin 1.6s cubic-bezier(.34,1.2,.64,1)}\
-@keyframes cbmSpin{0%{transform:rotateY(0) scale(1)}50%{transform:rotateY(540deg) scale(1.25)}100%{transform:rotateY(720deg) scale(1)}}\
+@keyframes cbmSpin{0%{transform:rotateY(0) scale(1)}50%{transform:rotateY(540deg) scale(1.2)}100%{transform:rotateY(720deg) scale(1)}}\
 .cbm-flip{animation:cbmFlip .8s cubic-bezier(.34,1.3,.64,1)}\
-@keyframes cbmFlip{0%{transform:translateY(0) rotateX(0)}40%{transform:translateY(-50px) rotateX(200deg) scale(1.2)}100%{transform:translateY(0) rotateX(360deg)}}\
+@keyframes cbmFlip{0%{transform:translateY(0) rotateX(0)}40%{transform:translateY(-48px) rotateX(200deg) scale(1.18)}100%{transform:translateY(0) rotateX(360deg)}}\
 .cbm-sway{animation:cbmSway 1.2s ease-in-out infinite alternate}\
 @keyframes cbmSway{from{transform:rotateY(-25deg) rotateZ(-4deg)}to{transform:rotateY(25deg) rotateZ(4deg)}}\
 html.cb-off .cbm{display:none!important}\
 @media (prefers-reduced-motion:reduce){.cbm{display:none!important}}\
-@media (max-width:640px){.cbm{width:90px;height:108px}.cbm-bubble{font-size:12px;max-width:170px}}';
+@media (max-width:640px){.cbm{width:92px;height:114px}.cbm-hold{transform:scale(.82)}.cbm-bubble{font-size:12px;max-width:170px}}\
+/* ---------------- Login Page Continuous Animated Tom & Jerry (SVG Rig, No Static Images) ---------------- */\
+.cblb-host{position:relative}\
+.cblb{position:absolute;right:calc(100% + 10px);bottom:6px;width:206px;height:198px;z-index:4;pointer-events:auto;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transform-origin:right bottom;overflow:visible}\
+.cblb-stage{position:relative;width:100%;height:100%;will-change:transform;overflow:visible}\
+.cblb-svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 18px rgba(2,6,23,.52))}\
+.cblb-tip{position:absolute;left:50%;bottom:calc(100% + 2px);transform:translate(-50%,6px) scale(.86);opacity:0;white-space:nowrap;background:#ffffff;color:#0f172a!important;font:800 11px/1.2 system-ui,Arial,sans-serif;padding:6px 11px;border-radius:9999px;box-shadow:0 8px 22px rgba(2,6,23,.38);pointer-events:none;transition:opacity .22s ease,transform .22s cubic-bezier(.34,1.56,.64,1);z-index:5}\
+.cblb-tip::after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:#ffffff}\
+.cblb-tip.on{opacity:1;transform:translate(-50%,0) scale(1)}\
+html.cb-off .cblb{display:none!important}\
+@media (min-width:640px) and (max-width:980px){.cblb{width:154px;height:148px;right:calc(100% + 6px)}}\
+@media (max-width:767px) and (orientation:landscape){.cblb{width:118px;height:114px;right:calc(100% + 4px);bottom:4px}}\
+@media (max-width:767px) and (orientation:portrait){\
+  .cblb-host{margin-top:82px}\
+  .cblb{left:50%;right:auto;top:-116px;bottom:auto;width:136px;height:130px;transform:translateX(-50%);transform-origin:center bottom}\
+  .cblb-tip{bottom:calc(100% + 2px);font-size:10px;padding:5px 9px}\
+}\
+@media (max-height:680px) and (max-width:767px) and (orientation:portrait){.cblb-host{margin-top:62px}.cblb{top:-98px;width:112px;height:108px}}\
+@media (prefers-reduced-motion:reduce){.cblb *{animation:none!important}}';
 
   /* ---------------- build ---------------- */
   function shell() {
@@ -168,8 +202,22 @@ html.cb-off .cbm{display:none!important}\
 
   function dress(key) {
     var c = CHARS[key]; cur = key;
-    var L = '';
-    for (var i = 0; i < 6; i++) L += '<div class="cbm-layer" style="transform:translateZ(' + (i * 4 - 12) + 'px);filter:brightness(' + (0.72 + i * 0.07).toFixed(2) + ')"></div>';
+    // Fast 5-layer GPU-only 3D extrusion (no per-slice filters -> smooth 60fps)
+    var L = '', zs = [-11, -5, 0, 5, 11], i;
+    for (i = 0; i < zs.length; i++) {
+      var cls = i === zs.length - 1 ? ' is-front' : (i === 0 ? ' is-back' : '');
+      L += '<div class="cbm-layer' + cls + '" style="transform:translateZ(' + zs[i] + 'px)"></div>';
+    }
+    var torso = '';
+    if (c.type !== 'tri') {
+      var TL = '', tzs = [-8, 0, 8];
+      for (i = 0; i < tzs.length; i++) {
+        TL += '<div class="cbm-tlayer' + (i === tzs.length - 1 ? ' is-front' : '') + '" style="transform:translateZ(' + tzs[i] + 'px)"></div>';
+      }
+      torso = '<div class="cbm-torso">' + TL + '<div class="cbm-belly"></div><div class="cbm-tail"></div><div class="cbm-foot l"></div><div class="cbm-foot r"></div></div>';
+    } else {
+      torso = '<div class="cbm-foot l"></div><div class="cbm-foot r"></div>';
+    }
     var eyes = '<div class="cbm-eye l"><div class="cbm-pupil"></div></div><div class="cbm-eye r"><div class="cbm-pupil"></div></div>';
     var cheeks = '<div class="cbm-cheek l"></div><div class="cbm-cheek r"></div>';
     var paws = '<div class="cbm-paw l"></div><div class="cbm-paw r"></div>';
@@ -179,18 +227,18 @@ html.cb-off .cbm{display:none!important}\
     } else {
       if (c.ear === 'point') extra = '<div class="cbm-ear pt l"></div><div class="cbm-ear pt r"></div>';
       else extra = '<div class="cbm-ear fl l"></div><div class="cbm-ear fl r"></div>';
-      if (c.spots) extra += '<div class="cbm-spot" style="left:10px;top:8px;width:16px;height:14px"></div><div class="cbm-spot" style="right:12px;top:30px;width:12px;height:12px"></div><div class="cbm-spot" style="left:30px;top:2px;width:10px;height:9px"></div><div class="cbm-spot" style="left:6px;top:50px;width:11px;height:10px"></div>';
+      if (c.spots) extra += '<div class="cbm-spot" style="left:10px;top:8px;width:14px;height:12px"></div><div class="cbm-spot" style="right:10px;top:24px;width:11px;height:11px"></div><div class="cbm-spot" style="left:28px;top:2px;width:9px;height:8px"></div><div class="cbm-spot" style="left:6px;top:44px;width:10px;height:9px"></div>';
       if (c.ear === 'point') {
         face = eyes + cheeks + '<div class="cbm-nose cat"></div><div class="cbm-mouth cat"></div>' +
-          '<div class="cbm-whisk l" style="transform:rotate(8deg)"></div><div class="cbm-whisk l" style="top:62px;transform:rotate(-8deg)"></div>' +
-          '<div class="cbm-whisk r" style="transform:rotate(-8deg)"></div><div class="cbm-whisk r" style="top:62px;transform:rotate(8deg)"></div>' + paws;
+          '<div class="cbm-whisk l" style="transform:rotate(8deg)"></div><div class="cbm-whisk l" style="top:53px;transform:rotate(-8deg)"></div>' +
+          '<div class="cbm-whisk r" style="transform:rotate(-8deg)"></div><div class="cbm-whisk r" style="top:53px;transform:rotate(8deg)"></div>' + paws;
       } else {
         face = eyes + cheeks + '<div class="cbm-snout"><div class="cbm-nose dog"></div></div><div class="cbm-mouth dog" style="z-index:2"></div>' + paws;
       }
     }
-    body.innerHTML = '<div class="cbm-hold ' + c.type + '" style="--c:' + c.color + ';--e:' + (c.earColor || c.color) + '">' + L + extra + '<div class="cbm-face">' + face + '</div></div>';
+    body.innerHTML = '<div class="cbm-hold ' + c.type + '" style="--c:' + c.color + ';--s:' + (c.shade || c.color) + ';--e:' + (c.earColor || c.color) + '">' + torso + '<div class="cbm-head3d">' + L + extra + '<div class="cbm-face">' + face + '</div></div></div>';
     pupils = [].slice.call(body.querySelectorAll('.cbm-pupil'));
-    if (c.spots) body.querySelectorAll('.cbm-paw').forEach(function (p) { p.style.setProperty('--pc', '#fff'); });
+    if (c.spots) body.querySelectorAll('.cbm-paw,.cbm-foot').forEach(function (p) { p.style.setProperty('--pc', '#fff'); });
   }
 
   function nextChar() {
@@ -620,9 +668,659 @@ html.cb-off .cbm{display:none!important}\
     paintCard();
   }
 
+  /* ---------------- Login Page Continuous Animated Tom & Jerry (SVG Rig, No Static Images) ---------------- */
+  function initLoginBuddy() {
+    var lv = document.getElementById('loginView');
+    var cardShell = lv && lv.querySelector('.modal-shell');
+    if (!cardShell || cardShell.querySelector('.cblb')) return;
+
+    cardShell.classList.add('cblb-host');
+    var buddy = document.createElement('div');
+    buddy.className = 'cblb';
+    buddy.setAttribute('aria-hidden', 'true');
+    buddy.innerHTML =
+      '<div class="cblb-tip">Nom nom! Sign in for snacks 🧀</div>' +
+      '<div class="cblb-stage">' +
+        '<svg class="cblb-svg" viewBox="0 0 238 216" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs>' +
+            '<linearGradient id="tjTomFur" x1="0%" y1="0%" x2="100%" y2="100%">' +
+              '<stop offset="0%" stop-color="#8b99ab"/><stop offset="52%" stop-color="#6e7d8f"/><stop offset="100%" stop-color="#536070"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="tjTomBelly" x1="0%" y1="0%" x2="0%" y2="100%">' +
+              '<stop offset="0%" stop-color="#eef2f6"/><stop offset="100%" stop-color="#c9d3de"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="tjJerryFur" x1="0%" y1="0%" x2="100%" y2="100%">' +
+              '<stop offset="0%" stop-color="#c56c39"/><stop offset="55%" stop-color="#a24e23"/><stop offset="100%" stop-color="#7f3917"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="tjJerryBelly" x1="0%" y1="0%" x2="0%" y2="100%">' +
+              '<stop offset="0%" stop-color="#fde4c8"/><stop offset="100%" stop-color="#f2ba82"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="tjPinkEar" x1="0%" y1="0%" x2="0%" y2="100%">' +
+              '<stop offset="0%" stop-color="#fba8a4"/><stop offset="100%" stop-color="#ea7d76"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="tjCheese" x1="0%" y1="0%" x2="100%" y2="100%">' +
+              '<stop offset="0%" stop-color="#fef08a"/><stop offset="48%" stop-color="#facc15"/><stop offset="100%" stop-color="#ca8a04"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="tjSamosa" x1="0%" y1="0%" x2="0%" y2="100%">' +
+              '<stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#d97706"/>' +
+            '</linearGradient>' +
+            '<clipPath id="tjTomEyeClipL"><ellipse cx="89" cy="69" rx="7.2" ry="12.2"/></clipPath>' +
+            '<clipPath id="tjTomEyeClipR"><ellipse cx="72" cy="70" rx="8" ry="12.8"/></clipPath>' +
+            '<clipPath id="tjJerryEyeClipL"><ellipse cx="14.5" cy="-6.5" rx="4.4" ry="6.4"/></clipPath>' +
+            '<clipPath id="tjJerryEyeClipR"><ellipse cx="4.5" cy="-6" rx="4.8" ry="6.8"/></clipPath>' +
+          '</defs>' +
+
+          '<g id="tjDuo">' +
+            /* Ground shadows */
+            '<ellipse id="tjTomShadow" cx="70" cy="197" rx="35" ry="6.5" fill="rgba(15,23,42,.38)"/>' +
+            '<ellipse id="tjFoodShadow" cx="132" cy="196" rx="25" ry="5.2" fill="rgba(15,23,42,.3)"/>' +
+            '<ellipse id="tjJerryShadow" cx="185" cy="197" rx="21" ry="5" fill="rgba(15,23,42,.34)"/>' +
+
+            /* ---------------- TOM ---------------- */
+            /* Tapered S-curved tail with multi-tufted classic white tip */
+            '<g id="tjTomTail" transform="translate(46,156)">' +
+              '<path d="M2,3 C-17,4 -32,-12 -30,-31 C-29,-39 -24,-46 -18,-44 C-15,-42 -18,-35 -21,-29 C-22,-17 -11,-5 4,-4 Z" fill="url(#tjTomFur)" stroke="#14181f" stroke-width="2.2" stroke-linejoin="round"/>' +
+              '<path d="M-21,-38 C-26,-43 -22,-53 -15,-49 C-13,-53 -8,-48 -12,-42 C-8,-40 -12,-35 -18,-36 Z" fill="#f8fafc" stroke="#14181f" stroke-width="1.9" stroke-linejoin="round"/>' +
+            '</g>' +
+
+            /* Tom far leg + fluffy anklet + 3-toed cat foot */
+            '<g id="tjTomLegL" transform="translate(75,155)">' +
+              '<path d="M-5.5,0 L-4.5,19 C-4.5,22 4.5,22 4.5,19 L5.5,0 Z" fill="#596777" stroke="#14181f" stroke-width="2.2" stroke-linejoin="round"/>' +
+              '<g id="tjTomShinL" transform="translate(0,19)">' +
+                '<path d="M-4,0 L-3.8,11 L-5.5,13 L4.8,13 L3.8,11 L4,0 Z" fill="#596777" stroke="#14181f" stroke-width="2.1"/>' +
+                '<path d="M-5.5,12 C-7,17 -4,20 9,20 C16,20 18,16 14,13.5 C16,12 13,10 9,10.5 C5,9 -2,10 -5.5,12 Z" fill="#f1f5f9" stroke="#14181f" stroke-width="2.1" stroke-linejoin="round"/>' +
+                '<path d="M8,16 Q12,16 15,15 M9,13.5 Q12,13 14,12.5" fill="none" stroke="#14181f" stroke-width="1.35" stroke-linecap="round"/>' +
+              '</g>' +
+            '</g>' +
+
+            /* Tom near leg + fluffy anklet + 3-toed cat foot */
+            '<g id="tjTomLegR" transform="translate(61,155)">' +
+              '<path d="M-6,0 L-5,19 C-5,22 5,22 5,19 L6,0 Z" fill="url(#tjTomFur)" stroke="#14181f" stroke-width="2.2" stroke-linejoin="round"/>' +
+              '<g id="tjTomShinR" transform="translate(0,19)">' +
+                '<path d="M-4.2,0 L-4,11 L-5.8,13 L5,13 L4,11 L4.2,0 Z" fill="url(#tjTomFur)" stroke="#14181f" stroke-width="2.1"/>' +
+                '<path d="M-5.5,12 C-7,17 -4,20 10,20 C17,20 19,16 15,13.5 C17,12 14,10 10,10.5 C6,9 -2,10 -5.5,12 Z" fill="#ffffff" stroke="#14181f" stroke-width="2.2" stroke-linejoin="round"/>' +
+                '<path d="M9,16 Q13,16 16,15 M9.5,13.5 Q13,13 15,12.5" fill="none" stroke="#14181f" stroke-width="1.35" stroke-linecap="round"/>' +
+              '</g>' +
+            '</g>' +
+
+            /* Tom upper body */
+            '<g id="tjTomUpper">' +
+              /* Tom far arm + cuff + 4-finger glove */
+              '<g id="tjTomArmL" transform="translate(84,115)">' +
+                '<path d="M-4.5,0 L-4,20 C-4,22 4,22 4,20 L4.5,0 Z" fill="#596777" stroke="#14181f" stroke-width="2.1"/>' +
+                '<g id="tjTomForeL" transform="translate(0,20)">' +
+                  '<path d="M-3.5,0 L-3.2,13 L-4.8,15 L4.8,15 L3.2,13 L3.5,0 Z" fill="#596777" stroke="#14181f" stroke-width="2.1"/>' +
+                  '<path d="M-5,14 C-8,16 -8,21 -5,22 C-5.5,26 -1.5,28 1,27 C3.5,28 6.5,26 6,22 C8.5,20 8,16 5,14 Z" fill="#f1f5f9" stroke="#14181f" stroke-width="2" stroke-linejoin="round"/>' +
+                  '<path d="M-2,21 L-2,26 M2,21 L2,26" stroke="#14181f" stroke-width="1.25" stroke-linecap="round"/>' +
+                '</g>' +
+              '</g>' +
+
+              /* Tom torso + cel shadow + iconic M-curved silvery belly patch */
+              '<g id="tjTomTorso">' +
+                '<path d="M56,105 C44,117 41,142 48,157 C54,167 85,167 90,155 C95,140 89,114 79,104 Z" fill="url(#tjTomFur)" stroke="#14181f" stroke-width="2.4" stroke-linejoin="round"/>' +
+                '<path d="M56,108 C47,120 45,142 51,156 C55,162 61,163 63,160 C55,148 53,125 60,108 Z" fill="rgba(15,23,42,.14)"/>' +
+                '<path d="M62,107 C67,114 72,110 76,107 C84,120 86,144 80,157 C72,161 61,160 57,153 C53,140 55,119 62,107 Z" fill="url(#tjTomBelly)" stroke="#14181f" stroke-width="1.6"/>' +
+              '</g>' +
+
+              /* Tom Head (classic large cat proportions, wide cheek tufts, expressive brow) */
+              '<g id="tjTomHead">' +
+                /* Far ear */
+                '<g id="tjTomEarL" transform="translate(86,52)">' +
+                  '<path d="M-4,4 C1,-11 9,-22 14,-24 C15,-14 14,-2 11,7 Z" fill="#596777" stroke="#14181f" stroke-width="2.2" stroke-linejoin="round"/>' +
+                  '<path d="M-1,2 C3,-9 8,-17 11,-18 C11,-11 10,-2 8,5 Z" fill="url(#tjPinkEar)"/>' +
+                '</g>' +
+                /* Cranium + signature 3-point cheek tufts + crown hair spikes */
+                '<path d="M57,102 C45,97 41,89 47,84 L38,81 L46,76 L39,69 L48,66 C47,52 57,42 70,41 L66,33 L73,39 L77,32 L80,41 C93,43 101,55 98,69 C103,76 102,91 91,98 C83,104 68,106 57,102 Z" fill="url(#tjTomFur)" stroke="#14181f" stroke-width="2.4" stroke-linejoin="round"/>' +
+                /* Cheek fur highlight */
+                '<path d="M56,95 C64,101 81,102 89,96" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="3" stroke-linecap="round"/>' +
+                /* Near ear */
+                '<g id="tjTomEarR" transform="translate(56,52)">' +
+                  '<path d="M-7,6 C-11,-7 -13,-20 -11,-25 C-3,-20 4,-9 8,1 Z" fill="url(#tjTomFur)" stroke="#14181f" stroke-width="2.2" stroke-linejoin="round"/>' +
+                  '<path d="M-4,3 C-7,-6 -8,-15 -7,-18 C-2,-14 2,-7 4,-1 Z" fill="url(#tjPinkEar)"/>' +
+                '</g>' +
+                /* Forehead silvery blaze */
+                '<path d="M74,52 Q80,60 81,74 L77,74 Q75,62 71,54 Z" fill="#dbe2ea"/>' +
+
+                /* Far eye */
+                '<ellipse cx="89" cy="69" rx="7.2" ry="12.2" fill="#f8f186" stroke="#14181f" stroke-width="2.1"/>' +
+                '<g clip-path="url(#tjTomEyeClipL)">' +
+                  '<g id="tjTomPupilL"><ellipse cx="90.5" cy="69.5" rx="3.1" ry="5.9" fill="#0f172a"/><circle cx="89.4" cy="66.8" r="1.3" fill="#ffffff"/></g>' +
+                  '<rect id="tjTomLidL" x="79" y="55" width="20" height="27" fill="#6e7d8f"/>' +
+                  '<ellipse id="tjTomSquintL" cx="89" cy="83.5" rx="8.5" ry="5.5" fill="#6e7d8f"/>' +
+                '</g>' +
+
+                /* Near eye */
+                '<ellipse cx="72" cy="70" rx="8" ry="12.8" fill="#f8f186" stroke="#14181f" stroke-width="2.1"/>' +
+                '<g clip-path="url(#tjTomEyeClipR)">' +
+                  '<g id="tjTomPupilR"><ellipse cx="73.5" cy="70.5" rx="3.4" ry="6.2" fill="#0f172a"/><circle cx="72.3" cy="67.8" r="1.4" fill="#ffffff"/></g>' +
+                  '<rect id="tjTomLidR" x="61" y="55" width="22" height="29" fill="#6e7d8f"/>' +
+                  '<ellipse id="tjTomSquintR" cx="72" cy="84.5" rx="9.5" ry="5.5" fill="#6e7d8f"/>' +
+                '</g>' +
+
+                /* Bold tapered classic cartoon eyebrows */
+                '<path id="tjTomBrowL" d="M82,53 C86,47 93,48 96,54 C92,51 86,51 82,53 Z" fill="#14181f" stroke="#14181f" stroke-width="1.3" stroke-linejoin="round"/>' +
+                '<path id="tjTomBrowR" d="M62,53 C66,46 74,47 78,53 C73,50 67,50 62,53 Z" fill="#14181f" stroke="#14181f" stroke-width="1.3" stroke-linejoin="round"/>' +
+
+                /* Animated mouth + maroon cavity + pink tongue + chin */
+                '<g id="tjTomMouthGroup" transform="translate(83,89)">' +
+                  '<path d="M-9,-1 C-6,13 10,14 14,2 C14,-2 -9,-2 -9,-1 Z" fill="#6b1025" stroke="#14181f" stroke-width="2"/>' +
+                  '<ellipse cx="3" cy="7" rx="5.8" ry="3.4" fill="#fb7185"/>' +
+                  '<path d="M-4,0 Q2,3 8,0" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>' +
+                '</g>' +
+
+                /* Fluffy twin muzzle whisker pads + shiny black nose */
+                '<path d="M67,85 C64,78 74,74 83,78 C92,73 105,77 104,86 C103,92 92,92 85,89 C77,93 69,91 67,85 Z" fill="#f4f6f9" stroke="#14181f" stroke-width="2.1" stroke-linejoin="round"/>' +
+                '<ellipse cx="97.5" cy="79.5" rx="4.9" ry="3.4" fill="#14181f"/>' +
+                '<ellipse cx="96.2" cy="78.4" rx="1.6" ry="1" fill="#ffffff"/>' +
+                /* Whiskers */
+                '<path d="M74,83 Q56,79 42,84 M74,86 Q57,86 44,91 M75,89 Q60,92 49,96 M99,82 Q111,78 120,80 M99,85 Q111,85 119,88" fill="none" stroke="#14181f" stroke-width="1.35" stroke-linecap="round"/>' +
+              '</g>' +
+
+              /* Tom near arm + fur cuff + 4-finger cartoon glove + held cheese bite */
+              '<g id="tjTomArmR" transform="translate(58,114)">' +
+                '<path d="M-4.5,0 L-4,22 C-4,24 4,24 4,22 L4.5,0 Z" fill="url(#tjTomFur)" stroke="#14181f" stroke-width="2.1"/>' +
+                '<g id="tjTomForeR" transform="translate(0,22)">' +
+                  '<path d="M-3.5,0 L-3.2,14 L-5,16 L5,16 L3.2,14 L3.5,0 Z" fill="url(#tjTomFur)" stroke="#14181f" stroke-width="2.1"/>' +
+                  '<g id="tjTomBite" transform="translate(4,22)" opacity="0">' +
+                    '<polygon points="-5,2 7,2 2,-7" fill="url(#tjCheese)" stroke="#14181f" stroke-width="1.7" stroke-linejoin="round"/>' +
+                  '</g>' +
+                  '<path d="M-5.5,15 C-9,17 -9,22 -5.5,23.5 C-6,28 -1.5,30 1.2,29 C4,30 7.2,27.5 6.8,23.5 C9.5,21.5 9,17 5.5,15 Z" fill="#ffffff" stroke="#14181f" stroke-width="2.1" stroke-linejoin="round"/>' +
+                  '<path d="M-2.2,22 L-2.2,27.5 M2.2,22 L2.2,27.5" stroke="#14181f" stroke-width="1.3" stroke-linecap="round"/>' +
+                '</g>' +
+              '</g>' +
+            '</g>' +
+
+            /* ---------------- FOOD PLATTER ---------------- */
+            '<g id="tjFoodGroup" transform="translate(132,188)">' +
+              '<path id="tjSteam1" d="M-9,-20 Q-14,-29 -7,-38" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.1" stroke-linecap="round"/>' +
+              '<path id="tjSteam2" d="M9,-21 Q14,-30 8,-39" fill="none" stroke="rgba(255,255,255,.58)" stroke-width="2.1" stroke-linecap="round"/>' +
+              '<ellipse cx="0" cy="0" rx="26" ry="7.6" fill="#f8fafc" stroke="#14181f" stroke-width="2.1"/>' +
+              '<ellipse cx="0" cy="-.6" rx="19" ry="4.6" fill="#e2e8f0"/>' +
+              '<path d="M-17,-1 L-6,-20 L6,-1 Z" fill="url(#tjSamosa)" stroke="#14181f" stroke-width="2" stroke-linejoin="round"/>' +
+              '<path d="M-11,-5 Q-6,-12 -1,-5" fill="none" stroke="#92400e" stroke-width="1.25" stroke-linecap="round"/>' +
+              '<polygon points="-1,-1 20,-1 13,-19" fill="url(#tjCheese)" stroke="#14181f" stroke-width="2" stroke-linejoin="round"/>' +
+              '<circle cx="8" cy="-5.5" r="2.2" fill="#a16207"/><circle cx="13" cy="-10" r="1.6" fill="#a16207"/><circle cx="3.5" cy="-10" r="1.5" fill="#a16207"/>' +
+            '</g>' +
+
+            /* ---------------- JERRY (classic chestnut mouse, huge cupped ears, upturned snout) ---------------- */
+            '<g id="tjJerryRoot" transform="translate(185,189)">' +
+              '<g id="tjJerryTail" transform="translate(-8,-10)">' +
+                '<path d="M0,0 C-15,-1 -21,-17 -11,-27" fill="none" stroke="#14181f" stroke-width="4.4" stroke-linecap="round"/>' +
+                '<path d="M0,0 C-15,-1 -21,-17 -11,-27" fill="none" stroke="#a24e23" stroke-width="2.4" stroke-linecap="round"/>' +
+              '</g>' +
+              '<g id="tjJerryLegL" transform="translate(3,-14)">' +
+                '<path d="M-2.5,0 L-2,11 L2,11 L2.5,0 Z" fill="#7f3917" stroke="#14181f" stroke-width="1.8"/>' +
+                '<path d="M-3,10 C-4,14 -1,15 8,15 C12,15 13,12 9,10.5 C6,9.5 0,9.5 -3,10 Z" fill="#f2ba82" stroke="#14181f" stroke-width="1.8" stroke-linejoin="round"/>' +
+              '</g>' +
+              '<g id="tjJerryLegR" transform="translate(-5,-14)">' +
+                '<path d="M-2.5,0 L-2,11 L2,11 L2.5,0 Z" fill="url(#tjJerryFur)" stroke="#14181f" stroke-width="1.8"/>' +
+                '<path d="M-3,10 C-4,14 -1,15 9,15 C13,15 14,12 10,10.5 C7,9.5 0,9.5 -3,10 Z" fill="#fde4c8" stroke="#14181f" stroke-width="1.8" stroke-linejoin="round"/>' +
+              '</g>' +
+
+              '<g id="tjJerryUpper">' +
+                '<g id="tjJerryArmL" transform="translate(7,-31)">' +
+                  '<path d="M-2.5,0 L-2,12 C-2,14 2.5,14 2.5,12 L2.5,0 Z" fill="#7f3917" stroke="#14181f" stroke-width="1.8"/>' +
+                  '<circle cx="1" cy="13" r="3.5" fill="#f2ba82" stroke="#14181f" stroke-width="1.7"/>' +
+                '</g>' +
+                /* Jerry torso */
+                '<path d="M-11,-35 C-16,-22 -14,-11 -6,-9 C4,-8 13,-14 11,-28 C10,-35 2,-39 -11,-35 Z" fill="url(#tjJerryFur)" stroke="#14181f" stroke-width="2.1"/>' +
+                '<ellipse cx="2.5" cy="-21" rx="6.2" ry="9.5" fill="url(#tjJerryBelly)"/>' +
+
+                /* Jerry Head (huge ears + hair tuft + upturned snout) */
+                '<g id="tjJerryHead" transform="translate(0,-35)">' +
+                  '<g id="tjJerryEarL" transform="translate(12,-19)">' +
+                    '<ellipse cx="0" cy="0" rx="11.2" ry="12.2" transform="rotate(14)" fill="#7f3917" stroke="#14181f" stroke-width="2"/>' +
+                    '<ellipse cx="-.5" cy=".6" rx="7.6" ry="8.4" transform="rotate(14)" fill="url(#tjPinkEar)"/>' +
+                    '<path d="M-3,3 Q1,0 4,4" fill="none" stroke="#c25951" stroke-width="1.3" stroke-linecap="round"/>' +
+                  '</g>' +
+                  '<path d="M-14,-2 C-16,-15 -6,-24 6,-23 L5,-29 L8,-24 L11,-28 L11,-22 C18,-19 22,-11 20,-2 C18,6 9,11 -2,10 C-11,9 -14,3 -14,-2 Z" fill="url(#tjJerryFur)" stroke="#14181f" stroke-width="2.1" stroke-linejoin="round"/>' +
+                  '<g id="tjJerryEarR" transform="translate(-14,-18)">' +
+                    '<ellipse cx="0" cy="0" rx="11.6" ry="12.6" transform="rotate(-16)" fill="url(#tjJerryFur)" stroke="#14181f" stroke-width="2"/>' +
+                    '<ellipse cx=".6" cy=".6" rx="7.8" ry="8.6" transform="rotate(-16)" fill="url(#tjPinkEar)"/>' +
+                    '<path d="M-3,3 Q0,0 3,4" fill="none" stroke="#c25951" stroke-width="1.3" stroke-linecap="round"/>' +
+                  '</g>' +
+                  /* Cute peach muzzle + happy mouth + upturned black mouse nose */
+                  '<path d="M-1,2 C-1,-3 7,-6 16,-4 C23,-2 25,3 20,7 C14,10 1,9 -1,2 Z" fill="url(#tjJerryBelly)" stroke="#14181f" stroke-width="1.7" stroke-linejoin="round"/>' +
+                  '<path id="tjJerryMouth" d="M6,2 C9,8 16,8 18,2 Z" fill="#7f1d1d" stroke="#14181f" stroke-width="1.7" stroke-linejoin="round"/>' +
+                  '<ellipse cx="21" cy="-3.2" rx="3.2" ry="2.3" fill="#14181f"/>' +
+                  '<ellipse cx="20.2" cy="-3.9" rx="1" ry=".7" fill="#ffffff"/>' +
+                  '<path d="M18,-1 Q25,-3 29,-1 M18,1 Q25,1 28,3 M0,1 Q-8,-1 -13,1 M0,3 Q-7,4 -11,6" fill="none" stroke="#14181f" stroke-width="1.15" stroke-linecap="round"/>' +
+
+                  /* Jerry expressive white eyes */
+                  '<ellipse cx="14.5" cy="-6.5" rx="4.4" ry="6.4" fill="#ffffff" stroke="#14181f" stroke-width="1.75"/>' +
+                  '<g clip-path="url(#tjJerryEyeClipL)">' +
+                    '<g id="tjJerryPupilL"><ellipse cx="15.6" cy="-6.2" rx="2.2" ry="3.7" fill="#0f172a"/><circle cx="14.8" cy="-7.8" r="1" fill="#ffffff"/></g>' +
+                    '<rect id="tjJerryLidL" x="8" y="-14" width="13" height="16" fill="#a24e23"/>' +
+                  '</g>' +
+                  '<ellipse cx="4.5" cy="-6" rx="4.8" ry="6.8" fill="#ffffff" stroke="#14181f" stroke-width="1.75"/>' +
+                  '<g clip-path="url(#tjJerryEyeClipR)">' +
+                    '<g id="tjJerryPupilR"><ellipse cx="5.8" cy="-5.8" rx="2.4" ry="3.9" fill="#0f172a"/><circle cx="5" cy="-7.5" r="1.05" fill="#ffffff"/></g>' +
+                    '<rect id="tjJerryLidR" x="-2" y="-14" width="14" height="17" fill="#a24e23"/>' +
+                  '</g>' +
+                  '<path id="tjJerryBrowL" d="M10.5,-15 Q14.5,-18.5 18.5,-15" fill="none" stroke="#14181f" stroke-width="1.9" stroke-linecap="round"/>' +
+                  '<path id="tjJerryBrowR" d="M0,-15 Q4.5,-18.5 9,-15" fill="none" stroke="#14181f" stroke-width="1.9" stroke-linecap="round"/>' +
+                '</g>' +
+
+                /* Jerry cheese wedge in hand */
+                '<g id="tjJerryCheese" transform="translate(12,-22)">' +
+                  '<polygon points="-6,4 9,4 3,-9" fill="url(#tjCheese)" stroke="#14181f" stroke-width="1.7" stroke-linejoin="round"/>' +
+                  '<circle cx="1.5" cy="0" r="1.5" fill="#a16207"/>' +
+                '</g>' +
+
+                /* Jerry near arm */
+                '<g id="tjJerryArmR" transform="translate(-5,-30)">' +
+                  '<path d="M-2.5,0 L-2,12 C-2,14 2.5,14 2.5,12 L2.5,0 Z" fill="url(#tjJerryFur)" stroke="#14181f" stroke-width="1.8"/>' +
+                  '<circle cx="1" cy="13" r="3.6" fill="#fde4c8" stroke="#14181f" stroke-width="1.7"/>' +
+                '</g>' +
+              '</g>' +
+            '</g>' +
+          '</g>' +
+        '</svg>' +
+      '</div>';
+    cardShell.appendChild(buddy);
+
+    var tip = buddy.querySelector('.cblb-tip');
+    var el = {
+      duo: buddy.querySelector('#tjDuo'),
+      tomShadow: buddy.querySelector('#tjTomShadow'),
+      foodShadow: buddy.querySelector('#tjFoodShadow'),
+      jerryShadow: buddy.querySelector('#tjJerryShadow'),
+      tomTail: buddy.querySelector('#tjTomTail'),
+      tomLegL: buddy.querySelector('#tjTomLegL'),
+      tomShinL: buddy.querySelector('#tjTomShinL'),
+      tomLegR: buddy.querySelector('#tjTomLegR'),
+      tomShinR: buddy.querySelector('#tjTomShinR'),
+      tomUpper: buddy.querySelector('#tjTomUpper'),
+      tomArmL: buddy.querySelector('#tjTomArmL'),
+      tomForeL: buddy.querySelector('#tjTomForeL'),
+      tomHead: buddy.querySelector('#tjTomHead'),
+      tomEarL: buddy.querySelector('#tjTomEarL'),
+      tomEarR: buddy.querySelector('#tjTomEarR'),
+      tomPupilL: buddy.querySelector('#tjTomPupilL'),
+      tomPupilR: buddy.querySelector('#tjTomPupilR'),
+      tomLidL: buddy.querySelector('#tjTomLidL'),
+      tomLidR: buddy.querySelector('#tjTomLidR'),
+      tomSquintL: buddy.querySelector('#tjTomSquintL'),
+      tomSquintR: buddy.querySelector('#tjTomSquintR'),
+      tomBrowL: buddy.querySelector('#tjTomBrowL'),
+      tomBrowR: buddy.querySelector('#tjTomBrowR'),
+      tomMouth: buddy.querySelector('#tjTomMouthGroup'),
+      tomArmR: buddy.querySelector('#tjTomArmR'),
+      tomForeR: buddy.querySelector('#tjTomForeR'),
+      tomBite: buddy.querySelector('#tjTomBite'),
+      food: buddy.querySelector('#tjFoodGroup'),
+      steam1: buddy.querySelector('#tjSteam1'),
+      steam2: buddy.querySelector('#tjSteam2'),
+      jerryRoot: buddy.querySelector('#tjJerryRoot'),
+      jerryTail: buddy.querySelector('#tjJerryTail'),
+      jerryLegL: buddy.querySelector('#tjJerryLegL'),
+      jerryLegR: buddy.querySelector('#tjJerryLegR'),
+      jerryUpper: buddy.querySelector('#tjJerryUpper'),
+      jerryArmL: buddy.querySelector('#tjJerryArmL'),
+      jerryArmR: buddy.querySelector('#tjJerryArmR'),
+      jerryHead: buddy.querySelector('#tjJerryHead'),
+      jerryEarL: buddy.querySelector('#tjJerryEarL'),
+      jerryEarR: buddy.querySelector('#tjJerryEarR'),
+      jerryPupilL: buddy.querySelector('#tjJerryPupilL'),
+      jerryPupilR: buddy.querySelector('#tjJerryPupilR'),
+      jerryLidL: buddy.querySelector('#tjJerryLidL'),
+      jerryLidR: buddy.querySelector('#tjJerryLidR'),
+      jerryBrowL: buddy.querySelector('#tjJerryBrowL'),
+      jerryBrowR: buddy.querySelector('#tjJerryBrowR'),
+      jerryMouth: buddy.querySelector('#tjJerryMouth'),
+      jerryCheese: buddy.querySelector('#tjJerryCheese')
+    };
+
+    var tipTimer = 0, rafId = 0, lastTs = 0;
+    var walkElapsed = 0, walkPhase = 0;
+    var state = {
+      isWalking: true,
+      looking: false,
+      covering: false,
+      oops: 0,
+      hopY: 0,
+      hopV: 0,
+      gazeX: 0,
+      sitBlend: 0,
+      eatMix: 0,
+      lookMix: 0,
+      coverMix: 0,
+      eatClock: 0,
+      blinkClock: 2.2
+    };
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+    function smoothstep(a, b, x) {
+      var t = clamp((x - a) / (b - a), 0, 1);
+      return t * t * (3 - 2 * t);
+    }
+
+    function flashTip(txt, ms) {
+      if (!tip) return;
+      tip.textContent = txt;
+      tip.classList.add('on');
+      clearTimeout(tipTimer);
+      tipTimer = setTimeout(function () { tip.classList.remove('on'); }, ms || 2000);
+    }
+
+    function isVisible() {
+      return !!(lv && !lv.classList.contains('hidden') && !document.hidden && !document.documentElement.classList.contains('cb-off'));
+    }
+
+    function ensureLoop() {
+      if (!rafId && isVisible()) {
+        lastTs = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function startWalkIn() {
+      walkElapsed = reduce ? 2 : 0;
+      walkPhase = 0;
+      state.isWalking = !reduce;
+      state.looking = false;
+      state.covering = false;
+      state.oops = 0;
+      state.sitBlend = reduce ? 1 : 0;
+      state.eatMix = reduce ? 1 : 0;
+      state.lookMix = 0;
+      state.coverMix = 0;
+      ensureLoop();
+    }
+
+    function tick(now) {
+      rafId = 0;
+      if (!isVisible()) return;
+      var dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      lastTs = now;
+      var t = now / 1000;
+      var sm = 1 - Math.exp(-dt * 9);
+
+      /* 1. Continuous walk-in (1.85s) -> smooth sit down */
+      var WALK_DUR = 1.85;
+      walkElapsed += dt;
+      var walkProgress = clamp(walkElapsed / WALK_DUR, 0, 1);
+      var easeWalk = 1 - Math.pow(1 - walkProgress, 3);
+      var slideDist = innerWidth < 768 ? -68 : -124;
+      var slideX = (state.looking || state.covering) ? 0 : slideDist * (1 - easeWalk);
+      var walkAmp = (state.looking || state.covering) ? 0 : (1 - smoothstep(0.76, 1.0, walkProgress));
+      if (walkProgress >= 1) state.isWalking = false;
+
+      walkPhase += dt * (7.8 * walkAmp);
+      var targetSit = (walkProgress >= 0.74 || state.looking || state.covering) ? 1 : 0;
+      state.sitBlend = lerp(state.sitBlend, targetSit, 1 - Math.exp(-dt * 5.5));
+
+      var targetLook = state.looking && !state.covering ? 1 : 0;
+      var targetCover = state.covering ? 1 : 0;
+      var targetEat = (!state.isWalking && !state.looking && !state.covering && state.oops < 0.25) ? 1 : 0;
+      state.lookMix = lerp(state.lookMix, targetLook, sm);
+      state.coverMix = lerp(state.coverMix, targetCover, 1 - Math.exp(-dt * 11));
+      state.eatMix = lerp(state.eatMix, targetEat, 1 - Math.exp(-dt * 5));
+      state.oops = Math.max(0, state.oops - dt * 1.45);
+
+      /* Vertical hop spring */
+      if (state.hopY > 0 || state.hopV !== 0) {
+        state.hopY += state.hopV * dt;
+        state.hopV -= 980 * dt;
+        if (state.hopY <= 0) { state.hopY = 0; state.hopV = 0; }
+      }
+
+      /* Natural blink every ~3.4s */
+      state.blinkClock -= dt;
+      if (state.blinkClock <= -0.16) state.blinkClock = 2.6 + Math.random() * 2.2;
+      var blink = state.blinkClock < 0 ? Math.sin((-state.blinkClock / 0.16) * Math.PI) : 0;
+
+      /* Continuous eating timelines (3.3s Tom loop, 1.65s Jerry nibble loop) */
+      state.eatClock += dt;
+      var tomLoop = (state.eatClock % 3.3) / 3.3; // 0..1
+      var pickPhase = smoothstep(0.05, 0.24, tomLoop) * (1 - smoothstep(0.32, 0.45, tomLoop));
+      var liftPhase = smoothstep(0.18, 0.40, tomLoop) * (1 - smoothstep(0.50, 0.64, tomLoop));
+      var biteVisible = smoothstep(0.16, 0.22, tomLoop) * (1 - smoothstep(0.45, 0.50, tomLoop)) * state.eatMix;
+      var chewEnvelope = smoothstep(0.42, 0.48, tomLoop) * (1 - smoothstep(0.84, 0.90, tomLoop));
+      var chewBeat = Math.max(0, Math.sin((tomLoop - 0.44) * Math.PI * 11)) * chewEnvelope * state.eatMix;
+      var openBite = smoothstep(0.35, 0.42, tomLoop) * (1 - smoothstep(0.45, 0.50, tomLoop)) * state.eatMix;
+
+      var jerryNibble = (Math.sin(t * 9.5) * 0.5 + 0.5) * state.eatMix;
+      var jerryDip = (Math.sin(t * 4.75) * 0.5 + 0.5) * state.eatMix;
+
+      /* Walk stride & sit folding */
+      var wSin = Math.sin(walkPhase);
+      var wCos = Math.cos(walkPhase);
+      var walkBounce = Math.abs(wSin) * 5.5 * walkAmp;
+      var breath = Math.sin(t * 2.3) * 1.4;
+      var tomBodyY = lerp(-walkBounce, 15 + breath * 0.6 + chewBeat * 1.2, state.sitBlend);
+      var oopsShake = Math.sin(t * 46) * 5.5 * state.oops;
+
+      /* Duo global position & ground shadow scaling */
+      var hopScale = clamp(1 - state.hopY / 85, 0.55, 1);
+      el.duo.setAttribute('transform', 'translate(' + (slideX + oopsShake).toFixed(2) + ',' + (-state.hopY).toFixed(2) + ')');
+      el.tomShadow.setAttribute('rx', (34 * hopScale).toFixed(1));
+      el.foodShadow.setAttribute('rx', (24 * lerp(0.5, 1, state.sitBlend)).toFixed(1));
+      el.jerryShadow.setAttribute('rx', (20 * hopScale).toFixed(1));
+
+      /* Tom Tail */
+      var tomTailAng = Math.sin(t * (2.8 + state.eatMix * 1.6 + walkAmp * 3)) * 13;
+      el.tomTail.setAttribute('transform', 'translate(46,' + (156 + tomBodyY * 0.85).toFixed(1) + ') rotate(' + tomTailAng.toFixed(1) + ')');
+
+      /* Tom Legs: walk stride smoothly -> fold forward to sit */
+      var legWalkL = wSin * 26 * walkAmp;
+      var legWalkR = -wSin * 26 * walkAmp;
+      var shinWalkL = Math.max(0, -wCos) * 32 * walkAmp;
+      var shinWalkR = Math.max(0, wCos) * 32 * walkAmp;
+      var thighL = lerp(legWalkL, -68, state.sitBlend);
+      var thighR = lerp(legWalkR, -64, state.sitBlend);
+      var shinL = lerp(shinWalkL, 72, state.sitBlend);
+      var shinR = lerp(shinWalkR, 68, state.sitBlend);
+      var hipY = 155 + tomBodyY;
+      el.tomLegL.setAttribute('transform', 'translate(75,' + hipY.toFixed(1) + ') rotate(' + thighL.toFixed(1) + ')');
+      el.tomShinL.setAttribute('transform', 'translate(0,19) rotate(' + shinL.toFixed(1) + ')');
+      el.tomLegR.setAttribute('transform', 'translate(61,' + hipY.toFixed(1) + ') rotate(' + thighR.toFixed(1) + ')');
+      el.tomShinR.setAttribute('transform', 'translate(0,19) rotate(' + shinR.toFixed(1) + ')');
+
+      /* Tom Upper body lean */
+      var lean = wSin * 2.5 * walkAmp + state.lookMix * 7 + chewBeat * 1.8 - state.coverMix * 3;
+      el.tomUpper.setAttribute('transform', 'translate(0,' + tomBodyY.toFixed(1) + ') rotate(' + lean.toFixed(1) + ',70,150)');
+
+      /* Tom Head & Ears */
+      var headRot = Math.sin(t * 2.1) * 2 + state.lookMix * 6 - chewBeat * 3.5 + state.coverMix * (Math.sin(t * 2.8) * 4);
+      el.tomHead.setAttribute('transform', 'rotate(' + headRot.toFixed(1) + ',72,106)');
+      var earTwitch = Math.sin(t * 3.5) * 2.5 + state.lookMix * -7 - state.oops * 12;
+      el.tomEarL.setAttribute('transform', 'translate(86,52) rotate(' + (-earTwitch).toFixed(1) + ')');
+      el.tomEarR.setAttribute('transform', 'translate(56,52) rotate(' + earTwitch.toFixed(1) + ')');
+
+      /* Tom Eyes, Pupils, Blink, Happy Squints, Brows */
+      var px = clamp(state.lookMix * (2.6 + state.gazeX * 1.4) + state.eatMix * 0.8 * (1 - liftPhase), -2.5, 4.2);
+      var py = clamp(state.eatMix * 1.5 - state.lookMix * 0.6 - state.oops * 1.2, -2.5, 3);
+      var pTrans = 'translate(' + px.toFixed(2) + ',' + py.toFixed(2) + ')';
+      el.tomPupilL.setAttribute('transform', pTrans);
+      el.tomPupilR.setAttribute('transform', pTrans);
+
+      var lidScale = clamp(blink + state.coverMix * 0.85, 0, 1);
+      el.tomLidL.setAttribute('transform', 'translate(0,55) scale(1,' + lidScale.toFixed(2) + ') translate(0,-55)');
+      el.tomLidR.setAttribute('transform', 'translate(0,55) scale(1,' + lidScale.toFixed(2) + ') translate(0,-55)');
+
+      var squintOffset = chewEnvelope * state.eatMix * 4.6;
+      el.tomSquintL.setAttribute('transform', 'translate(0,' + (-squintOffset).toFixed(1) + ')');
+      el.tomSquintR.setAttribute('transform', 'translate(0,' + (-squintOffset).toFixed(1) + ')');
+
+      var browLift = state.lookMix * -3.8 - state.oops * 5 + chewBeat * -1.4 + state.coverMix * 2.2;
+      el.tomBrowL.setAttribute('transform', 'translate(0,' + browLift.toFixed(1) + ')');
+      el.tomBrowR.setAttribute('transform', 'translate(0,' + browLift.toFixed(1) + ')');
+
+      /* Tom Mouth open/chew */
+      var jawScale = clamp(0.18 + openBite * 0.92 + chewBeat * 0.68 + state.oops * 0.85 + walkAmp * 0.14, 0.16, 1.15);
+      el.tomMouth.setAttribute('transform', 'translate(83,89) scale(1,' + jawScale.toFixed(2) + ')');
+
+      /* Tom Right Arm (front): walk swing -> carry tray -> reach plate & lift bite to mouth -> cover eyes */
+      var walkUaR = -wSin * 28 * walkAmp;
+      var walkFaR = -12 - Math.abs(wSin) * 14 * walkAmp;
+      var trayCarryBlend = (1 - state.sitBlend) * (1 - state.coverMix) * (1 - state.lookMix);
+      var eatUaR = lerp(-36, -62, pickPhase);
+      var eatFaR = lerp(-28, -42, pickPhase);
+      eatUaR = lerp(eatUaR, -84, liftPhase);
+      eatFaR = lerp(eatFaR, -74, liftPhase);
+
+      var uaR = lerp(walkUaR, lerp(-44, lerp(eatUaR, -28, state.lookMix), state.sitBlend), 1 - trayCarryBlend * 0.7);
+      var faR = lerp(walkFaR, lerp(-56, lerp(eatFaR, -24, state.lookMix), state.sitBlend), 1 - trayCarryBlend * 0.7);
+      uaR = lerp(uaR, -142, state.coverMix);
+      faR = lerp(faR, -34, state.coverMix);
+      el.tomArmR.setAttribute('transform', 'translate(58,114) rotate(' + uaR.toFixed(1) + ')');
+      el.tomForeR.setAttribute('transform', 'translate(0,22) rotate(' + faR.toFixed(1) + ')');
+      el.tomBite.setAttribute('opacity', biteVisible.toFixed(2));
+
+      /* Tom Left Arm (far): walk swing -> rest -> sweep up to cover far eye */
+      var walkUaL = wSin * 26 * walkAmp;
+      var walkFaL = -10;
+      var uaL = lerp(walkUaL, lerp(-18, -32, state.lookMix), state.sitBlend);
+      var faL = lerp(walkFaL, -36, state.sitBlend);
+      uaL = lerp(uaL, -158, state.coverMix);
+      faL = lerp(faL, -24, state.coverMix);
+      el.tomArmL.setAttribute('transform', 'translate(84,115) rotate(' + uaL.toFixed(1) + ')');
+      el.tomForeL.setAttribute('transform', 'translate(0,20) rotate(' + faL.toFixed(1) + ')');
+
+      /* Food platter (carried smoothly while walking, rests at floor 132,188 when sitting) */
+      var plateX = lerp(108, 132, state.sitBlend);
+      var plateY = lerp(148 - walkBounce, 188, state.sitBlend);
+      el.food.setAttribute('transform', 'translate(' + plateX.toFixed(1) + ',' + plateY.toFixed(1) + ')');
+      var stY1 = -((t * 14) % 10), stOp1 = 1 - Math.abs(((t * 1.4) % 1) - 0.5) * 2;
+      var stY2 = -(((t + 0.5) * 14) % 10), stOp2 = 1 - Math.abs((((t + 0.5) * 1.4) % 1) - 0.5) * 2;
+      el.steam1.setAttribute('transform', 'translate(0,' + stY1.toFixed(1) + ')');
+      el.steam1.setAttribute('opacity', (stOp1 * 0.7).toFixed(2));
+      el.steam2.setAttribute('transform', 'translate(0,' + stY2.toFixed(1) + ')');
+      el.steam2.setAttribute('opacity', (stOp2 * 0.6).toFixed(2));
+
+      /* ---------------- JERRY ---------------- */
+      var jPhase = walkPhase * 1.55;
+      var jSin = Math.sin(jPhase);
+      var jBounce = Math.abs(jSin) * 5 * walkAmp;
+      var jerryY = lerp(-jBounce, 5 + jerryDip * 1.8, state.sitBlend);
+      el.jerryRoot.setAttribute('transform', 'translate(185,' + (189 + jerryY).toFixed(1) + ')');
+
+      var jTailAng = Math.sin(t * (4.4 + state.eatMix * 2)) * 18;
+      el.jerryTail.setAttribute('transform', 'translate(-8,-10) rotate(' + jTailAng.toFixed(1) + ')');
+
+      var jLegL = lerp(jSin * 28 * walkAmp, -48, state.sitBlend);
+      var jLegR = lerp(-jSin * 28 * walkAmp, -42, state.sitBlend);
+      el.jerryLegL.setAttribute('transform', 'translate(3,-14) rotate(' + jLegL.toFixed(1) + ')');
+      el.jerryLegR.setAttribute('transform', 'translate(-5,-14) rotate(' + jLegR.toFixed(1) + ')');
+
+      var jLean = jSin * 4 * walkAmp + state.lookMix * 9 + jerryDip * 7 - state.coverMix * 4;
+      el.jerryUpper.setAttribute('transform', 'rotate(' + jLean.toFixed(1) + ',0,-12)');
+
+      var jHeadRot = jerryDip * 11 + state.lookMix * 7 - state.oops * 8 + Math.sin(t * 3.1) * 3;
+      el.jerryHead.setAttribute('transform', 'translate(0,-35) rotate(' + jHeadRot.toFixed(1) + ')');
+      var jEarWig = Math.sin(t * 5.2) * 3 + state.oops * 10;
+      el.jerryEarL.setAttribute('transform', 'translate(12,-19) rotate(' + jEarWig.toFixed(1) + ')');
+      el.jerryEarR.setAttribute('transform', 'translate(-14,-18) rotate(' + (-jEarWig).toFixed(1) + ')');
+
+      var jPx = clamp(state.lookMix * (2 + state.gazeX) + state.eatMix * 0.7, -1.5, 2.8);
+      var jPy = clamp(jerryDip * 1.4 - state.lookMix * 0.5, -1.5, 2);
+      el.jerryPupilL.setAttribute('transform', 'translate(' + jPx.toFixed(2) + ',' + jPy.toFixed(2) + ')');
+      el.jerryPupilR.setAttribute('transform', 'translate(' + jPx.toFixed(2) + ',' + jPy.toFixed(2) + ')');
+      el.jerryLidL.setAttribute('transform', 'translate(0,-14) scale(1,' + clamp(blink + state.coverMix * 0.9, 0, 1).toFixed(2) + ') translate(0,14)');
+      el.jerryLidR.setAttribute('transform', 'translate(0,-14) scale(1,' + clamp(blink + state.coverMix * 0.9, 0, 1).toFixed(2) + ') translate(0,14)');
+
+      var jBrowY = state.lookMix * -2 - state.oops * 2.5;
+      el.jerryBrowL.setAttribute('transform', 'translate(0,' + jBrowY.toFixed(1) + ')');
+      el.jerryBrowR.setAttribute('transform', 'translate(0,' + jBrowY.toFixed(1) + ')');
+      el.jerryMouth.setAttribute('transform', 'translate(10,3) scale(1,' + (0.6 + jerryNibble * 0.7 + state.oops * 0.9).toFixed(2) + ') translate(-10,-3)');
+
+      /* Jerry arms & held cheese: nibble -> cover eyes on password */
+      var jArmCover = lerp(-18, -148, state.coverMix);
+      var jArmR = lerp(-24 - jerryDip * 22, -140, state.coverMix);
+      var jArmL = lerp(-12 - jerryDip * 18, jArmCover, state.coverMix);
+      el.jerryArmR.setAttribute('transform', 'translate(-5,-30) rotate(' + jArmR.toFixed(1) + ')');
+      el.jerryArmL.setAttribute('transform', 'translate(7,-31) rotate(' + jArmL.toFixed(1) + ')');
+      el.jerryCheese.setAttribute('transform', 'translate(' + lerp(12, 8, state.coverMix).toFixed(1) + ',' + lerp(-22 - jerryDip * 5, -14, state.coverMix).toFixed(1) + ') rotate(' + lerp(-8 + jerryDip * 16, 18, state.coverMix).toFixed(1) + ')');
+      el.jerryCheese.setAttribute('opacity', (1 - state.coverMix * 0.85).toFixed(2));
+
+      if (!reduce) rafId = requestAnimationFrame(tick);
+    }
+
+    startWalkIn();
+
+    var userIn = document.getElementById('loginUser');
+    var passIn = document.getElementById('loginPass');
+    var loginErr = document.getElementById('loginError');
+
+    if (userIn) {
+      var lookAtUser = function () {
+        state.looking = true;
+        state.covering = false;
+        state.gazeX = clamp(((userIn.value || '').length % 18) / 18, 0, 1);
+        ensureLoop();
+      };
+      userIn.addEventListener('focus', lookAtUser);
+      userIn.addEventListener('input', lookAtUser);
+      userIn.addEventListener('blur', function () {
+        state.looking = false;
+      });
+    }
+
+    if (passIn) {
+      passIn.addEventListener('focus', function () {
+        state.covering = true;
+        state.looking = false;
+        ensureLoop();
+      });
+      passIn.addEventListener('blur', function () {
+        state.covering = false;
+      });
+    }
+
+    ['loginStudent', 'loginOwner', 'loginAdmin'].forEach(function (id) {
+      var btn = document.getElementById(id);
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        state.hopV = 195;
+        ensureLoop();
+      });
+    });
+
+    if (loginErr && window.MutationObserver) {
+      new MutationObserver(function () {
+        if (!loginErr.classList.contains('hidden') && loginErr.textContent.trim()) {
+          state.covering = false;
+          state.oops = 1.1;
+          state.hopV = 180;
+          ensureLoop();
+          flashTip('Oops! Check your login 👀', 2200);
+        }
+      }).observe(loginErr, { attributes: true, attributeFilter: ['class'], childList: true });
+    }
+
+    if (lv && window.MutationObserver) {
+      var wasLvHidden = lv.classList.contains('hidden');
+      new MutationObserver(function () {
+        var isHidden = lv.classList.contains('hidden');
+        if (wasLvHidden && !isHidden) {
+          startWalkIn();
+        }
+        wasLvHidden = isHidden;
+      }).observe(lv, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) ensureLoop();
+    });
+
+    buddy.addEventListener('click', function () {
+      state.hopV = 220;
+      ensureLoop();
+      flashTip(pick([
+        'Nom nom! Sharing cheese & samosa 🧀🥟',
+        'Tom & Jerry promise not to peek! 🙈',
+        'Fresh snacks waiting inside! 🍽️',
+        'Ready for your lunch break? 😺🐭'
+      ]), 2200);
+    });
+  }
+
   /* ---------------- init ---------------- */
   function init() {
     shell();
+    initLoginBuddy();
     connectAdminSetting();
     adminSetup();
     schedule(firstDelay());
