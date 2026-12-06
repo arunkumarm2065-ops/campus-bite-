@@ -382,7 +382,15 @@
     if (openText) openText.textContent = open ? 'OPEN NOW · EXPRESS PICKUP' : 'CANTEEN CLOSED';
 
     if (!dishes.length) {
+      state.heroIds = '';
       wheel.innerHTML = '';
+      var dots0 = $('wokHeroDots'); if (dots0) dots0.innerHTML = '';
+      var num0 = $('wokHeroNum'); if (num0) num0.textContent = '00 / 00';
+      var cat0 = $('wokHeroCat'); if (cat0) cat0.textContent = 'MENU';
+      var title0 = $('wokHeroTitle'); if (title0) title0.innerHTML = '<span>Menu</span><span class="wok-gold">Coming Soon</span>';
+      var desc0 = $('wokHeroDesc'); if (desc0) desc0.textContent = 'No food items added yet. Check back soon!';
+      var price0 = $('wokHeroPrice'); if (price0) price0.textContent = '';
+      var add0 = $('wokHeroAddBtn'); if (add0) { add0.disabled = true; add0.textContent = 'No Items Yet'; }
       return;
     }
 

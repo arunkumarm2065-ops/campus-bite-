@@ -894,7 +894,7 @@ header>div>div:last-child{min-width:0;margin-left:auto;justify-content:flex-end}
       <p id="parcelFeeStatus" class="text-xs text-slate-500 mt-2"></p>
     </div>
     <div class="bg-white rounded-2xl border p-4 md:p-5">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4"><div><h3 class="text-xl font-black">Menu & Stock</h3><p class="text-sm text-slate-500">Edit food, expiry dates/hours, images, and stock (First-Come-First-Serve).</p></div><button id="ownerAddFood" class="px-3 py-2 rounded-xl bg-orange-500 text-white font-bold text-sm">+ Add Food</button></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4"><div><h3 class="text-xl font-black">Menu & Stock</h3><p class="text-sm text-slate-500">Edit food, expiry dates/hours, images, and stock (First-Come-First-Serve).</p></div><div class="flex flex-wrap gap-2"><button id="ownerClearFoodsBtn" type="button" onclick="clearAllFoodItems('owner')" class="hidden px-3 py-2 rounded-xl bg-red-50 text-red-600 border border-red-200 font-bold text-sm">🗑️ Clear All Foods</button><button id="ownerAddFood" class="px-3 py-2 rounded-xl bg-orange-500 text-white font-bold text-sm">+ Add Food</button></div></div>
       <div id="ownerExpiryBanner" class="hidden mb-4"></div>
       <div id="ownerMenu" class="space-y-2"></div>
     </div>
@@ -929,7 +929,7 @@ header>div>div:last-child{min-width:0;margin-left:auto;justify-content:flex-end}
       <div class="bg-white rounded-2xl border p-4 md:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div><h3 class="text-xl font-black">Menu & Food Availability</h3><p class="text-sm text-slate-500">Update price, stock quantity, expiry tracking, and availability.</p></div>
-          <button id="addFoodBtn" class="px-3 py-2 rounded-xl bg-orange-500 text-white font-bold text-sm">+ Add Food</button>
+          <div class="flex flex-wrap gap-2"><button id="adminAssignAbcBtn" type="button" onclick="assignAllFoodsToTargetOwner()" class="hidden px-3 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 font-bold text-sm">🏪 Move All Foods to abcltd</button><button id="adminClearFoodsBtn" type="button" onclick="clearAllFoodItems('all')" class="hidden px-3 py-2 rounded-xl bg-red-50 text-red-600 border border-red-200 font-bold text-sm">🗑️ Clear All Foods</button><button id="addFoodBtn" class="px-3 py-2 rounded-xl bg-orange-500 text-white font-bold text-sm">+ Add Food</button></div>
         </div>
         <div id="adminExpiryBanner" class="hidden mb-4"></div>
         <div class="overflow-x-auto">
@@ -1932,26 +1932,14 @@ document.addEventListener('click',function(e){
  lastSale=sig;}catch(e){}},20000);})();
 </script>
 <script>
-const menu = [
-  {id:1,cat:'Meals',name:'South Indian Meals',price:80,time:'8 min',stock:'In Stock',qty:35,emoji:'🍛'},
-  {id:2,cat:'Meals',name:'Veg Fried Rice',price:75,time:'7 min',stock:'In Stock',qty:35,emoji:'🍚'},
-  {id:3,cat:'Meals',name:'Paneer Wrap',price:65,time:'5 min',stock:'Low Stock',qty:6,emoji:'🌯'},
-  {id:4,cat:'Snacks',name:'Samosa (2 pcs)',price:30,time:'2 min',stock:'In Stock',qty:35,emoji:'🥟'},
-  {id:5,cat:'Snacks',name:'Masala Sandwich',price:45,time:'4 min',stock:'Low Stock',qty:6,emoji:'🥪'},
-  {id:6,cat:'Beverages',name:'Cold Coffee',price:50,time:'2 min',stock:'In Stock',qty:35,emoji:'🥤'},
-  {id:7,cat:'Beverages',name:'Fresh Lime',price:30,time:'2 min',stock:'In Stock',qty:35,emoji:'🍋'},
-  {id:8,cat:'Beverages',name:'Tea',price:15,time:'1 min',stock:'In Stock',qty:35,emoji:'☕'}
-];
+const menu = [];
 let cart = [];
 let parcelFee = 5;
 let myPurchases = [];
 let reviews = [];
 let selectedReviewStars = 0;
 let reports = [];
-let orders = [
- {token:'#CB-101',items:'2 × South Indian Meals',total:162,status:'Preparing'},
- {token:'#CB-102',items:'1 × Veg Fried Rice + 1 × Tea',total:92,status:'Preparing'}
-];
+let orders = [];
 function icon(name){return `<i data-lucide="${name}" class="w-4 h-4"></i>`}
 function inlineArg(value){return JSON.stringify(value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
 function getStudentItemLimit(food){
@@ -2012,7 +2000,16 @@ function renderAdmin(){
  renderSpecialServices();
  const ab=document.getElementById('adminExpiryBanner');
  if(ab){const bh=expiryBannerHtml(menu);ab.innerHTML=bh;ab.classList.toggle('hidden',!bh);}
- document.getElementById('adminMenuTable').innerHTML=sortForOwnerAdmin(menu).map(x=>{
+ const clearAdmBtn=document.getElementById('adminClearFoodsBtn');
+ if(clearAdmBtn)clearAdmBtn.classList.toggle('hidden',!menu.length);
+ const moveAbcBtn=document.getElementById('adminAssignAbcBtn');
+ if(moveAbcBtn&&typeof getDefaultFoodShop==='function'){
+  const tgt=getDefaultFoodShop();
+  moveAbcBtn.textContent='🏪 Move All Foods to '+tgt.name;
+  const needsMove=menu.some(x=>x&&(String(x.shopId||'')!==tgt.id||(tgt.ownerId&&String(x.ownerId||'')!==tgt.ownerId)));
+  moveAbcBtn.classList.toggle('hidden',!menu.length||!needsMove);
+ }
+ document.getElementById('adminMenuTable').innerHTML=menu.length?sortForOwnerAdmin(menu).map(x=>{
    const q=x.qty||0, status=q===0?'Out of Stock':q<=10?'Low Stock':'In Stock';
    const cls=q===0?'text-red-600':q<=10?'text-amber-600':'text-emerald-600';
    return `<tr class="admin-menu-row border-b last:border-0">
@@ -2023,9 +2020,67 @@ function renderAdmin(){
      <td>${adminExpiryBadge(x)}</td>
      <td class="flex gap-1"><button onclick="editFood(${inlineArg(x.id)})" class="px-3 py-1.5 rounded-lg bg-slate-100 font-bold">Edit</button><button onclick="removeFood(${inlineArg(x.id)})" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 font-bold">Remove</button></td>
    </tr>`;
- }).join('');
+ }).join(''):'<tr><td colspan="7" class="py-8 text-center text-sm text-slate-400">No food items added yet. Click <b>+ Add Food</b> above to create your menu.</td></tr>';
  document.querySelectorAll('[data-stock]').forEach(inp=>inp.onchange=()=>{const x=menu.find(m=>m.id==inp.dataset.stock);x.qty=Math.max(0,+inp.value||0);x.stock=x.qty;if(Array.isArray(x.batches)&&x.batches.length){x.batches[0].qty=x.qty;x.batches.splice(1);syncItemFromBatches(x);}renderAdmin();renderOwner();renderMenu();});
  renderHistory();
+}
+async function clearAllFoodItems(scope){
+ const isAdminScope=scope==='all'&&currentRole==='admin';
+ const targets=isAdminScope?menu.slice():menu.filter(x=>isCurrentOwnersItem(x));
+ if(!targets.length){showToast('No food items to remove');return;}
+ const msg=isAdminScope
+  ?'Remove ALL '+targets.length+' food items from the menu? You can add new items anytime.'
+  :'Remove all '+targets.length+' food items from your shop menu? You can add new items anytime.';
+ if(!confirm(msg))return;
+ const prevMenu=JSON.parse(JSON.stringify(menu));
+ if(isAdminScope){menu.length=0;}
+ else{for(let i=menu.length-1;i>=0;i--){if(isCurrentOwnersItem(menu[i]))menu.splice(i,1);}}
+ const keepIds=new Set(menu.map(m=>String(m.id)));
+ for(let i=cart.length-1;i>=0;i--){if(!keepIds.has(String(cart[i].id)))cart.splice(i,1);}
+ let saved=true;
+ if(window.firebase&&firebase.auth&&firebase.auth().currentUser&&typeof window.saveState==='function'){
+  saved=await window.saveState(true);
+ }else if(typeof saveStateLocally==='function'){
+  try{saveStateLocally();}catch(e){saved=false;}
+ }
+ if(!saved){
+  menu.splice(0,menu.length,...prevMenu);
+  alert('Could not save menu removal right now. Please try again.');
+  return;
+ }
+ renderAdmin();renderOwner();renderMenu();renderCart();
+ showToast('All food items removed');
+}
+async function assignAllFoodsToTargetOwner(){
+ if(currentRole!=='admin')return;
+ const target=typeof getDefaultFoodShop==='function'?getDefaultFoodShop():{id:'abcltd',name:'abcltd',ownerId:''};
+ if(!menu.length){showToast('No food items to move');return;}
+ const prevMenu=JSON.parse(JSON.stringify(menu));
+ menu.forEach(item=>{
+  if(!item||typeof item!=='object')return;
+  item.shopId=target.id;
+  item.shopName=target.name;
+  if(target.ownerId)item.ownerId=target.ownerId;
+ });
+ cart.forEach(item=>{
+  if(!item||typeof item!=='object')return;
+  item.shopId=target.id;
+  item.shopName=target.name;
+  if(target.ownerId)item.ownerId=target.ownerId;
+ });
+ let saved=true;
+ if(window.firebase&&firebase.auth&&firebase.auth().currentUser&&typeof window.saveState==='function'){
+  saved=await window.saveState(true);
+ }else if(typeof saveStateLocally==='function'){
+  try{saveStateLocally();}catch(e){saved=false;}
+ }
+ if(!saved){
+  menu.splice(0,menu.length,...prevMenu);
+  alert('Could not sync updated shop owner right now. Please try again.');
+  return;
+ }
+ renderAdmin();renderOwner();renderMenu();renderCart();
+ showToast('All food items moved to '+target.name);
 }
 function renderHistory(){
  const q=(document.getElementById('historySearch')?.value||'').toLowerCase();
@@ -2968,9 +3023,15 @@ const seedOwner = {id:1,name:'abcltd Owner',username:'abcltd',email:'abcltd@camp
 let owners = [
  seedOwner
 ];
+function isPlaceholderSeedOwner(p){
+ return !!(p&&(String(p.shopId||'').trim().toLowerCase()==='shop-001'||String(p.username||'').trim()==='001')&&/your canteen name/i.test(String(p.shopName||'')));
+}
 function mergeOwnerProfiles(profiles){
  const savedPasswords=new Map(owners.filter(profile=>profile.password).map(profile=>[String(profile.username||''),profile.password]));
- const merged=Array.isArray(profiles)?profiles.map(profile=>({...profile})):[];
+ let merged=Array.isArray(profiles)?profiles.map(profile=>({...profile})):[];
+ const realMerged=merged.filter(p=>!isPlaceholderSeedOwner(p));
+ if(realMerged.length)merged=realMerged;
+ else if(merged.length)merged=[{...seedOwner}];
  merged.forEach(profile=>{
   if(!profile.password&&savedPasswords.has(String(profile.username||'')))profile.password=savedPasswords.get(String(profile.username||''));
  });
@@ -3287,7 +3348,8 @@ function isCurrentOwnersItem(item){
  const shopId=String(currentUser.shopId||'');
  if((shopId&&item.shopId&&String(item.shopId)===shopId)||(uid&&item.ownerId&&String(item.ownerId)===String(uid)))return true;
  const primaryShopId=(typeof getDefaultFoodShop==='function'?getDefaultFoodShop().id:'abcltd');
- return (!item.shopId||item.shopId==='main-canteen')&&!item.ownerId&&shopId===primaryShopId;
+ const rawSid=String(item.shopId||'').trim();
+ return (!rawSid||rawSid==='main-canteen'||rawSid==='shop-001')&&!item.ownerId&&shopId===primaryShopId;
 }
 function isCurrentOwnersOrder(order){return isCurrentOwnersItem(order);}
 function showOnly(id){
@@ -3332,9 +3394,11 @@ function renderOwner(){
  setMotionText(document.getElementById('ownerStock'),stock);
  setMotionText(document.getElementById('ownerLow'),low);
  setMotionText(document.getElementById('ownerRevenue'),'₹'+shopHistory.filter(x=>!['Refunded','Cancelled'].includes(x.status)).reduce((a,x)=>a+x.total,0));
+ const clearOwnBtn=document.getElementById('ownerClearFoodsBtn');
+ if(clearOwnBtn)clearOwnBtn.classList.toggle('hidden',!shopMenu.length);
  const ob=document.getElementById('ownerExpiryBanner');
  if(ob){const bh=expiryBannerHtml(shopMenu);ob.innerHTML=bh;ob.classList.toggle('hidden',!bh);}
- document.getElementById('ownerMenu').innerHTML=shopMenu.map(x=>`<div class="management-card border rounded-xl p-3 flex flex-col lg:flex-row gap-3 lg:items-center justify-between">
+ document.getElementById('ownerMenu').innerHTML=shopMenu.length?shopMenu.map(x=>`<div class="management-card border rounded-xl p-3 flex flex-col lg:flex-row gap-3 lg:items-center justify-between">
    <div class="flex items-center gap-3 min-w-0">
      ${x.image?`<img src="${x.image}" class="w-14 h-14 rounded-xl object-cover shrink-0">`:`<span class="w-14 h-14 rounded-xl bg-orange-50 grid place-items-center text-2xl shrink-0">${x.emoji||'🍽️'}</span>`}
      <div class="min-w-0"><b>${x.name}</b><p class="text-xs text-slate-500">${x.cat} • ${adminPriceText(x)} • ${x.time||'5 min'}</p>${adminComboBadge(x)}${adminPreOrderBadge(x)}${adminExpiryBadge(x)}</div>
@@ -3346,7 +3410,7 @@ function renderOwner(){
      <button onclick="editFood(${inlineArg(x.id)})" class="px-3 py-2 rounded-lg bg-slate-100 font-bold text-sm">Edit</button>
      <button onclick="removeFood(${inlineArg(x.id)})" class="px-3 py-2 rounded-lg bg-red-50 text-red-600 font-bold text-sm">Remove</button>
    </div>
- </div>`).join('');
+ </div>`).join(''):'<p class="py-8 text-center text-sm text-slate-400">No food items added yet. Click <b>+ Add Food</b> above to create your menu.</p>';
  document.querySelectorAll('[data-owner-stock]').forEach(inp=>inp.onchange=()=>{
    const x=menu.find(m=>m.id==inp.dataset.ownerStock);
    if(x&&isCurrentOwnersItem(x)){x.qty=Math.max(0,+inp.value||0);x.stock=x.qty;if(Array.isArray(x.batches)&&x.batches.length){x.batches[0].qty=x.qty;x.batches.splice(1);syncItemFromBatches(x);}renderOwner();renderAdmin();renderMenu();}
@@ -3673,14 +3737,22 @@ function ratingOf(name){let s=0,n=0;reviews.forEach(r=>{const p=purchaseStore.fi
 function hasActiveMainCanteenOwner(){
  return (Array.isArray(owners)?owners:[]).some(o=>o&&o.active!==false&&(String(o.shopId||'').trim().toLowerCase()==='main-canteen'||String(o.username||'').trim().toLowerCase()==='owner'));
 }
+function hasActiveShopIdOwner(shopId){
+ const target=String(shopId||'').trim().toLowerCase();
+ if(!target)return false;
+ return (Array.isArray(owners)?owners:[]).some(o=>o&&o.active!==false&&String(o.shopId||'').trim().toLowerCase()===target&&!/your canteen name/i.test(String(o.shopName||'')));
+}
 function getDefaultFoodShop(){
- const activeOwner=(Array.isArray(owners)?owners:[]).find(o=>o&&o.active!==false&&(String(o.shopId||'').trim()||String(o.shopName||'').trim()));
+ const active=(Array.isArray(owners)?owners:[]).filter(o=>o&&o.active!==false&&(String(o.shopId||'').trim()||String(o.shopName||'').trim()));
+ const activeOwner=active.find(o=>/abcltd/i.test(String(o.shopId||o.shopName||o.username||'')))
+  || active.find(o=>!['main-canteen','shop-001'].includes(String(o.shopId||'').trim().toLowerCase()))
+  || active[0];
  if(activeOwner){
   const nm=String(activeOwner.shopName||activeOwner.shopId||'').trim();
   const id=String(activeOwner.shopId||'').trim()||nm.toLowerCase().replace(/[^a-z0-9]+/g,'-');
   return {id:id||'abcltd',name:nm||id||'abcltd',ownerId:String(activeOwner.uid||activeOwner.username||'')};
  }
- const liveItem=(Array.isArray(menu)?menu:[]).find(item=>item&&item.active!==false&&item.shopId&&item.shopId!=='main-canteen');
+ const liveItem=(Array.isArray(menu)?menu:[]).find(item=>item&&item.active!==false&&item.shopId&&item.shopId!=='main-canteen'&&item.shopId!=='shop-001');
  if(liveItem){
   const id=String(liveItem.shopId).trim();
   return {id,name:String(liveItem.shopName||id).trim()||id,ownerId:String(liveItem.ownerId||'')};
@@ -3688,22 +3760,37 @@ function getDefaultFoodShop(){
  return {id:'abcltd',name:'abcltd',ownerId:''};
 }
 function migrateOrphanMainCanteen(){
- if(hasActiveMainCanteenOwner())return false;
- const target=getDefaultFoodShop();
- if(!target||!target.id||target.id==='main-canteen')return false;
- const activeOwnerIds=new Set((Array.isArray(owners)?owners:[]).filter(o=>o&&o.active!==false).map(o=>String(o.uid||o.username||'')).filter(Boolean));
  let changed=false;
+ if(Array.isArray(owners)&&typeof isPlaceholderSeedOwner==='function'){
+  const realOwners=owners.filter(o=>!isPlaceholderSeedOwner(o));
+  if(realOwners.length&&realOwners.length!==owners.length){
+   owners.splice(0,owners.length,...realOwners);
+   changed=true;
+  }
+ }
+ const target=getDefaultFoodShop();
+ if(!target||!target.id)return changed;
+ const activeList=(Array.isArray(owners)?owners:[]).filter(o=>o&&o.active!==false);
+ const activeShopIds=new Set(activeList.map(o=>String(o.shopId||'').trim().toLowerCase()).filter(Boolean));
+ const activeOwnerIds=new Set(activeList.map(o=>String(o.uid||o.username||'')).filter(Boolean));
+ const allowMain=hasActiveMainCanteenOwner();
+ const allowSeed001=hasActiveShopIdOwner('shop-001');
  const reassign=(rec,withOwner)=>{
   if(!rec||typeof rec!=='object')return;
   const sid=String(rec.shopId||'').trim();
+  const sidLow=sid.toLowerCase();
   const sname=String(rec.shopName||'').trim();
-  const isOrphan=!sid||sid==='main-canteen'||sname==='Main Canteen';
+  const snameLow=sname.toLowerCase();
+  const isLegacyMain=!allowMain&&(sidLow==='main-canteen'||snameLow==='main canteen');
+  const isLegacySeed=!allowSeed001&&(sidLow==='shop-001'||snameLow==='your canteen name');
+  const isDeadShop=!!sid&&activeShopIds.size>0&&!activeShopIds.has(sidLow);
+  const isOrphan=!sid||isLegacyMain||isLegacySeed||isDeadShop;
   if(isOrphan){
    rec.shopId=target.id;
    rec.shopName=target.name;
    changed=true;
   }
-  if(withOwner&&target.ownerId&&(isOrphan||(sid===target.id&&(!rec.ownerId||!activeOwnerIds.has(String(rec.ownerId)))))){
+  if(withOwner&&target.ownerId&&(isOrphan||(String(rec.shopId||'')===target.id&&(!rec.ownerId||!activeOwnerIds.has(String(rec.ownerId)))))){
    if(rec.ownerId!==target.ownerId){rec.ownerId=target.ownerId;changed=true;}
   }
  };
@@ -3713,25 +3800,30 @@ function migrateOrphanMainCanteen(){
  if(Array.isArray(purchaseStore))purchaseStore.forEach(x=>reassign(x,true));
  if(Array.isArray(cart))cart.forEach(x=>reassign(x,true));
  if(Array.isArray(notifications))notifications.forEach(n=>{
-  if(n&&String(n.shopName||'').trim()==='Main Canteen'){n.shopName=target.name;changed=true;}
+  if(!n)return;
+  const sn=String(n.shopName||'').trim();
+  if((!allowMain&&sn==='Main Canteen')||(!allowSeed001&&sn==='Your Canteen Name')){n.shopName=target.name;changed=true;}
  });
  return changed;
 }
 function canteenKey(item){
  const raw=String(item?.shopName||'').trim();
  const allowMain=hasActiveMainCanteenOwner();
- if(raw&&(allowMain||raw!=='Main Canteen'))return raw;
+ const allowSeed001=hasActiveShopIdOwner('shop-001');
+ if(raw&&(allowMain||raw.toLowerCase()!=='main canteen')&&(allowSeed001||raw.toLowerCase()!=='your canteen name'))return raw;
  const byOwner=(Array.isArray(owners)?owners:[]).find(o=>o&&o.active!==false&&(
   (item?.shopId&&String(o.shopId||'')===String(item.shopId))||(item?.ownerId&&String(o.uid||o.username||'')===String(item.ownerId))
  ));
- if(byOwner&&byOwner.shopName)return String(byOwner.shopName).trim();
+ if(byOwner&&byOwner.shopName&&!/your canteen name/i.test(String(byOwner.shopName)))return String(byOwner.shopName).trim();
  return getDefaultFoodShop().name;
 }
 function getFoodShops(){
  const shops=new Map();
  const allowMain=hasActiveMainCanteenOwner();
+ const allowSeed001=hasActiveShopIdOwner('shop-001');
  (Array.isArray(owners)?owners:[]).forEach(owner=>{
   if(!owner||owner.active===false)return;
+  if(typeof isPlaceholderSeedOwner==='function'&&isPlaceholderSeedOwner(owner))return;
   const id=String(owner.shopId||'').trim();
   const name=String(owner.shopName||'').trim();
   if(id||name){
@@ -3745,6 +3837,7 @@ function getFoodShops(){
   const name=String(item.shopName||'').trim();
   if(!id)return;
   if(id==='main-canteen'&&!allowMain&&shops.size)return;
+  if(id==='shop-001'&&!allowSeed001&&shops.size)return;
   if(!shops.has(id))shops.set(id,{id,name:name||id});
  });
  if(!shops.size)shops.set('abcltd',{id:'abcltd',name:'abcltd'});
@@ -3862,7 +3955,7 @@ function renderMenu(filter){
       ?`<div class="mt-3 flex items-center justify-between rounded-xl ${pre?'bg-purple-600':'bg-orange-500'} text-white font-black"><button onclick="change(${idArg},-1)" class="px-5 py-2.5">−</button><span>${c.qty}</span><button onclick="add(${idArg})" class="px-5 py-2.5">+</button></div>`
       :`<button onclick="add(${idArg})" class="w-full mt-3 py-2.5 rounded-xl ${pre?'bg-purple-700 hover:bg-purple-800':'bg-slate-900 hover:bg-orange-500'} text-white font-bold text-sm transition">${pre?'Pre-Order Now':'Add to Cart'}</button>`;
   return `<article class="food-card bg-white rounded-2xl border border-slate-200 p-3 shadow-sm hover:shadow-md transition"><div class="relative">${renderFoodImage(x)}${saleBadge(x)}${preBadge}${comboBadge}<button onclick="toggleFav(${idArg})" aria-label="Favourite" class="absolute top-2 right-2 w-9 h-9 rounded-full bg-white/90 shadow text-lg ${favs.has(x.id)?'text-red-500':'text-slate-300'}">♥</button></div><div class="pt-3"><div class="flex justify-between gap-2"><div class="min-w-0"><h4 class="font-black">${escapeHtml(x.name)}</h4><p class="text-[11px] lowercase tracking-wide text-slate-400 font-semibold mt-0.5">${escapeHtml(canteenKey(x).toLowerCase())}</p></div>${priceBlock(x)}</div><div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-2">${icon('clock')} ${escapeHtml(x.time||'5 min')}${r?`<span class="font-bold text-amber-500">★ ${r.avg.toFixed(1)} (${r.n})</span>`:''}<span class="${sc} font-bold">● ${st} (${q_})</span></div>${comboInfo}${preInfo}${ctaHtml}</div></article>`;
- }).join(''):'<p class="col-span-full text-center text-slate-400 py-10">'+(currentCat==='Clearance'?'No clearance deals right now. Check back soon! 🔥':currentCat==='Pre-Order'?'No celebration pre-order specials available right now. 🎉':currentCat==='Combos'?'No combo deals added right now. 🍱':'No dishes found.')+'</p>';
+ }).join(''):'<p class="col-span-full text-center text-slate-400 py-10">'+(!menu.length?'No food items added yet. Check back soon!':currentCat==='Clearance'?'No clearance deals right now. Check back soon! 🔥':currentCat==='Pre-Order'?'No celebration pre-order specials available right now. 🎉':currentCat==='Combos'?'No combo deals added right now. 🍱':'No dishes found.')+'</p>';
  lucide.createIcons();
 }
 $('menuSearch').oninput=()=>renderMenu();$('menuSort').onchange=()=>renderMenu();
