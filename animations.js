@@ -1001,6 +1001,15 @@
       '</div>';
   }
 
+  /* Preload Tom & Jerry chase sprites and brand icon so transitions render immediately */
+  try {
+    if (typeof Image === 'function') {
+      new Image().src = 'assets/tom-run-sprite.png';
+      new Image().src = 'assets/jerry-run-sprite.png';
+      new Image().src = 'assets/campusbite-c-icon.png';
+    }
+  } catch (e) {}
+
   function ensureLoaderEls() {
     if (!doc.body) return false;
     if (!topBar) {
@@ -1066,13 +1075,13 @@
   }
 
   var PORTAL_LOADERS = {
-    studentTab: { emblem: '🍽️', label: 'Loading Live Menu…' },
-    myOrdersTab: { emblem: '📦', label: 'Fetching Your Orders…' },
-    vendorTab: { emblem: '👨‍🍳', label: 'Syncing Kitchen Display…' },
-    foodMenuTab: { emblem: '🍛', label: 'Opening Menu & Stock…' },
-    kitchenMenuShortcut: { emblem: '🍛', label: 'Opening Menu & Stock…' },
-    adminTab: { emblem: '🛡️', label: 'Opening Shop Admin…' },
-    reportTab: { emblem: '💬', label: 'Loading Help & Support…' }
+    studentTab: { emblem: '🍽️', label: 'Loading Live Menu…', view: 'studentView' },
+    myOrdersTab: { emblem: '📦', label: 'Fetching Your Orders…', view: 'studentOrdersView' },
+    vendorTab: { emblem: '👨‍🍳', label: 'Syncing Kitchen Display…', view: 'kitchenView' },
+    foodMenuTab: { emblem: '🍛', label: 'Opening Menu & Stock…', view: 'ownerView' },
+    kitchenMenuShortcut: { emblem: '🍛', label: 'Opening Menu & Stock…', view: 'ownerView' },
+    adminTab: { emblem: '🛡️', label: 'Opening Shop Admin…', view: 'adminView' },
+    reportTab: { emblem: '💬', label: 'Loading Help & Support…', view: 'reportView' }
   };
 
   function cleanBtnText(btn) {
@@ -1090,15 +1099,18 @@
     var portalBtn = t.closest('#studentTab, #myOrdersTab, #vendorTab, #foodMenuTab, #kitchenMenuShortcut, #adminTab, #reportTab');
     if (portalBtn && !portalBtn.disabled) {
       var info = PORTAL_LOADERS[portalBtn.id] || { emblem: '🍽️', label: 'Loading…' };
-      showLoader(info.label, { emblem: info.emblem, duration: 280 });
+      var curView = info.view ? doc.getElementById(info.view) : null;
+      if (curView && !curView.classList.contains('hidden')) return;
+      showLoader(info.label, { emblem: info.emblem, duration: 820 });
       return;
     }
 
     var adminSecBtn = t.closest('.admin-section-btn');
     if (adminSecBtn && !adminSecBtn.disabled) {
+      if (adminSecBtn.classList.contains('bg-slate-900') && adminSecBtn.classList.contains('text-white')) return;
       var secTxt = cleanBtnText(adminSecBtn) || 'Section';
       var secEmblem = /theme|glass|wok/i.test(secTxt) ? '✨' : /master|control/i.test(secTxt) ? '🎛️' : /report|analytic/i.test(secTxt) ? '📊' : /pass|account|admin/i.test(secTxt) ? '🔐' : '🛡️';
-      showLoader('Opening ' + secTxt + '…', { emblem: secEmblem, duration: 260 });
+      showLoader('Opening ' + secTxt + '…', { emblem: secEmblem, duration: 760 });
       return;
     }
 
@@ -1108,14 +1120,15 @@
       var hId = String(headerDrawerBtn.id || '').toLowerCase();
       if (/reward|wallet|analytic|monthly|profile|cart/.test(hId + ' ' + hTxt)) {
         var hEmblem = /reward/i.test(hId + hTxt) ? '🏆' : /wallet/i.test(hId + hTxt) ? '👛' : /analytic|report/i.test(hId + hTxt) ? '📊' : /cart/i.test(hId + hTxt) ? '🛍️' : '✨';
-        showLoader('Loading ' + (hTxt || 'View') + '…', { emblem: hEmblem, duration: 230, light: hId === 'cartBtn' });
+        showLoader('Loading ' + (hTxt || 'View') + '…', { emblem: hEmblem, duration: 720, light: hId === 'cartBtn' });
         return;
       }
     }
 
     var filterTab = t.closest('.cat-btn, .student-order-filter');
     if (filterTab && !filterTab.disabled) {
-      showLoader('', { light: true, duration: 220 });
+      var fTxt = cleanBtnText(filterTab) || 'Menu';
+      showLoader('Filtering ' + fTxt + '…', { emblem: '🍽️', duration: 480 });
       return;
     }
 
@@ -1125,12 +1138,73 @@
     }
   }, true);
 
+  function buildBrandCSvg(uid) {
+    return '' +
+      '<svg class="cb-c-logo-svg" viewBox="0 0 132 132" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+        '<defs>' +
+          '<linearGradient id="' + uid + 'Grad" x1="20%" y1="15%" x2="82%" y2="88%"><stop offset="0%" stop-color="#ffb000"/><stop offset="52%" stop-color="#ff6b00"/><stop offset="100%" stop-color="#e54800"/></linearGradient>' +
+          '<linearGradient id="' + uid + 'Leaf" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#15803d"/></linearGradient>' +
+        '</defs>' +
+        '<g transform="translate(2 2)">' +
+          '<g class="cb-logo-leaves"><path d="M70,29.5 C59.5,29 55,21.5 57.5,16 C64.5,16.5 69.5,21.5 70,29.5 Z" fill="url(#' + uid + 'Leaf)"/><path d="M73.5,29.5 C74,17.5 82,10.5 91.5,9.5 C92.5,20.5 84.5,29 73.5,29.5 Z" fill="url(#' + uid + 'Leaf)"/></g>' +
+          '<path class="cb-logo-arc" fill="url(#' + uid + 'Grad)" d="M104.52,47.37 A40,40 0 0,0 33.91,63.5 L38.5,63.5 Q41.5,63.5 41.5,66.5 L41.5,77.5 Q41.5,80.5 38.5,80.5 L33.91,80.5 A40,40 0 0,0 104.52,96.63 A8.75,8.75 0 0,0 90.73,85.85 A22.5,22.5 0 1,1 90.73,58.15 A8.75,8.75 0 0,0 104.52,47.37 Z"/>' +
+          '<g class="cb-logo-pixels" fill="url(#' + uid + 'Grad)"><rect class="cb-px-1" x="21.5" y="50" width="12.5" height="12.5" rx="2.8"/><rect class="cb-px-2" x="13" y="65" width="10" height="10" rx="2.2"/><rect class="cb-px-3" x="27.5" y="66.5" width="11" height="11" rx="2.5"/><rect class="cb-px-4" x="19.5" y="80" width="11" height="11" rx="2.5"/></g>' +
+          '<g class="cb-logo-fork" fill="url(#' + uid + 'Grad)"><rect x="62.7" y="70" width="3.6" height="18" rx="1.8"/><path d="M59.2,64.5 H69.8 V67.2 C69.8,70.2 67.5,72 64.5,72 C61.5,72 59.2,70.2 59.2,67.2 Z"/><rect x="59.2" y="56.5" width="2.4" height="10" rx="1.2"/><rect x="63.3" y="56.5" width="2.4" height="10" rx="1.2"/><rect x="67.4" y="56.5" width="2.4" height="10" rx="1.2"/></g>' +
+          '<g class="cb-logo-spoon" fill="url(#' + uid + 'Grad)"><rect x="78.7" y="70" width="3.6" height="18" rx="1.8"/><ellipse cx="80.5" cy="63.2" rx="6.2" ry="8.4"/></g>' +
+        '</g>' +
+      '</svg>';
+  }
+
+  /* Interactive C-logo click bounce + citrus confetti pop */
+  doc.addEventListener('click', function (e) {
+    var logoBtn = e.target && e.target.closest ? e.target.closest('.cb-c-logo') : null;
+    if (!logoBtn || !on()) return;
+    logoBtn.classList.remove('is-popped');
+    void logoBtn.offsetWidth;
+    logoBtn.classList.add('is-popped');
+    setTimeout(function () { logoBtn.classList.remove('is-popped'); }, 520);
+    var c = center(logoBtn);
+    burst(c.x, c.y, ['🍊', '🌿', '🍴', '✨'], 7, 46);
+  });
+
+  function showBrandLoginSplash() {
+    if (!on() || !doc.body || doc.body.classList.contains('theme-wok')) return;
+    var existing = doc.getElementById('cbLoginBrandSplash');
+    if (existing) existing.remove();
+    var sp = doc.createElement('div');
+    sp.id = 'cbLoginBrandSplash';
+    sp.className = 'cb-brand-splash';
+    sp.setAttribute('aria-hidden', 'true');
+    sp.innerHTML =
+      '<div class="cb-brand-splash-aura"></div>' +
+      '<div class="cb-brand-splash-core">' +
+        '<div class="cb-brand-splash-row">' +
+          '<div class="cb-c-logo is-popped cb-brand-splash-c">' + buildBrandCSvg('cbCS') + '</div>' +
+          '<div class="cb-brand-splash-text">' +
+            '<div class="cb-wordmark cb-brand-splash-word">Campus<span class="cb-bite-word"><span class="cb-bite-paint cb-bite-b">B</span><span class="cb-bite-paint">it</span><span class="cb-bite-e"><span class="cb-bite-paint">e</span><svg class="cb-bite-rays" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M7 9.5L8.5 3M11.5 12L17.5 6.8M13 16.5L19.8 14.8" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></span></span></div>' +
+            '<div class="cb-brand-splash-tag"><span class="cb-keep-tag"><span class="cb-keep-dash" aria-hidden="true"></span><span>Keep CampusBite</span><span class="cb-keep-dash" aria-hidden="true"></span></span></div>' +
+          '</div>' +
+        '</div>' +
+        '<p class="cb-brand-splash-sub">Canteen Management Portal</p>' +
+      '</div>';
+    doc.body.appendChild(sp);
+    var closeSplash = function () {
+      if (!sp.isConnected || sp.dataset.out) return;
+      sp.dataset.out = '1';
+      sp.classList.add('is-leaving');
+      setTimeout(function () { if (sp.isConnected) sp.remove(); }, 380);
+    };
+    sp.addEventListener('click', closeSplash);
+    setTimeout(closeSplash, 1450);
+  }
+
   if (lv) {
     var prevLoginHidden = lv.classList.contains('hidden');
     new MutationObserver(function () {
       var h = lv.classList.contains('hidden');
       if (!prevLoginHidden && h) {
         hideLoader();
+        showBrandLoginSplash();
       }
       prevLoginHidden = h;
     }).observe(lv, { attributes: true, attributeFilter: ['class'] });
@@ -1156,6 +1230,7 @@
     showLoader: showLoader,
     hideLoader: hideLoader,
     buildTJChaseHtml: buildTJChaseHtml,
+    buildBrandCSvg: buildBrandCSvg,
     confetti: confetti,
     vibe: vibe
   };

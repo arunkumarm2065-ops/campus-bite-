@@ -227,7 +227,7 @@
     /* 7. Canteen Timings & Shops */
     if (has(q, ['shop', 'shops', 'stall', 'stalls', 'canteen list', 'which canteen', 'vendor', 'vendors', 'kitchen'])) {
       var sh = activeShops();
-      return { html: sh.length ? 'Active canteens/shops right now: <b>' + sh.map(esc).join('</b>, <b>') + '</b>. Ask me about any item or shop!' : 'All menu items are served from the Main Canteen.' };
+      return { html: sh.length ? 'Active canteens/shops right now: <b>' + sh.map(esc).join('</b>, <b>') + '</b>. Ask me about any item or shop!' : 'All menu items are served from ' + esc((typeof getDefaultFoodShop === 'function' ? getDefaultFoodShop().name : 'abcltd')) + '.' };
     }
     if (has(q, ['open', 'close', 'closed', 'timing', 'timings', 'time', 'hours', 'when', 'break', 'schedule']) && !findFood(q))
       return { html: timings() };
@@ -296,7 +296,7 @@
 
     /* 10. Profile, Theme, Account & Support */
     if (has(q, ['theme', 'dark mode', 'light mode', 'wok', 'classic theme', 'look', 'color']))
-      return { html: 'You can switch between <b>Classic</b> and <b>The Wok</b> themes (plus Light/Dark mode where enabled) in your Profile settings! 🎨' };
+      return { html: 'You can switch between <b>Classic</b>, <b>Campus Bite</b>, and <b>Liquid Glass</b> themes (plus Light/Dark mode where enabled) in your Profile settings! 🎨' };
     if (has(q, ['profile', 'account', 'my name', 'details']))
       return { html: 'Tap your profile chip in the top header to view your account details and theme preferences.' };
     if (has(q, ['password', 'login', 'sign in', 'locked', 'forgot']))

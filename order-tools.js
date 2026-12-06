@@ -121,7 +121,7 @@
       + row('Order', esc(o.token || ''))
       + row('Customer name', name)
       + row('Status', esc(o.status || ''))
-      + row('Canteen', esc(o.shopName || 'Main Canteen'))
+      + row('Canteen', esc(o.shopName || (typeof canteenKey === 'function' ? canteenKey(o) : 'abcltd')))
       + row('Items', items)
       + (o.subtotal != null ? row('Subtotal', rs(o.subtotal)) : '')
       + (fee ? row(o.pickupType === 'parcel' ? 'Parcel charge' : 'Express fee', rs(fee)) : '')

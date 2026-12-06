@@ -22,6 +22,8 @@ self.addEventListener('push', function (event) {
   var title = data.title || 'CampusBite';
   var options = {
     body: data.body || 'Tap to view your CampusBite update.',
+    icon: data.icon || 'assets/campusbite-c-icon.png',
+    badge: data.badge || 'assets/campusbite-c-icon.png',
     tag: data.tag || ('cb-push-' + Date.now()),
     renotify: true,
     vibrate: [120, 60, 120],

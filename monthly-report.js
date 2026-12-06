@@ -23,7 +23,7 @@
   function me() { return window.firebase && firebase.apps && firebase.apps.length ? firebase.auth().currentUser : null; }
   function when(v) { var d = v && v.toDate ? v.toDate() : null; return d ? d.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : ''; }
   function errText(e) { return e && e.code === 'permission-denied' ? 'Firestore blocked this. Publish the updated firestore.rules and try again.' : ((e && e.message) || 'Something went wrong.'); }
-  function shops() { try { if (typeof getFoodShops === 'function') return getFoodShops(); } catch (e) {} return [{ id: 'main-canteen', name: 'Main Canteen' }]; }
+  function shops() { try { if (typeof getFoodShops === 'function') return getFoodShops(); } catch (e) {} return [{ id: 'abcltd', name: 'abcltd' }]; }
   function prevMonth() { var d = new Date(Date.now() + 330 * 60000); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 1); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); }
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 

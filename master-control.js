@@ -42,8 +42,10 @@
     popup: { enabled: false, title: '', text: '', messages: { student: '', owner: '', admin: '' }, image: '', updatedAt: 0 },
     lowStock: 10,
     animations: true,
+    cartMascot: true,
     themeToggleStyle: 'clouds',
-    liquidGlass: { policy: 'user', preset: 'crystal', appTheme: 'user' }
+    liquidGlass: { policy: 'user', preset: 'crystal', appTheme: 'user' },
+    rewardGame: { enabled: true, bonus: 15, target: 8, duration: 15, cooldownHours: 24 }
   };
   var cfg = clone(DEFAULTS);
   var applied = '';            // coupon code currently applied in this student's cart
@@ -62,7 +64,7 @@
   function toast(msg) { try { if (typeof showToast === 'function') return showToast(msg); } catch (e) {} alert(msg); }
   function shops() {
     try { if (typeof getFoodShops === 'function') return getFoodShops(); } catch (e) {}
-    return [{ id: 'main-canteen', name: 'Main Canteen' }];
+    return [{ id: 'abcltd', name: 'abcltd' }];
   }
   function shopName(id) {
     var s = shops().filter(function (x) { return x.id === id; })[0];
@@ -139,6 +141,7 @@
     }
     if (Number(remote.lowStock) > 0) c.lowStock = Number(remote.lowStock);
     if (typeof remote.animations === 'boolean') c.animations = remote.animations;
+    if (typeof remote.cartMascot === 'boolean') c.cartMascot = remote.cartMascot;
     if (remote.themeToggleStyle === 'bb8' || remote.themeToggleStyle === 'clouds') c.themeToggleStyle = remote.themeToggleStyle;
     if (remote.liquidGlass && typeof remote.liquidGlass === 'object') {
       var lg = remote.liquidGlass;
@@ -147,6 +150,16 @@
         policy: (lg.policy === 'on' || lg.policy === 'off') ? lg.policy : 'user',
         preset: validPresets.indexOf(lg.preset) >= 0 ? lg.preset : 'crystal',
         appTheme: ['classic', 'wok', 'glass'].indexOf(lg.appTheme) >= 0 ? lg.appTheme : 'user'
+      };
+    }
+    if (remote.rewardGame && typeof remote.rewardGame === 'object') {
+      var rg = remote.rewardGame;
+      c.rewardGame = {
+        enabled: rg.enabled !== false,
+        bonus: Math.min(500, Math.max(1, Math.round(Number(rg.bonus) || 15))),
+        target: Math.min(30, Math.max(3, Math.round(Number(rg.target) || 8))),
+        duration: Math.min(30, Math.max(10, Math.round(Number(rg.duration) || 15))),
+        cooldownHours: Math.min(168, Math.max(1, Math.round(Number(rg.cooldownHours) || 24)))
       };
     }
     cfg = c;
@@ -194,7 +207,11 @@
   }
 
   /* ---------------- coupons: validate / apply ---------------- */
-  function cartShop() { var c = arr('cart'); return c.length ? (c[0].shopId || 'main-canteen') : ''; }
+  function defaultShopId() {
+    var s = shops();
+    return (s[0] && s[0].id) || 'abcltd';
+  }
+  function cartShop() { var c = arr('cart'); return c.length ? (c[0].shopId || defaultShopId()) : ''; }
   function findCoupon(code) {
     code = String(code || '').trim().toUpperCase();
     return cfg.coupons.filter(function (c) { return String(c.code).toUpperCase() === code; })[0] || null;
@@ -229,6 +246,16 @@
   function afterOrder(code) {
     applied = ''; couponNote = ''; couponNoteBad = false;
     if (code) bumpUse(code);
+    try {
+      if (window.CBCartMascot && typeof CBCartMascot.syncEnabled === 'function') {
+        CBCartMascot.syncEnabled();
+      }
+    } catch (e) {}
+    try {
+      if (window.CBRewards && typeof CBRewards.refresh === 'function') {
+        CBRewards.refresh();
+      }
+    } catch (e) {}
     renderBox();
   }
   function bumpUse(code) {
@@ -658,6 +685,16 @@
         CBTheme.refresh();
       }
     } catch (e) {}
+    try {
+      if (window.CBCartMascot && typeof CBCartMascot.syncEnabled === 'function') {
+        CBCartMascot.syncEnabled();
+      }
+    } catch (e) {}
+    try {
+      if (window.CBRewards && typeof CBRewards.refresh === 'function') {
+        CBRewards.refresh();
+      }
+    } catch (e) {}
     renderBox();
   }
   function changed() {
@@ -672,7 +709,7 @@
     var _add = window.add;
     window.add = function (id) {
       var f = arr('menu').filter(function (m) { return String(m.id) === String(id); })[0];
-      var msg = guard(f && (f.shopId || 'main-canteen'));
+      var msg = guard(f && (f.shopId || defaultShopId()));
       if (msg) { toast(msg); return false; }
       return _add.apply(this, arguments);
     };
@@ -843,17 +880,19 @@
       + row('Coupons', 'Students can use coupon codes at checkout.', sw('coupons', cfg.couponsEnabled, 'Coupons'))
       + row('Animations', 'Interactive animations for everyone (students on reduced-motion stay off).', sw('animations', cfg.animations !== false, 'Animations'))
       + row('Fun mascots', 'Mascot characters with live updates.', sw('mascots', mascotOn, 'Mascots'))
+      + row('Cart Tom mascot', 'Show or hide safari Tom peeking on the side of the cart.', sw('cartMascot', cfg.cartMascot !== false, 'Cart Tom mascot'))
+      + row('🎮 Reward Mini-Game', 'Let students play Snack Catch inside 🏆 Rewards to win a bonus.', sw('rewardGame', !(cfg.rewardGame && cfg.rewardGame.enabled === false), 'Reward Mini-Game'))
       + row('Light / dark switch UI', 'Admin only: choose which animated switch everyone sees in the header.', '<select id="cbmToggleStyle" aria-label="Light and dark switch UI" class="border rounded-xl px-3 py-1.5 text-sm font-bold bg-white"><option value="clouds"' + (cfg.themeToggleStyle !== 'bb8' ? ' selected' : '') + '>☁️ Clouds &amp; Stars</option><option value="bb8"' + (cfg.themeToggleStyle === 'bb8' ? ' selected' : '') + '>🤖 BB-8 Droid</option></select>')
       + row('🫧 Liquid Glass (WebGL)', 'Let users pick in Profile ▸ Theme, or force Liquid Glass ON / OFF globally.', '<select id="cbmGlassPolicy" aria-label="Liquid Glass policy" class="border rounded-xl px-3 py-1.5 text-sm font-bold bg-white"><option value="user"' + ((cfg.liquidGlass && cfg.liquidGlass.policy || 'user') === 'user' ? ' selected' : '') + '>👤 Users choose</option><option value="on"' + (cfg.liquidGlass && cfg.liquidGlass.policy === 'on' ? ' selected' : '') + '>🫧 Force ON for all</option><option value="off"' + (cfg.liquidGlass && cfg.liquidGlass.policy === 'off' ? ' selected' : '') + '>🚫 Force OFF for all</option></select>')
       + row('Liquid Glass preset', 'Default or forced preset (8 real-time shader presets).', '<select id="cbmGlassPreset" aria-label="Liquid Glass preset" class="border rounded-xl px-3 py-1.5 text-sm font-bold bg-white">'
         + [['crystal', '💎 Crystal Clear'], ['aurora', '🌌 Aurora Prism'], ['sunset', '🌅 Amber Silk'], ['midnight', '🌙 Obsidian Smoke'], ['rose', '🌸 Rose Quartz'], ['ocean', '🌊 Deep Ocean'], ['neon', '🌈 Prism Chrome'], ['frosted', '❄️ Arctic Frost']].map(function (it) {
           return '<option value="' + it[0] + '"' + (((cfg.liquidGlass && cfg.liquidGlass.preset) || 'crystal') === it[0] ? ' selected' : '') + '>' + it[1] + '</option>';
         }).join('') + '</select>')
-      + row('Global App Theme', 'Let everyone pick Classic / Wok / Liquid Glass, or lock one theme for all.', '<select id="cbmAppTheme" aria-label="Global App Theme" class="border rounded-xl px-3 py-1.5 text-sm font-bold bg-white"><option value="user"' + (((cfg.liquidGlass && cfg.liquidGlass.appTheme) || 'user') === 'user' ? ' selected' : '') + '>👤 Users choose</option><option value="classic"' + (cfg.liquidGlass && cfg.liquidGlass.appTheme === 'classic' ? ' selected' : '') + '>🎨 Classic</option><option value="wok"' + (cfg.liquidGlass && cfg.liquidGlass.appTheme === 'wok' ? ' selected' : '') + '>🥢 The Wok</option><option value="glass"' + (cfg.liquidGlass && cfg.liquidGlass.appTheme === 'glass' ? ' selected' : '') + '>🫧 Liquid Glass</option></select>')
+      + row('Global App Theme', 'Let everyone pick Classic / Campus Bite / Liquid Glass, or lock one theme for all.', '<select id="cbmAppTheme" aria-label="Global App Theme" class="border rounded-xl px-3 py-1.5 text-sm font-bold bg-white"><option value="user"' + (((cfg.liquidGlass && cfg.liquidGlass.appTheme) || 'user') === 'user' ? ' selected' : '') + '>👤 Users choose</option><option value="classic"' + (cfg.liquidGlass && cfg.liquidGlass.appTheme === 'classic' ? ' selected' : '') + '>🎨 Classic</option><option value="wok"' + (cfg.liquidGlass && cfg.liquidGlass.appTheme === 'wok' ? ' selected' : '') + '>🔥 Campus Bite</option><option value="glass"' + (cfg.liquidGlass && cfg.liquidGlass.appTheme === 'glass' ? ' selected' : '') + '>🫧 Liquid Glass</option></select>')
       + row('Low-stock alert level', 'Mascots warn owners &amp; admin at or below this quantity.', '<input id="cbmLow" type="number" min="1" max="500" value="' + cfg.lowStock + '" class="w-20 border rounded-xl px-2 py-1.5 text-center font-bold">'));
 
     var shopRows = shops().map(function (s) {
-      var items = arr('menu').filter(function (m) { return (m.shopId || 'main-canteen') === s.id; });
+      var items = arr('menu').filter(function (m) { return (m.shopId || defaultShopId()) === s.id; });
       var low = items.filter(function (x) { return (x.qty || 0) > 0 && (x.qty || 0) <= cfg.lowStock; }).length;
       var closed = !!cfg.closedShops[s.id];
       return row('🏪 ' + esc(s.name), items.length + ' items' + (low ? ' • <span class="text-amber-600 font-bold">' + low + ' low stock</span>' : '') + ' • ' + (closed ? '<span class="text-red-600 font-bold">CLOSED by admin</span>' : 'Open'), sw('shop:' + s.id, !closed, 'Open ' + s.name));
@@ -963,6 +1002,12 @@
       if (k === 'ordering') { cfg.ordering.enabled = !(cfg.ordering.enabled !== false); persist(cfg.ordering.enabled ? 'ordering resumed' : 'ordering paused'); }
       else if (k === 'coupons') { cfg.couponsEnabled = !cfg.couponsEnabled; persist('coupons ' + (cfg.couponsEnabled ? 'on' : 'off')); }
       else if (k === 'animations') { cfg.animations = !(cfg.animations !== false); persist('animations ' + (cfg.animations ? 'on' : 'off')); }
+      else if (k === 'cartMascot') { cfg.cartMascot = !(cfg.cartMascot !== false); persist('cart Tom ' + (cfg.cartMascot ? 'on' : 'off')); }
+      else if (k === 'rewardGame') {
+        if (!cfg.rewardGame) cfg.rewardGame = clone(DEFAULTS.rewardGame);
+        cfg.rewardGame.enabled = !(cfg.rewardGame.enabled !== false);
+        persist('reward mini-game ' + (cfg.rewardGame.enabled ? 'on' : 'off'));
+      }
       else if (k === 'announce') { cfg.announcement.enabled = !cfg.announcement.enabled; persist('banner ' + (cfg.announcement.enabled ? 'on' : 'off')); }
       else if (k === 'popup') { cfg.popup.enabled = !cfg.popup.enabled; persist('popup ' + (cfg.popup.enabled ? 'on' : 'off')); }
       else if (k === 'mascots') { var b = $('cbMascotSwitch'); if (b) { b.click(); setTimeout(renderPanel, 400); } else { toast('Open this tab after the mascot card has loaded.'); } }
@@ -1127,9 +1172,62 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true }); else boot();
 
+  function setRewardGame(patch) {
+    var base = clone(cfg.rewardGame || DEFAULTS.rewardGame);
+    if (patch && typeof patch === 'object') {
+      if (typeof patch.enabled === 'boolean') base.enabled = patch.enabled;
+      if (patch.bonus != null) base.bonus = Math.min(500, Math.max(1, Math.round(Number(patch.bonus) || 15)));
+      if (patch.target != null) base.target = Math.min(30, Math.max(3, Math.round(Number(patch.target) || 8)));
+      if (patch.duration != null) base.duration = Math.min(30, Math.max(10, Math.round(Number(patch.duration) || 15)));
+      if (patch.cooldownHours != null) base.cooldownHours = Math.min(168, Math.max(1, Math.round(Number(patch.cooldownHours) || 24)));
+    }
+    cfg.rewardGame = base;
+    return persist('reward mini-game ' + (base.enabled ? 'on' : 'off'));
+  }
+  function grantGameRewardCoupon(bonusAmount) {
+    var b = Math.min(500, Math.max(1, Math.round(Number(bonusAmount) || (cfg.rewardGame && cfg.rewardGame.bonus) || 15)));
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', suffix = '';
+    for (var i = 0; i < 4; i++) suffix += chars.charAt(Math.floor(Math.random() * chars.length));
+    var code = 'BITE' + suffix;
+    var exp = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+    var tdy = today();
+    cfg.coupons = (cfg.coupons || []).filter(function (c) {
+      if (!c || !c.gameReward) return true;
+      if (Number(c.used || 0) >= Number(c.limit || 1)) return false;
+      if (c.expires && c.expires < tdy) return false;
+      return true;
+    }).slice(-30);
+    cfg.coupons.push({
+      code: code,
+      type: 'flat',
+      value: b,
+      min: Math.max(20, b + 5),
+      max: 0,
+      limit: 1,
+      used: 0,
+      shopId: '',
+      expires: exp,
+      active: true,
+      gameReward: true
+    });
+    if (cfg.couponsEnabled !== false) {
+      applied = code;
+      couponNote = '🎮 Mini-game coupon ' + code + ' (-' + rs(b) + ') applied!';
+      couponNoteBad = false;
+    }
+    persist('mini-game coupon ' + code);
+    refreshCart();
+    return { code: code, bonus: b, minOrder: Math.max(20, b + 5), expires: exp };
+  }
+
   window.CBMaster = {
     get config() { return cfg; },
     lowStock: function () { return cfg.lowStock; },
+    isCartMascotOn: function () { return cfg.cartMascot !== false; },
+    isRewardGameOn: function () { return !(cfg.rewardGame && cfg.rewardGame.enabled === false); },
+    getRewardGame: function () { return clone(cfg.rewardGame || DEFAULTS.rewardGame); },
+    setRewardGame: setRewardGame,
+    grantGameRewardCoupon: grantGameRewardCoupon,
     getToggleStyle: function () { return cfg.themeToggleStyle === 'bb8' ? 'bb8' : 'clouds'; },
     getGlassPolicy: function () { return clone(cfg.liquidGlass || { policy: 'user', preset: 'crystal', appTheme: 'user' }); },
     guard: guard, discountFor: discountFor, consume: consume, afterOrder: afterOrder,

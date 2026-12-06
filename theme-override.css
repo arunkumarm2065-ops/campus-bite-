@@ -235,6 +235,34 @@ body.theme-wok #cbProfileBtn {
   border: 1px solid rgba(245, 184, 29, .35) !important;
 }
 
+body.theme-dark .cb-header-slide,
+body.theme-dark .cb-header-pinned {
+  background: linear-gradient(135deg, rgba(30, 41, 59, .76) 0%, rgba(15, 23, 42, .64) 100%) !important;
+  border-color: rgba(148, 163, 184, .28) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .36), inset 0 1px 0 rgba(255, 255, 255, .16) !important;
+}
+
+body.theme-wok .cb-header-slide,
+body.theme-wok .cb-header-pinned {
+  background: linear-gradient(135deg, rgba(136, 19, 55, .56) 0%, rgba(88, 8, 24, .48) 100%) !important;
+  border-color: rgba(245, 184, 29, .34) !important;
+  box-shadow: 0 8px 24px rgba(75, 20, 11, .28), inset 0 1px 0 rgba(255, 248, 236, .24) !important;
+}
+
+body.cb-liquid-on .cb-header-slide,
+body.cb-liquid-on .cb-header-pinned {
+  background: linear-gradient(135deg, rgba(255, 255, 255, .44) 0%, rgba(255, 255, 255, .24) 100%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.75) !important;
+  backdrop-filter: blur(22px) saturate(1.75) !important;
+  border-color: rgba(255, 255, 255, .62) !important;
+}
+
+body.theme-dark.cb-liquid-on .cb-header-slide,
+body.theme-dark.cb-liquid-on .cb-header-pinned {
+  background: linear-gradient(135deg, rgba(15, 23, 42, .56) 0%, rgba(15, 23, 42, .42) 100%) !important;
+  border-color: rgba(255, 255, 255, .22) !important;
+}
+
 body.theme-wok .cb-logout-btn,
 body.theme-wok.theme-dark .cb-logout-btn {
   background: rgba(255, 255, 255, .15);
@@ -634,7 +662,7 @@ body.theme-wok .cb-classic-hero {
 }
 .wok-intro-logo-wrap {
   position: relative;
-  width: 220px;
+  width: min(320px, 88vw);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -662,8 +690,8 @@ body.theme-wok .cb-classic-hero {
   text-shadow: 0 6px 24px rgba(0, 0, 0, .65);
   animation: wokWordIn .65s .18s cubic-bezier(.22, 1, .36, 1) backwards;
 }
-.wok-intro-wordmark span { font-size: 1.45rem; color: #f5b81d; }
-.wok-intro-wordmark strong { font-size: 3.6rem; font-weight: 400; }
+.wok-intro-wordmark span { font-size: clamp(1.35rem, 3.6vw, 1.7rem); color: #f5b81d; }
+.wok-intro-wordmark strong { font-size: clamp(2.6rem, 8vw, 3.3rem); font-weight: 400; }
 @keyframes wokWordIn { from { opacity: 0; transform: translateY(14px) scale(.9); } to { opacity: 1; transform: none; } }
 .wok-intro-pan {
   width: 196px;

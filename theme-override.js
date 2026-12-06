@@ -146,7 +146,82 @@
     }));
   }
 
+  function canPlayThemeTransition() {
+    if (!isSignedInSession()) return false;
+    if (document.documentElement.classList.contains('cb-off')) return false;
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    } catch (e) {}
+    return true;
+  }
+
+  function removeEl(el) {
+    if (!el) return;
+    if (typeof el.remove === 'function') el.remove();
+    else if (el.parentNode && typeof el.parentNode.removeChild === 'function') el.parentNode.removeChild(el);
+  }
+
+  function triggerBodyMorph() {
+    if (!document.body || !canPlayThemeTransition()) return;
+    if (document.body.classList && typeof document.body.classList.add === 'function') {
+      document.body.classList.add('cb-theme-morph');
+    }
+    clearTimeout(triggerBodyMorph._t);
+    triggerBodyMorph._t = setTimeout(() => {
+      if (document.body && document.body.classList && typeof document.body.classList.remove === 'function') {
+        document.body.classList.remove('cb-theme-morph');
+      }
+    }, 460);
+  }
+
+  function playModeVeil(mode) {
+    if (!document.body || !canPlayThemeTransition()) return;
+    removeEl(document.getElementById('cbThemeModeVeil'));
+    const veil = document.createElement('div');
+    veil.id = 'cbThemeModeVeil';
+    veil.className = 'cb-theme-mode-veil ' + (mode === 'dark' ? 'is-dark' : 'is-light');
+    if (typeof veil.setAttribute === 'function') veil.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(veil);
+    setTimeout(() => { removeEl(veil); }, 480);
+  }
+
+  function playThemeSwitchSplash(style, subtitle) {
+    if (!document.body || !canPlayThemeTransition()) return;
+    if (style === 'wok' && window.CBWokTheme) return; // wok-theme.js plays its own #wokIntroSplash
+    removeEl(document.getElementById('cbThemeSwitchSplash'));
+    const sp = document.createElement('div');
+    sp.id = 'cbThemeSwitchSplash';
+    sp.className = 'cb-theme-switch-splash ' + (style === 'glass' ? 'is-glass' : 'is-classic');
+    if (typeof sp.setAttribute === 'function') sp.setAttribute('aria-hidden', 'true');
+    const cSvg = (window.CampusBiteMotion && typeof window.CampusBiteMotion.buildBrandCSvg === 'function')
+      ? window.CampusBiteMotion.buildBrandCSvg('cbTS')
+      : '<svg class="cb-c-logo-svg" viewBox="0 0 132 132" xmlns="http://www.w3.org/2000/svg"><circle cx="66" cy="66" r="40" fill="#ff6b00"/></svg>';
+    const badgeLabel = subtitle || (style === 'glass' ? '🫧 LIQUID GLASS THEME' : '🎨 CLASSIC THEME');
+    sp.innerHTML =
+      '<div class="cb-brand-splash-aura"></div>' +
+      '<div class="cb-brand-splash-core">' +
+        '<div class="cb-brand-splash-row">' +
+          '<div class="cb-c-logo is-popped cb-brand-splash-c">' + cSvg + '</div>' +
+          '<div class="cb-brand-splash-text">' +
+            '<div class="cb-wordmark cb-brand-splash-word">Campus<span class="cb-bite-word"><span class="cb-bite-paint cb-bite-b">B</span><span class="cb-bite-paint">it</span><span class="cb-bite-e"><span class="cb-bite-paint">e</span><svg class="cb-bite-rays" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M7 9.5L8.5 3M11.5 12L17.5 6.8M13 16.5L19.8 14.8" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></span></span></div>' +
+            '<div class="cb-brand-splash-tag"><span class="cb-keep-tag"><span class="cb-keep-dash" aria-hidden="true"></span><span>Keep CampusBite</span><span class="cb-keep-dash" aria-hidden="true"></span></span></div>' +
+          '</div>' +
+        '</div>' +
+        '<p class="cb-brand-splash-sub">' + badgeLabel + '</p>' +
+      '</div>';
+    document.body.appendChild(sp);
+    const close = () => {
+      if (sp.dataset && sp.dataset.out) return;
+      if (sp.dataset) sp.dataset.out = '1';
+      if (sp.classList && typeof sp.classList.add === 'function') sp.classList.add('is-leaving');
+      setTimeout(() => { removeEl(sp); }, 380);
+    };
+    if (typeof sp.addEventListener === 'function') sp.addEventListener('click', close);
+    setTimeout(close, 1050);
+  }
+
   function setSavedStyle(style) {
+    const prev = getSavedStyle();
     const next = (style === 'wok' || style === 'glass') ? style : 'classic';
     try {
       localStorage.setItem(STYLE_KEY, next);
@@ -154,12 +229,15 @@
     } catch (error) {
       console.error('Unable to save the theme style preference:', error);
     }
+    triggerBodyMorph();
     bootstrapStyle(next);
     emitThemeChange();
+    if (next !== prev) playThemeSwitchSplash(next);
     return next;
   }
 
   function setGlassEnabled(on) {
+    const prev = isGlassOn();
     const flag = !!on;
     try {
       localStorage.setItem(GLASS_KEY, flag ? 'on' : 'off');
@@ -167,30 +245,38 @@
         localStorage.setItem(STYLE_KEY, 'classic');
       }
     } catch (e) {}
+    triggerBodyMorph();
     bootstrapStyle(getSavedStyle());
     emitThemeChange();
+    if (flag !== prev) playThemeSwitchSplash(flag ? 'glass' : getSavedStyle(), flag ? '🫧 LIQUID GLASS ON' : '🫧 LIQUID GLASS OFF');
     return flag;
   }
 
   function setGlassPreset(presetId) {
+    const prev = getEffectivePreset();
     const next = VALID_PRESETS.includes(presetId) ? presetId : 'crystal';
     try {
       localStorage.setItem(GLASS_PRESET_KEY, next);
     } catch (e) {}
+    triggerBodyMorph();
     bootstrapStyle(getSavedStyle());
     emitThemeChange();
+    if (next !== prev) playThemeSwitchSplash('glass', '🫧 ' + next.toUpperCase() + ' GLASS');
     return next;
   }
 
   function setSavedMode(mode) {
+    const prev = getSavedTheme();
     const next = mode === 'dark' ? 'dark' : 'light';
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch (error) {
       console.error('Unable to save the theme preference:', error);
     }
+    triggerBodyMorph();
     bootstrapTheme(next);
     emitThemeChange();
+    if (next !== prev) playModeVeil(next);
     return next;
   }
 
@@ -316,7 +402,8 @@
   }
 
   function attachThemeToggle() {
-    const navGroup = document.querySelector('header > div > div:last-child');
+    const pinnedBox = document.getElementById('cbHeaderPinned');
+    const navGroup = pinnedBox || document.querySelector('header > div > div:last-child');
     if (!navGroup || document.getElementById(toggleId)) return;
     currentToggleStyle = getConfiguredToggleStyle();
     const toggleNode = buildToggleNode(currentToggleStyle);

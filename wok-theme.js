@@ -139,19 +139,22 @@
       '<div class="wok-intro-glow"></div>' +
       '<div class="wok-intro-center">' +
         '<div class="wok-intro-logo-wrap">' +
-          '<svg class="wok-intro-flame" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">' +
-            '<path class="wok-flame-outer" d="M60 12 C74 34 90 48 86 72 C83 89 72 96 60 96 C46 96 35 88 33 70 C30 50 45 38 48 24 C54 34 54 44 60 12 Z" fill="url(#wokFireGrad)"/>' +
-            '<path class="wok-flame-inner" d="M60 38 C69 52 75 62 72 76 C70 86 65 90 60 90 C54 90 49 85 48 74 C47 62 54 54 60 38 Z" fill="#fef08a"/>' +
-            '<defs><linearGradient id="wokFireGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="52%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626"/></linearGradient></defs>' +
+          '<svg class="cb-c-logo-svg" viewBox="0 0 132 132" xmlns="http://www.w3.org/2000/svg" style="width:94px;height:94px;filter:drop-shadow(0 0 24px rgba(249,115,22,.8));margin-bottom:4px">' +
+            '<defs>' +
+              '<linearGradient id="cbCWGrad" x1="20%" y1="15%" x2="82%" y2="88%"><stop offset="0%" stop-color="#fde047"/><stop offset="52%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ff6b00"/></linearGradient>' +
+              '<linearGradient id="cbCWLeaf" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#15803d"/></linearGradient>' +
+            '</defs>' +
+            '<g transform="translate(2 2)">' +
+              '<g class="cb-logo-leaves"><path d="M70,29.5 C59.5,29 55,21.5 57.5,16 C64.5,16.5 69.5,21.5 70,29.5 Z" fill="url(#cbCWLeaf)"/><path d="M73.5,29.5 C74,17.5 82,10.5 91.5,9.5 C92.5,20.5 84.5,29 73.5,29.5 Z" fill="url(#cbCWLeaf)"/></g>' +
+              '<path fill="url(#cbCWGrad)" d="M104.52,47.37 A40,40 0 0,0 33.91,63.5 L38.5,63.5 Q41.5,63.5 41.5,66.5 L41.5,77.5 Q41.5,80.5 38.5,80.5 L33.91,80.5 A40,40 0 0,0 104.52,96.63 A8.75,8.75 0 0,0 90.73,85.85 A22.5,22.5 0 1,1 90.73,58.15 A8.75,8.75 0 0,0 104.52,47.37 Z"/>' +
+              '<g fill="url(#cbCWGrad)"><rect x="21.5" y="50" width="12.5" height="12.5" rx="2.8"/><rect x="13" y="65" width="10" height="10" rx="2.2"/><rect x="27.5" y="66.5" width="11" height="11" rx="2.5"/><rect x="19.5" y="80" width="11" height="11" rx="2.5"/></g>' +
+              '<g fill="url(#cbCWGrad)"><rect x="62.7" y="70" width="3.6" height="18" rx="1.8"/><path d="M59.2,64.5 H69.8 V67.2 C69.8,70.2 67.5,72 64.5,72 C61.5,72 59.2,70.2 59.2,67.2 Z"/><rect x="59.2" y="56.5" width="2.4" height="10" rx="1.2"/><rect x="63.3" y="56.5" width="2.4" height="10" rx="1.2"/><rect x="67.4" y="56.5" width="2.4" height="10" rx="1.2"/></g>' +
+              '<g fill="url(#cbCWGrad)"><rect x="78.7" y="70" width="3.6" height="18" rx="1.8"/><ellipse cx="80.5" cy="63.2" rx="6.2" ry="8.4"/></g>' +
+            '</g>' +
           '</svg>' +
-          '<div class="wok-intro-wordmark"><span>THE</span><strong>WOK</strong></div>' +
-          '<svg class="wok-intro-pan" viewBox="0 0 220 76" xmlns="http://www.w3.org/2000/svg">' +
-            '<path d="M18 32 C24 62 58 68 96 68 C134 68 164 60 170 30 Z" fill="#fffdf8"/>' +
-            '<path d="M167 34 L212 14 C216 12 219 16 215 20 L169 42 Z" fill="#fffdf8"/>' +
-            '<ellipse cx="94" cy="31" rx="76" ry="7" fill="#e5d5bc"/>' +
-          '</svg>' +
+          '<div class="wok-intro-wordmark"><span>CAMPUS</span><strong>BITE</strong></div>' +
         '</div>' +
-        '<p class="wok-intro-sub">CHINESE KITCHEN · CAMPUSBITE</p>' +
+        '<p class="wok-intro-sub">KEEP CAMPUSBITE · CANTEEN PORTAL</p>' +
       '</div>';
 
     document.body.appendChild(splash);
@@ -183,7 +186,7 @@
       '<div class="wok-hero-grid">' +
         '<div class="wok-hero-copy">' +
           '<div class="wok-eyebrow-row">' +
-            '<span class="wok-eyebrow">THE WOK · LIVE KITCHEN</span>' +
+            '<span class="wok-eyebrow">CAMPUS BITE · LIVE KITCHEN</span>' +
             '<span id="wokOpenPill" class="wok-open-pill"><span class="wok-open-dot"></span><span id="wokOpenText">OPEN NOW</span></span>' +
           '</div>' +
           '<div class="wok-counter-row">' +
@@ -304,7 +307,7 @@
       '</div>' +
       '<div class="wok-strips-head">' +
         '<span class="wok-kicker">FOOD &amp; DRINKS</span>' +
-        '<h3 class="wok-sec-title">DINING AT <span>THE WOK</span></h3>' +
+        '<h3 class="wok-sec-title">DINING AT <span>CAMPUS BITE</span></h3>' +
         '<p class="wok-sec-sub">Hover or tap a vertical station to expand dishes live.</p>' +
       '</div>' +
       '<div id="wokDiningStrips" class="wok-strips"></div>' +
@@ -318,10 +321,10 @@
         '</div>' +
         '<div id="wokBookClosedWrap" class="wok-book-closed-stage">' +
           '<button type="button" id="wokBookCoverBtn" class="wok-book-cover" aria-label="Open the menu book">' +
-            '<span class="wok-cover-flame" aria-hidden="true">🔥</span>' +
-            '<span class="wok-cover-brand">THE WOK</span>' +
+            '<img src="assets/campusbite-c-icon.png" alt="" aria-hidden="true" class="wok-cover-flame" style="width:44px;height:44px;object-fit:contain;margin:0 auto" />' +
+            '<span class="wok-cover-brand">CAMPUS BITE</span>' +
             '<span class="wok-cover-main">The Menu</span>' +
-            '<span class="wok-cover-sub">CAMPUSBITE EDITION • TAP TO OPEN</span>' +
+            '<span class="wok-cover-sub">LIVE EDITION • TAP TO OPEN</span>' +
           '</button>' +
         '</div>' +
         '<div id="wokBookOpenWrap" class="wok-book-open-stage hidden">' +
@@ -410,7 +413,7 @@
         var phrases = dishes.slice(0, 6).map(function (d) {
           return esc(String(d.name).toUpperCase()) + ' · ' + rs(priceOf(d));
         });
-        phrases.unshift('THE WOK LIVE KITCHEN', 'EXPRESS COUNTER PICKUP');
+        phrases.unshift('CAMPUS BITE LIVE KITCHEN', 'EXPRESS COUNTER PICKUP');
         var chunk = phrases.map(function (t) { return '<span>• ' + t + '</span>'; }).join('');
         ticker.innerHTML = chunk + chunk;
       }
@@ -456,7 +459,7 @@
     var desc = $('wokHeroDesc');
     if (desc) {
       var q = Number(d.qty || 0);
-      desc.textContent = (d.shopName || 'Main Canteen') + ' · Ready in ' + (d.time || '5 min') + ' · ' + (q > 0 ? q + ' left in stock' : 'Sold out');
+      desc.textContent = (d.shopName || (typeof canteenKey === 'function' ? canteenKey(d) : 'abcltd')) + ' · Ready in ' + (d.time || '5 min') + ' · ' + (q > 0 ? q + ' left in stock' : 'Sold out');
     }
     var price = $('wokHeroPrice');
     if (price) {
@@ -646,7 +649,7 @@
         '</div>' +
         '<div class="wok-fire-info">' +
           '<h4>' + esc(d.name) + '</h4>' +
-          '<p>' + esc(d.shopName || 'Main Canteen') + ' · ' + esc(d.time || '5 min') + '</p>' +
+          '<p>' + esc(d.shopName || (typeof canteenKey === 'function' ? canteenKey(d) : 'abcltd')) + ' · ' + esc(d.time || '5 min') + '</p>' +
           '<div class="wok-fire-foot">' +
             '<b>' + rs(priceOf(d)) + '</b>' +
             '<button type="button" class="wok-fire-add" data-fire-add="' + esc(d.id) + '" ' + (Number(d.qty || 0) <= 0 ? 'disabled' : '') + '>+ Table</button>' +
@@ -737,7 +740,7 @@
     }
     var chapIdx = Math.max(0, chapters.indexOf(state.bookCat)) + 1;
     if ($('wokBookChapterLabel')) $('wokBookChapterLabel').textContent = 'CHAPTER 0' + chapIdx;
-    if ($('wokBookLeftTitle')) $('wokBookLeftTitle').textContent = state.bookCat === 'All' ? 'FROM THE WOK' : state.bookCat.toUpperCase();
+    if ($('wokBookLeftTitle')) $('wokBookLeftTitle').textContent = state.bookCat === 'All' ? 'CAMPUS BITE' : state.bookCat.toUpperCase();
     if ($('wokBookPageNum')) $('wokBookPageNum').textContent = '0' + chapIdx;
 
     listEl.innerHTML = items.length ? items.slice(0, 8).map(function (d) {
@@ -750,7 +753,7 @@
           '<b class="wok-book-price">' + rs(priceOf(d)) + '</b>' +
           '<button type="button" class="wok-book-add" data-book-add="' + esc(d.id) + '" ' + (soldOut ? 'disabled' : '') + '>' + (soldOut ? '×' : '+') + '</button>' +
         '</div>' +
-        '<p class="wok-book-meta">' + esc(d.shopName || 'Main Canteen') + ' · ' + esc(d.time || '5 min') + (soldOut ? ' · Out of stock' : '') + '</p>' +
+        '<p class="wok-book-meta">' + esc(d.shopName || (typeof canteenKey === 'function' ? canteenKey(d) : 'abcltd')) + ' · ' + esc(d.time || '5 min') + (soldOut ? ' · Out of stock' : '') + '</p>' +
       '</div>';
     }).join('') : '<p class="text-sm text-slate-500 py-6 text-center">No dishes in this chapter right now.</p>';
 
@@ -797,7 +800,7 @@
         '<div class="wok-special-left">' +
           '<span class="wok-special-tag">' + (cur.preOrderOnly ? 'CELEBRATION SPECIAL' : cur.isCombo ? 'CHEF COMBO' : "TODAY'S SPECIAL") + '</span>' +
           '<h4><span>' + esc(parts.top) + '</span><strong>' + esc(parts.bottom) + '</strong></h4>' +
-          '<p>' + esc(cur.shopName || 'Main Canteen') + ' · Ready in ' + esc(cur.time || '5 min') + '</p>' +
+          '<p>' + esc(cur.shopName || (typeof canteenKey === 'function' ? canteenKey(cur) : 'abcltd')) + ' · Ready in ' + esc(cur.time || '5 min') + '</p>' +
           '<div class="wok-special-actions">' +
             '<span class="wok-special-price">' + rs(priceOf(cur)) + '</span>' +
             '<button type="button" class="wok-btn-gold" data-special-add="' + esc(cur.id) + '">Add Special +</button>' +
@@ -1110,8 +1113,22 @@
     renderMoodAndSpecial();
   }
 
+  function menuDataSig() {
+    var m = arr('menu');
+    return m.map(function (x) {
+      return [x && x.id, x && x.qty, x && x.price, x && x.salePct, x && x.name, x && x.active !== false].join(':');
+    }).join('|');
+  }
+
   function onThemeChange() {
-    if (isWokActive()) {
+    var active = isWokActive();
+    var dark = document.body ? document.body.classList.contains('theme-dark') : false;
+    var key = (active ? '1' : '0') + ':' + (dark ? 'd' : 'l') + ':' + (isSignedIn() ? 'in' : 'out');
+    if (state.lastThemeKey === key && (!active || $('wokHeroStage'))) return;
+    state.lastThemeKey = key;
+    if (!isSignedIn()) state.introShownKey = '';
+    if (active) {
+      state.lastMenuSig = menuDataSig();
       syncAll();
       resetAutoSpin();
       startRibbonAnim();
@@ -1132,9 +1149,17 @@
     window.addEventListener('cb-theme-change', onThemeChange);
     if (window.MutationObserver) {
       new MutationObserver(onThemeChange).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      var lvEl = $('loginView');
+      if (lvEl) new MutationObserver(function () {
+        if (!isSignedIn()) state.introShownKey = '';
+        else if (isWokActive()) playWokIntroSplash(true);
+      }).observe(lvEl, { attributes: true, attributeFilter: ['class'] });
       var menuEl = $('menu'), syncT = 0;
       if (menuEl) new MutationObserver(function () {
         if (!isWokActive()) return;
+        var sig = menuDataSig();
+        if (sig === state.lastMenuSig) return;
+        state.lastMenuSig = sig;
         clearTimeout(syncT);
         syncT = setTimeout(syncAll, 60);
       }).observe(menuEl, { childList: true });

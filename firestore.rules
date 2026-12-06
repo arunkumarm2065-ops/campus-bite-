@@ -135,22 +135,38 @@ service cloud.firestore {
           userDoc().role == 'student' &&
           resource.data.studentId == request.auth.uid;
       }
+      function ownerShopId() {
+        return (userDoc().get('shopId', '') is string && userDoc().get('shopId', '') != '')
+          ? userDoc().get('shopId', '')
+          : 'abcltd';
+      }
+      function orderShopId() {
+        return (resource.data.get('shopId', '') is string && resource.data.get('shopId', '') != '')
+          ? resource.data.get('shopId', '')
+          : (
+              !(resource.data.get('ownerId', '') is string && resource.data.get('ownerId', '') != '')
+                ? 'abcltd'
+                : ''
+            );
+      }
       function orderBelongsToOwnerShop() {
         return isActiveUser() &&
           userDoc().role == 'owner' &&
           (
             resource.data.get('ownerId', '') == request.auth.uid ||
             (
-              userDoc().get('shopId', '') != '' &&
-              userDoc().get('shopId', '') == resource.data.get('shopId', '')
+              orderShopId() != '' &&
+              ownerShopId() == orderShopId()
             )
           );
       }
       function ownerCanUpdateOrder() {
         return orderBelongsToOwnerShop() && (
           (
-            resource.data.status == 'Preparing' &&
+            resource.data.status in ['Preparing', 'Accepted', 'Confirmed'] &&
             request.resource.data.status == 'Ready' &&
+            request.resource.data.get('counter', '') is string &&
+            request.resource.data.get('counter', '').size() <= 40 &&
             request.resource.data.diff(resource.data).affectedKeys()
               .hasOnly(['status', 'counter', 'updatedAt'])
           ) ||

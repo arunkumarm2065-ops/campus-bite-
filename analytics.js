@@ -63,6 +63,7 @@
     const sum = items.reduce((a, i) => a + i.qty * i.price, 0);
     const status = String(o.status || 'Completed');
     const pickRaw = String(o.pickupType || '');
+    const _defShop = (typeof getFoodShops === 'function' && getFoodShops()[0]) || { id: 'abcltd', name: 'abcltd' };
     return {
       raw: o,
       key: String(o.token || o.id || ''),
@@ -80,8 +81,8 @@
       total,
       pay: String(o.paymentMethod || o.payment || 'Not recorded'),
       pick: /parcel|take/i.test(pickRaw) ? 'Parcel' : /dine/i.test(pickRaw) ? 'Dine-in' : (pickRaw || 'Not recorded'),
-      shopId: String(o.shopId || 'main-canteen'),
-      shopName: String(o.shopName || 'Main Canteen'),
+      shopId: String(o.shopId || _defShop.id),
+      shopName: String(o.shopName || _defShop.name),
       student: o.studentName || o.studentId || ''
     };
   }

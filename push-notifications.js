@@ -7,12 +7,17 @@
   'use strict';
   if (window.CBPush) return;
 
-  var ICON_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23f97316'/%3E%3Ctext x='50%25' y='54%25' font-size='72' text-anchor='middle' dominant-baseline='middle'%3E%F0%9F%8D%BD%EF%B8%8F%3C/text%3E%3C/svg%3E";
+  var ICON_SVG = 'assets/campusbite-c-icon.png';
   var swReg = null;
   var baselineReady = false;
   var seenIds = new Set();
   var soundOn = true;
-  try { soundOn = localStorage.getItem('cb_notif_sound') !== 'off'; } catch (e) {}
+  var NOTIF_KEY = 'cb_notif_enabled';
+  var notificationsOn = true;
+  try {
+    soundOn = localStorage.getItem('cb_notif_sound') !== 'off';
+    notificationsOn = localStorage.getItem(NOTIF_KEY) !== 'off';
+  } catch (e) {}
 
   function esc(v) {
     return String(v == null ? '' : v)
@@ -61,7 +66,7 @@
   }
 
   function playChime(kind) {
-    if (!soundOn) return;
+    if (!notificationsOn || !soundOn) return;
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -110,6 +115,8 @@
       updatePanelControls();
       removeOptInBar();
       if (res === 'granted') {
+        notificationsOn = true;
+        try { localStorage.setItem(NOTIF_KEY, 'on'); } catch (e) {}
         sendTestAlert(true);
       } else if (res === 'denied') {
         alert('Notifications are blocked in your browser settings. Allow notifications for this site to receive outside alerts.');
@@ -121,7 +128,7 @@
   }
 
   function showOSNotification(n, meta) {
-    if (permState() !== 'granted') return;
+    if (!notificationsOn || permState() !== 'granted') return;
     var title = (meta.emoji ? meta.emoji + ' ' : '') + (n.title || 'CampusBite Update');
     var body = String(n.body || n.message || 'Tap to check your order status.');
     var opts = {
@@ -213,12 +220,26 @@
   }
 
   function triggerAlert(n) {
-    if (!n) return;
+    if (!n || !notificationsOn) return;
     var meta = stageMeta(n);
     playChime(meta.chime);
     try { if (navigator.vibrate) navigator.vibrate([80, 40, 80]); } catch (e) {}
     showInAppBanner(n, meta);
     showOSNotification(n, meta);
+  }
+
+  function clearActiveBanners() {
+    var host = document.getElementById('cbPushBannerHost');
+    if (host) host.innerHTML = '';
+  }
+
+  function setEnabled(next) {
+    notificationsOn = !!next;
+    try { localStorage.setItem(NOTIF_KEY, notificationsOn ? 'on' : 'off'); } catch (e) {}
+    if (!notificationsOn) clearActiveBanners();
+    else if (hasPushSupport() && permState() === 'default') requestPermission();
+    updatePanelControls();
+    return notificationsOn;
   }
 
   function visibleForCurrentUser() {
@@ -310,8 +331,7 @@
       var testBtnInit = bar.querySelector ? bar.querySelector('#cbPushTestBtn') : document.getElementById('cbPushTestBtn');
       if (permBtnInit) {
         permBtnInit.addEventListener('click', function () {
-          if (permState() !== 'granted') requestPermission();
-          else sendTestAlert(false);
+          setEnabled(!notificationsOn);
         });
       }
       if (soundBtnInit) {
@@ -319,11 +339,12 @@
           soundOn = !soundOn;
           try { localStorage.setItem('cb_notif_sound', soundOn ? 'on' : 'off'); } catch (e) {}
           updatePanelControls();
-          if (soundOn) playChime('soft');
+          if (notificationsOn && soundOn) playChime('soft');
         });
       }
       if (testBtnInit) {
         testBtnInit.addEventListener('click', function () {
+          if (!notificationsOn) setEnabled(true);
           if (permState() === 'default') { requestPermission(); return; }
           sendTestAlert(false);
         });
@@ -333,18 +354,18 @@
     var permBtn = document.getElementById('cbPushPermBtn');
     if (permBtn) {
       var p = permState();
-      if (p === 'granted') {
-        permBtn.textContent = '🔔 Outside Push: ON';
+      if (!notificationsOn) {
+        permBtn.textContent = '🔕 Notifications: OFF';
+        permBtn.className = 'px-2.5 py-1 rounded-full font-extrabold bg-slate-200 text-slate-700';
+      } else if (p === 'granted') {
+        permBtn.textContent = '🔔 Notifications: ON';
         permBtn.className = 'px-2.5 py-1 rounded-full font-extrabold bg-emerald-100 text-emerald-800';
       } else if (p === 'denied') {
-        permBtn.textContent = '🔕 Push Blocked';
-        permBtn.className = 'px-2.5 py-1 rounded-full font-extrabold bg-red-100 text-red-700';
-      } else if (p === 'unsupported') {
-        permBtn.textContent = 'In-App Alerts Only';
-        permBtn.className = 'px-2.5 py-1 rounded-full font-extrabold bg-slate-200 text-slate-700';
+        permBtn.textContent = '🔔 In-App: ON (Push Blocked)';
+        permBtn.className = 'px-2.5 py-1 rounded-full font-extrabold bg-amber-100 text-amber-800';
       } else {
-        permBtn.textContent = '🔔 Enable Outside Push';
-        permBtn.className = 'px-2.5 py-1 rounded-full font-extrabold bg-orange-500 text-white hover:bg-orange-600';
+        permBtn.textContent = '🔔 Notifications: ON';
+        permBtn.className = 'px-2.5 py-1 rounded-full font-extrabold bg-emerald-100 text-emerald-800';
       }
     }
     var sndBtn = document.getElementById('cbPushSoundBtn');
@@ -402,7 +423,6 @@
       updatePanelControls();
       renderRichNotificationList();
       checkForNewNotifications();
-      maybeShowOptInBar();
     };
     wrapped.__cbPushWrapped = true;
     window.renderNotifications = wrapped;
@@ -426,9 +446,7 @@
     var lv = document.getElementById('loginView');
     if (lv && typeof MutationObserver !== 'undefined') {
       new MutationObserver(function () {
-        if (lv.classList.contains('hidden')) {
-          setTimeout(maybeShowOptInBar, 900);
-        } else {
+        if (!lv.classList.contains('hidden')) {
           baselineReady = false;
           seenIds.clear();
           removeOptInBar();
@@ -444,6 +462,16 @@
   }
 
   window.CBPush = {
+    isSupported: hasPushSupport,
+    isEnabled: function () { return notificationsOn; },
+    setEnabled: setEnabled,
+    isSoundOn: function () { return soundOn; },
+    toggleSound: function () {
+      soundOn = !soundOn;
+      try { localStorage.setItem('cb_notif_sound', soundOn ? 'on' : 'off'); } catch (e) {}
+      updatePanelControls();
+      return soundOn;
+    },
     requestPermission: requestPermission,
     triggerAlert: triggerAlert,
     sendTestAlert: sendTestAlert,

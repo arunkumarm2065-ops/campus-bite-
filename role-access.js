@@ -44,6 +44,7 @@
     });
     document.getElementById('kitchenMenuShortcut')?.classList.add('hidden');
     hideAllViews();
+    if (typeof window.cbSyncHeaderSlideNav === 'function') window.cbSyncHeaderSlideNav();
   }
 
   window.applyRoleTabs = function (role) {
@@ -52,12 +53,15 @@
       const el = document.getElementById(id);
       if (!el) return;
       const canSee = allowed.includes(id);
-      el.classList.toggle('hidden', !canSee);
-      el.disabled = !canSee;
-      el.setAttribute('aria-hidden', String(!canSee));
+      if (el.classList.contains('hidden') === canSee) el.classList.toggle('hidden', !canSee);
+      if (el.disabled !== !canSee) el.disabled = !canSee;
+      if (el.getAttribute('aria-hidden') !== String(!canSee)) el.setAttribute('aria-hidden', String(!canSee));
     });
-    document.getElementById('kitchenMenuShortcut')
-      ?.classList.toggle('hidden', role !== 'owner');
+    const ksc = document.getElementById('kitchenMenuShortcut');
+    if (ksc && ksc.classList.contains('hidden') === (role === 'owner')) {
+      ksc.classList.toggle('hidden', role !== 'owner');
+    }
+    if (typeof window.cbSyncHeaderSlideNav === 'function') window.cbSyncHeaderSlideNav();
   };
 
   window.showOnly = function (viewId) {

@@ -422,7 +422,7 @@ html.cb-off .cblb{display:none!important}\
     var os = {}, tk = {}, r = role();
     menuList().forEach(function (x) {
       var own = r === 'owner' ? ownsItem(x) : true;
-      m[x.id] = { n: x.name, q: Number(x.qty || 0), p: x.price, a: x.active !== false, e: x.emoji || '🍽️', sn: x.shopName || 'Main Canteen', own: own };
+      m[x.id] = { n: x.name, q: Number(x.qty || 0), p: x.price, a: x.active !== false, e: x.emoji || '🍽️', sn: x.shopName || (typeof canteenKey === 'function' ? canteenKey(x) : 'abcltd'), own: own };
     });
     orderList().forEach(function (x) { if (x && x.token) { o[x.token] = x.status || ''; os[x.token] = x; } });
     (g('typeof reports!=="undefined"?reports:null') || []).forEach(function (t) { if (t && t.id != null) tk[t.id] = { no: t.no || t.id, sub: t.subject || '', pr: t.priority || '', st: t.status || '' }; });
@@ -481,9 +481,9 @@ html.cb-off .cblb{display:none!important}\
     });
     var low = items.filter(function (x) { return x.qty > 0 && x.qty <= th; }).sort(function (a, b) { return a.qty - b.qty; });
     var out = items.filter(function (x) { return !(x.qty > 0); });
-    var lab = function (x) { return x.name + ' (' + x.qty + (admin ? ', ' + (x.shopName || 'Main Canteen') : '') + ')'; };
+    var lab = function (x) { return x.name + ' (' + x.qty + (admin ? ', ' + (x.shopName || (typeof canteenKey === 'function' ? canteenKey(x) : 'abcltd')) : '') + ')'; };
     if (low.length) facts.push('⚠️ Low stock (' + low.length + '): ' + low.slice(0, 3).map(lab).join(', ') + (low.length > 3 ? ' …' : ''));
-    if (out.length) facts.push('😢 Sold out: ' + out.slice(0, 3).map(function (x) { return x.name + (admin ? ' (' + (x.shopName || 'Main Canteen') + ')' : ''); }).join(', ') + (out.length > 3 ? ' …' : ''));
+    if (out.length) facts.push('😢 Sold out: ' + out.slice(0, 3).map(function (x) { return x.name + (admin ? ' (' + (x.shopName || (typeof canteenKey === 'function' ? canteenKey(x) : 'abcltd')) + ')' : ''); }).join(', ') + (out.length > 3 ? ' …' : ''));
     var cooking = orderList().filter(function (x) { return x && /prepar/i.test(x.status || '') && ownsOrder(x); }).length;
     if (cooking) facts.push('👨‍🍳 ' + cooking + ' order' + (cooking > 1 ? 's' : '') + ' cooking right now.');
     if (admin) {

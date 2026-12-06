@@ -226,18 +226,18 @@
     var glassPreset = (window.CBTheme && CBTheme.getGlassPreset) ? CBTheme.getGlassPreset() : 'crystal';
     var pol = (window.CBTheme && CBTheme.getGlassPolicy) ? CBTheme.getGlassPolicy() : { policy: 'user', preset: 'crystal', appTheme: 'user' };
     var presets = (window.CBLiquidGlass && CBLiquidGlass.presets) ? CBLiquidGlass.presets : [];
-    var styleLabel = style === 'wok' ? 'The Wok' : style === 'glass' ? 'Liquid Glass' : 'Classic';
+    var styleLabel = style === 'wok' ? 'Campus Bite' : style === 'glass' ? 'Liquid Glass' : 'Classic';
     var styleBadgeCls = style === 'wok' ? 'bg-rose-100 text-rose-800' : style === 'glass' ? 'bg-sky-100 text-sky-800' : 'bg-orange-100 text-orange-700';
     var set = '';
     set += '<div class="p-4">'
       + '<div class="flex items-center justify-between gap-2 mb-3">'
       + '<div><p class="font-black text-slate-900">🎨 App Theme</p>'
-      + '<p class="text-xs text-slate-500">' + (pol.appTheme !== 'user' ? '🛡️ Set globally by Admin' : 'Choose Classic, The Wok, or Liquid Glass') + '</p></div>'
+      + '<p class="text-xs text-slate-500">' + (pol.appTheme !== 'user' ? '🛡️ Set globally by Admin' : 'Choose Classic, Campus Bite, or Liquid Glass') + '</p></div>'
       + '<span class="text-[11px] font-black px-2.5 py-1 rounded-full ' + styleBadgeCls + '">' + styleLabel + '</span>'
       + '</div>'
       + '<div class="grid grid-cols-3 gap-2">'
       + themeOptionCard('classic', 'Classic', 'Clean Orange', style === 'classic', ['#f97316', '#0f172a', '#ffffff'], pol.appTheme !== 'user')
-      + themeOptionCard('wok', 'The Wok', 'Crimson & Gold', style === 'wok', ['#980c28', '#f5b81d', '#faf5eb'], pol.appTheme !== 'user')
+      + themeOptionCard('wok', 'Campus Bite', 'Crimson & Gold', style === 'wok', ['#980c28', '#f5b81d', '#faf5eb'], pol.appTheme !== 'user')
       + themeOptionCard('glass', 'Liquid', 'WebGL Glass', style === 'glass', ['#38bdf8', '#6366f1', '#e0f2fe'], pol.appTheme !== 'user')
       + '</div>'
       + '<div class="mt-3 pt-3 border-t border-slate-100">'
@@ -255,6 +255,36 @@
       }).join('') + '</div>' : '')
       + '</div></div>';
     if ($('themeToggle')) set += row(dark ? '☀️' : '🌙', 'Dark mode', dark ? 'On — tap to switch to light' : 'Off — tap to switch to dark', 'theme');
+    if (window.CBPush) {
+      var nOn = CBPush.isEnabled ? CBPush.isEnabled() : true;
+      var pState = CBPush.permState ? CBPush.permState() : 'default';
+      var sOn = CBPush.isSoundOn ? CBPush.isSoundOn() : true;
+      var nSub = !nOn
+        ? 'Off — popups, sounds &amp; push alerts paused'
+        : pState === 'granted'
+          ? 'On — mobile &amp; desktop alerts active'
+          : pState === 'denied'
+            ? 'In-app alerts on (system push blocked in browser)'
+            : pState === 'unsupported'
+              ? 'On — in-app banner &amp; sound alerts active'
+              : 'In-app alerts on (tap Allow Push for lockscreen alerts)';
+      set += '<div class="px-4 py-3.5 border-b border-slate-100">'
+        + '<div class="flex items-center justify-between gap-2">'
+          + '<div class="flex items-center gap-3 min-w-0">'
+            + '<span class="w-9 h-9 rounded-xl bg-slate-100 grid place-items-center text-base shrink-0">' + (nOn ? '🔔' : '🔕') + '</span>'
+            + '<div class="min-w-0"><p class="font-bold text-slate-900">Notifications</p><p class="text-xs text-slate-500 leading-snug">' + nSub + '</p></div>'
+          + '</div>'
+          + '<button type="button" data-act="notif-toggle" aria-pressed="' + String(nOn) + '" class="px-3.5 py-1.5 rounded-full text-xs font-black transition shrink-0 ' + (nOn ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700') + '">' + (nOn ? 'ON' : 'OFF') + '</button>'
+        + '</div>'
+        + (nOn ? '<div class="flex flex-wrap gap-2 mt-2.5 pl-12">'
+          + (pState === 'default' && CBPush.isSupported && CBPush.isSupported()
+            ? '<button type="button" data-act="push-enable" class="px-2.5 py-1 rounded-lg bg-orange-500 text-white text-xs font-extrabold">Enable Lockscreen Push</button>'
+            : '')
+          + '<button type="button" data-act="push-sound" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-xs font-bold">' + (sOn ? '🔊 Sound On' : '🔇 Sound Muted') + '</button>'
+          + '<button type="button" data-act="push-test" class="px-2.5 py-1 rounded-lg border border-orange-200 bg-orange-50 text-orange-700 text-xs font-bold">Test Alert</button>'
+        + '</div>' : '')
+      + '</div>';
+    }
     if (me() && me().email) set += row('🔒', 'Change password', 'Keep your account safe', 'pass');
     if (set) h += card(set);
 
@@ -380,7 +410,7 @@
       var nextStyle = rawStyle === 'wok' ? 'wok' : rawStyle === 'glass' ? 'glass' : 'classic';
       if (window.CBTheme && CBTheme.setStyle) CBTheme.setStyle(nextStyle);
       render();
-      toast(nextStyle === 'wok' ? 'Theme: The Wok (Crimson & Gold) ✨' : nextStyle === 'glass' ? 'Theme: Liquid Glass (WebGL) 🫧' : 'Theme: Classic CampusBite');
+      toast(nextStyle === 'wok' ? 'Theme: Campus Bite (Crimson & Gold) ✨' : nextStyle === 'glass' ? 'Theme: Liquid Glass (WebGL) 🫧' : 'Theme: Classic CampusBite');
       return;
     }
     if (act === 'glass-toggle') {
@@ -400,6 +430,36 @@
         render();
         var prObj = window.CBLiquidGlass && CBLiquidGlass.getPreset ? CBLiquidGlass.getPreset(pid) : null;
         toast('Liquid Glass Preset: ' + (prObj ? prObj.label : pid) + ' ✨');
+      }
+      return;
+    }
+    if (act === 'notif-toggle') {
+      if (window.CBPush && CBPush.setEnabled) {
+        var nextNotif = !CBPush.isEnabled();
+        CBPush.setEnabled(nextNotif);
+        render();
+        toast(nextNotif ? 'Notifications turned ON 🔔' : 'Notifications turned OFF 🔕');
+      }
+      return;
+    }
+    if (act === 'push-enable') {
+      if (window.CBPush && CBPush.requestPermission) {
+        Promise.resolve(CBPush.requestPermission()).then(function () { render(); });
+      }
+      return;
+    }
+    if (act === 'push-test') {
+      if (window.CBPush && CBPush.sendTestAlert) {
+        CBPush.sendTestAlert(false);
+        toast('Test notification sent! 🔔');
+      }
+      return;
+    }
+    if (act === 'push-sound') {
+      if (window.CBPush && CBPush.toggleSound) {
+        var nowOn = CBPush.toggleSound();
+        render();
+        toast(nowOn ? 'Notification sound ON 🔊' : 'Notification sound Muted 🔇');
       }
       return;
     }
