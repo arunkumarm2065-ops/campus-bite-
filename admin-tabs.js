@@ -80,8 +80,13 @@
     if (!boot.__observing && window.MutationObserver) {
       boot.__observing = true;
       var admin = document.getElementById('adminView');
-      new MutationObserver(function () { setTimeout(boot, 20); })
-        .observe(admin || document.body, { childList: true, subtree: true });
+      var obsT = 0;
+      new MutationObserver(function () {
+        var existing = document.getElementById('cbAdminTabStrip');
+        if (existing && existing.__cbTabs) return;
+        clearTimeout(obsT);
+        obsT = setTimeout(boot, 50);
+      }).observe(admin || document.body, { childList: true, subtree: true });
     }
   }
 

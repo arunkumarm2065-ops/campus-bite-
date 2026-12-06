@@ -681,7 +681,7 @@ body.theme-dark .cba-tabs{background:#111827;border-color:rgba(148,163,184,.22)}
 
   function init() {
     injectCSS(); mountOwner(); mountAdmin();
-    setInterval(() => studios.forEach(s => { try { s.tick(); } catch (e) { console.error('Analytics refresh failed', e); } }), 2500);
+    setInterval(() => { if (!document.hidden) studios.forEach(s => { try { s.tick(); } catch (e) { console.error('Analytics refresh failed', e); } }); }, 4000);
   }
   window.CBAnalytics = { refresh: () => studios.forEach(s => s.visible() && s.render()) };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });

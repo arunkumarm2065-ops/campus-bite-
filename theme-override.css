@@ -598,27 +598,112 @@ body.theme-wok .cb-classic-hero {
   display: none !important;
 }
 
-/* --- 1. Hero Rotating Table --- */
+/* --- 0. Fiery "THE WOK" Sign-In Splash Intro --- */
+.wok-intro-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 55%, #38070d 0%, #140305 55%, #070203 100%);
+  cursor: pointer;
+  animation: wokSplashIn .35s ease both;
+}
+.wok-intro-splash.is-leaving {
+  animation: wokSplashOut .45s cubic-bezier(.22, 1, .36, 1) forwards;
+  pointer-events: none;
+}
+@keyframes wokSplashIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wokSplashOut { to { opacity: 0; transform: scale(1.06); } }
+.wok-intro-glow {
+  position: absolute;
+  width: min(440px, 85vw);
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(249, 115, 22, .38), rgba(220, 38, 38, .18) 45%, transparent 72%);
+  filter: blur(20px);
+  animation: wokGlowPulse 1.1s ease-in-out infinite alternate;
+}
+@keyframes wokGlowPulse { from { transform: scale(.92); opacity: .7; } to { transform: scale(1.1); opacity: 1; } }
+.wok-intro-center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.wok-intro-logo-wrap {
+  position: relative;
+  width: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.wok-intro-flame {
+  width: 92px;
+  height: 92px;
+  margin-bottom: -24px;
+  filter: drop-shadow(0 0 24px rgba(249, 115, 22, .85));
+  animation: wokFlameRise .75s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes wokFlameRise {
+  0%   { opacity: 0; transform: translateY(28px) scale(.4); }
+  70%  { opacity: 1; transform: translateY(-4px) scale(1.08); }
+  100% { opacity: 1; transform: none; }
+}
+.wok-intro-wordmark {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: 'Anton', 'Archivo', Impact, sans-serif;
+  color: #fffdf8;
+  line-height: .9;
+  letter-spacing: .04em;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, .65);
+  animation: wokWordIn .65s .18s cubic-bezier(.22, 1, .36, 1) backwards;
+}
+.wok-intro-wordmark span { font-size: 1.45rem; color: #f5b81d; }
+.wok-intro-wordmark strong { font-size: 3.6rem; font-weight: 400; }
+@keyframes wokWordIn { from { opacity: 0; transform: translateY(14px) scale(.9); } to { opacity: 1; transform: none; } }
+.wok-intro-pan {
+  width: 196px;
+  margin-top: -10px;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .55));
+  animation: wokPanTilt .75s .1s cubic-bezier(.34, 1.56, .64, 1) backwards;
+}
+@keyframes wokPanTilt {
+  0%   { opacity: 0; transform: translateX(-30px) rotate(-18deg); }
+  100% { opacity: 1; transform: none; }
+}
+.wok-intro-sub {
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .24em;
+  color: rgba(255, 248, 236, .75);
+  animation: wokWordIn .6s .32s ease backwards;
+}
+
+/* --- 1. Hero Rotating Table (Crimson Red + 9-o'Clock Spotlight) --- */
 .wok-hero {
   display: block !important;
   position: relative;
   border-radius: 28px;
   overflow: hidden;
   background:
-    radial-gradient(circle at 78% 45%, rgba(168, 13, 42, .48), transparent 54%),
-    linear-gradient(125deg, #4b140b 0%, #6b2212 48%, #2e0805 100%);
-  border: 1px solid rgba(245, 184, 29, .32);
-  box-shadow: 0 24px 52px rgba(75, 20, 11, .28);
+    radial-gradient(circle at 78% 48%, rgba(220, 38, 38, .44), transparent 56%),
+    linear-gradient(125deg, #8b0924 0%, #ba0e30 50%, #630618 100%);
+  border: 1px solid rgba(245, 184, 29, .36);
+  box-shadow: 0 24px 52px rgba(101, 7, 25, .32);
   color: #fffdf8;
 }
 
 .wok-hero-grid {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
   align-items: center;
-  gap: 1.5rem;
-  padding: 2rem 2rem 3.4rem;
+  gap: 1rem;
+  padding: 2rem 1.25rem 3.4rem 2.25rem;
 }
 
 .wok-eyebrow-row {
@@ -820,36 +905,37 @@ body.theme-wok .cb-classic-hero {
   color: rgba(255, 248, 236, .58);
 }
 
-/* Round Linen Table */
+/* Round Oversized Linen Table (9-o'clock spotlight) */
 .wok-table-wrap {
   position: relative;
   display: grid;
   place-items: center;
-  padding: .5rem 0;
+  padding: .25rem 0;
+  justify-items: end;
 }
 
 .wok-table-glow {
   position: absolute;
-  width: 320px;
-  height: 320px;
+  width: 410px;
+  height: 410px;
+  right: -40px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(245, 184, 29, .24), transparent 65%);
+  background: radial-gradient(circle, rgba(245, 184, 29, .26), transparent 65%);
   pointer-events: none;
 }
 
 .wok-linen-table {
   position: relative;
-  width: min(360px, 76vw);
+  width: min(460px, 84vw);
   aspect-ratio: 1;
+  margin-right: -68px;
   border-radius: 9999px;
   background:
-    repeating-linear-gradient(0deg, rgba(120, 82, 48, .05) 0 1px, transparent 1px 4px),
-    repeating-linear-gradient(90deg, rgba(120, 82, 48, .05) 0 1px, transparent 1px 4px),
-    radial-gradient(circle at 32% 30%, #f5ead6, #dfd0b8 72%, #c9b597 100%);
-  border: 8px solid rgba(90, 42, 22, .65);
+    radial-gradient(circle at 32% 30%, #ffffff, #f7f0e4 74%, #e2d3bd 100%);
+  border: 10px solid rgba(255, 255, 255, .92);
   box-shadow:
-    inset 0 0 36px rgba(84, 43, 18, .22),
-    0 24px 48px rgba(0, 0, 0, .42);
+    inset 0 0 36px rgba(101, 7, 25, .12),
+    0 24px 56px rgba(0, 0, 0, .38);
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -859,40 +945,56 @@ body.theme-wok .cb-classic-hero {
   cursor: grabbing;
 }
 
-.wok-table-ring-text {
+.wok-ring-svg {
   position: absolute;
-  inset: 22%;
-  border-radius: 9999px;
-  border: 1px dashed rgba(101, 7, 25, .24);
-  display: grid;
-  place-items: center;
-  text-align: center;
-  padding: 1.2rem;
-  font-size: .56rem;
-  font-weight: 800;
-  letter-spacing: .2em;
-  color: rgba(101, 7, 25, .42);
+  inset: 14%;
+  width: 72%;
+  height: 72%;
   pointer-events: none;
+  transition: transform .7s cubic-bezier(.22, 1, .36, 1);
+}
+.wok-linen-table.is-dragging .wok-ring-svg { transition: none; }
+.wok-ring-svg-txt {
+  fill: rgba(152, 12, 40, .42);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 3.4px;
+}
+
+.wok-hero-float-spice {
+  position: absolute;
+  font-size: 20px;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .25));
+  animation: wokSpiceFloat 3.4s ease-in-out infinite alternate;
+  z-index: 2;
+}
+.wok-hero-float-spice.s1 { left: 31%; top: 34%; animation-delay: 0s; }
+.wok-hero-float-spice.s2 { left: 34%; bottom: 32%; animation-delay: .8s; }
+.wok-hero-float-spice.s3 { left: 42%; top: 48%; animation-delay: 1.5s; }
+@keyframes wokSpiceFloat {
+  from { transform: translateY(0) rotate(-10deg) scale(.95); }
+  to   { transform: translateY(-7px) rotate(12deg) scale(1.08); }
 }
 
 .wok-spotlight-aura {
   position: absolute;
-  left: 50%;
-  bottom: 2px;
-  width: 114px;
-  height: 114px;
-  transform: translateX(-50%);
+  left: 6px;
+  top: 50%;
+  width: 124px;
+  height: 124px;
+  transform: translateY(-50%);
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(249, 115, 22, .45) 0%, rgba(234, 88, 12, .16) 54%, transparent 72%);
-  border: 2px solid rgba(249, 115, 22, .52);
-  box-shadow: 0 0 28px rgba(249, 115, 22, .34);
+  background: radial-gradient(circle, color-mix(in srgb, var(--ring-col, #22c55e) 32%, transparent) 0%, transparent 72%);
+  border: 3px solid var(--ring-col, #22c55e);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--ring-col, #22c55e) 42%, transparent);
   pointer-events: none;
   animation: wokAuraPulse 2s ease-in-out infinite alternate;
 }
 
 @keyframes wokAuraPulse {
-  from { transform: translateX(-50%) scale(.96); opacity: .78; }
-  to   { transform: translateX(-50%) scale(1.06); opacity: 1; }
+  from { transform: translateY(-50%) scale(.96); opacity: .78; }
+  to   { transform: translateY(-50%) scale(1.05); opacity: 1; }
 }
 
 .wok-hero-wheel {
@@ -911,23 +1013,23 @@ body.theme-wok .cb-classic-hero {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 82px;
-  height: 82px;
-  margin: -41px 0 0 -41px;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
   border-radius: 9999px;
   background: #fffdf8;
-  border: 3px solid #e7d7c0;
+  border: 4px solid #e7d7c0;
   padding: 4px;
-  box-shadow: 0 10px 20px rgba(31, 22, 20, .28);
-  transform: rotate(var(--plate-ang, 0deg)) translateY(118px);
+  box-shadow: 0 12px 24px rgba(31, 22, 20, .28);
+  transform: rotate(var(--plate-ang, 0deg)) translateX(-166px);
   pointer-events: auto;
   cursor: pointer;
   transition: box-shadow .3s ease, border-color .3s ease;
 }
 
 .wok-hero-plate.is-active {
-  border-color: #f5b81d;
-  box-shadow: 0 14px 30px rgba(152, 12, 40, .42), 0 0 0 4px rgba(245, 184, 29, .55);
+  border-color: var(--ring-col, #f5b81d);
+  box-shadow: 0 16px 34px rgba(152, 12, 40, .38), 0 0 0 5px color-mix(in srgb, var(--ring-col, #f5b81d) 45%, transparent);
   z-index: 3;
 }
 
@@ -1659,25 +1761,31 @@ body.theme-wok .cb-classic-hero {
 /* --- Responsive Mobile Adjustments --- */
 @media (max-width: 820px) {
   .wok-hero-grid,
-  .wok-set-grid {
+  .wok-set-grid,
+  .wok-set-grid-3 {
     grid-template-columns: 1fr;
   }
   .wok-hero-grid {
     padding: 1.35rem 1.15rem 3.2rem;
   }
+  .wok-table-wrap {
+    justify-items: center;
+  }
   .wok-linen-table {
-    width: min(290px, 78vw);
+    width: min(300px, 80vw);
+    margin-right: 0;
   }
   .wok-spotlight-aura {
-    width: 92px;
-    height: 92px;
-    bottom: 2px;
+    width: 90px;
+    height: 90px;
+    left: 4px;
+    top: 50%;
   }
   .wok-hero-plate {
-    width: 68px;
-    height: 68px;
-    margin: -34px 0 0 -34px;
-    transform: rotate(var(--plate-ang, 0deg)) translateY(96px);
+    width: 70px;
+    height: 70px;
+    margin: -35px 0 0 -35px;
+    transform: rotate(var(--plate-ang, 0deg)) translateX(-102px);
   }
   .wok-strips {
     flex-direction: column;
@@ -2699,4 +2807,334 @@ body.theme-wok.theme-dark .wok-book-chip.is-active {
 
 .cb-bb8:hover .cb-bb8__head::after {
   background-position: 0 0 !important;
+}
+
+/* ==========================================================================
+   THE WOK — New Video-Matched Sections (Set Picker, Fierce Fire,
+   Inline 3D Open-The-Book, Wildly Delicious Mood Fan & Today's Special)
+   ========================================================================== */
+.wok-set-grid-3 {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr) minmax(0, .9fr);
+  gap: 1.15rem;
+  align-items: center;
+}
+.wok-picker-col { min-width: 0; }
+.wok-set-list {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  max-height: 318px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.wok-set-item {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .5rem .65rem;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #ece0ce;
+  transition: border-color .2s ease, background-color .2s ease;
+}
+.wok-set-item.is-on-table {
+  border-color: #980c28;
+  background: #fff5f6;
+}
+.wok-set-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  overflow: hidden;
+  border: 2px solid #e7d7c0;
+  flex-shrink: 0;
+}
+.wok-set-meta { min-width: 0; flex: 1; }
+.wok-set-meta b { display: block; font-size: .8rem; font-weight: 800; color: #1f1614; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wok-set-meta span { display: block; font-size: .72rem; font-weight: 700; color: #980c28; }
+.wok-set-add {
+  padding: .34rem .7rem;
+  border-radius: 9999px;
+  background: #980c28;
+  color: #fffdf8;
+  font-size: .7rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.wok-set-step {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  background: #980c28;
+  color: #fff;
+  border-radius: 9999px;
+  padding: 2px 7px;
+  font-size: .74rem;
+}
+.wok-set-step button { font-weight: 900; padding: 0 3px; }
+.wok-set-sold { font-size: .7rem; font-weight: 800; color: #94a3b8; }
+.wok-set-catbar {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: .5rem;
+  margin-top: 1.15rem;
+  padding-top: .95rem;
+  border-top: 1px dashed #e2d3bd;
+}
+.wok-set-catbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .42rem .9rem;
+  border-radius: 9999px;
+  border: 1px solid #e2d3bd;
+  background: #fbf5ea;
+  color: #5c4338;
+  font-size: .75rem;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all .2s ease;
+}
+.wok-set-catbtn.is-active {
+  background: #980c28;
+  border-color: #980c28;
+  color: #fffdf8;
+}
+
+/* Dark Fierce Fire Showcase */
+.wok-fire-sec {
+  position: relative;
+  margin-top: 1.25rem;
+  border-radius: 26px;
+  padding: 1.8rem 1.5rem;
+  background: radial-gradient(circle at 55% 0%, rgba(234, 88, 12, .24), transparent 52%), #110908;
+  border: 1px solid rgba(245, 184, 29, .24);
+  overflow: hidden;
+  color: #fffdf8;
+}
+.wok-fire-kicker {
+  display: inline-block;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .16em;
+  color: #f5b81d;
+}
+.wok-fire-title {
+  font-family: 'Anton', 'Archivo', Impact, sans-serif !important;
+  font-weight: 400 !important;
+  font-size: clamp(1.75rem, 3.4vw, 2.7rem);
+  line-height: 1.02;
+  margin-top: .3rem;
+}
+.wok-fire-title span { color: #f97316; }
+.wok-fire-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .85rem;
+  margin-top: 1.25rem;
+}
+.wok-fire-card {
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(245, 184, 29, .18);
+  overflow: hidden;
+  transition: transform .28s cubic-bezier(.22, 1, .36, 1), border-color .28s ease;
+}
+.wok-fire-card:hover { transform: translateY(-4px); border-color: rgba(245, 184, 29, .55); }
+.wok-fire-thumb {
+  position: relative;
+  height: 120px;
+  background: linear-gradient(135deg, #2b130f, #1c0b09);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.wok-fire-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.wok-fire-emoji { font-size: 46px; }
+.wok-fire-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, .75);
+  color: #f5b81d;
+  font-size: .65rem;
+  font-weight: 900;
+}
+.wok-fire-info { padding: .75rem .85rem; }
+.wok-fire-info h4 { font-size: .85rem; font-weight: 800; color: #fffdf8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wok-fire-info p { font-size: .68rem; color: rgba(255, 248, 236, .65); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wok-fire-foot { display: flex; align-items: center; justify-content: space-between; margin-top: .6rem; }
+.wok-fire-foot b { font-size: .92rem; color: #f5b81d; }
+.wok-fire-add { padding: .3rem .68rem; border-radius: 9999px; background: #f5b81d; color: #1f1614; font-size: .7rem; font-weight: 900; }
+.wok-fire-add:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Inline 3D "OPEN THE BOOK" */
+.wok-book-inline-wrap {
+  position: relative;
+  margin-top: 1.5rem;
+  padding: 1.65rem 1.25rem;
+  border-radius: 26px;
+  background: #faf3e6;
+  border: 1px solid #e6d8c3;
+  overflow: hidden;
+}
+.wok-book-bg-chars {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(6rem, 18vw, 13rem);
+  font-weight: 900;
+  color: rgba(152, 12, 40, .06);
+  pointer-events: none;
+  user-select: none;
+}
+.wok-book-closed-stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: .75rem 0 1rem;
+}
+.wok-book-cover {
+  position: relative;
+  width: min(260px, 74vw);
+  aspect-ratio: 3 / 4;
+  border-radius: 6px 18px 18px 6px;
+  background: linear-gradient(135deg, #b50b2e 0%, #7f071f 100%);
+  border: 2px solid #f5b81d;
+  box-shadow: -10px 14px 32px rgba(61, 14, 18, .35), inset 10px 0 18px rgba(0, 0, 0, .28);
+  color: #fffdf8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 1.25rem;
+  cursor: pointer;
+  transform: perspective(900px) rotateY(-8deg);
+  transition: transform .36s cubic-bezier(.34, 1.56, .64, 1), box-shadow .36s ease;
+}
+.wok-book-cover:hover {
+  transform: perspective(900px) rotateY(-18deg) translateY(-6px) scale(1.03);
+  box-shadow: -16px 22px 42px rgba(61, 14, 18, .44);
+}
+.wok-cover-flame { font-size: 40px; }
+.wok-cover-brand { font-size: .72rem; font-weight: 900; letter-spacing: .24em; color: #f5b81d; }
+.wok-cover-main { font-family: 'Anton', 'Archivo', sans-serif; font-size: 2.35rem; line-height: 1; }
+.wok-cover-sub { font-size: .62rem; font-weight: 800; letter-spacing: .14em; opacity: .78; margin-top: 8px; }
+.wok-book-open-stage {
+  position: relative;
+  z-index: 1;
+  animation: wokBookUnfold .48s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes wokBookUnfold {
+  from { opacity: 0; transform: perspective(1200px) rotateY(-24deg) scale(.92); }
+  to   { opacity: 1; transform: none; }
+}
+.wok-book-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6rem; margin-top: .9rem; }
+.wok-book-fold { padding: .4rem .95rem; border-radius: 9999px; background: #980c28; color: #fffdf8; font-size: .72rem; font-weight: 900; }
+
+/* "WILDLY DELICIOUS." Mood Fan + "TODAY'S SPECIAL" Card */
+.wok-mood-wrap { margin-top: 1.5rem; }
+.wok-mood-head { text-align: center; margin-bottom: 1rem; }
+.wok-mood-fan {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .85rem;
+  padding: .5rem .25rem 1.25rem;
+}
+.wok-mood-card {
+  position: relative;
+  height: 220px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: linear-gradient(155deg, #980c28, #580515);
+  border: 2px solid rgba(245, 184, 29, .35);
+  box-shadow: 0 16px 32px rgba(101, 7, 25, .24);
+  transform: rotate(var(--m-rot, 0deg));
+  transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), box-shadow .35s ease;
+  text-align: left;
+  cursor: pointer;
+}
+.wok-mood-card:hover {
+  transform: rotate(0deg) translateY(-10px) scale(1.04);
+  box-shadow: 0 24px 44px rgba(101, 7, 25, .36);
+  z-index: 4;
+}
+.wok-mood-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .78; }
+.wok-mood-emoji { position: absolute; inset: 0; display: grid; place-items: center; font-size: 64px; opacity: .88; }
+.wok-mood-num { position: absolute; top: 10px; right: 10px; z-index: 2; padding: 2px 8px; border-radius: 9999px; background: #f5b81d; color: #1f1614; font-size: .66rem; font-weight: 900; }
+.wok-mood-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 1.5rem .85rem .8rem;
+  background: linear-gradient(180deg, transparent 0%, rgba(15, 5, 7, .92) 70%);
+  color: #fffdf8;
+}
+.wok-mood-cap b { display: block; font-size: .86rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wok-mood-cap small { display: block; font-size: .7rem; font-weight: 700; color: #f5b81d; }
+
+.wok-today-special {
+  margin-top: .5rem;
+  border-radius: 26px;
+  padding: 1.5rem 2rem;
+  background: linear-gradient(125deg, #c81034 0%, #980c28 55%, #650719 100%);
+  border: 2px solid rgba(245, 184, 29, .45);
+  box-shadow: 0 22px 46px rgba(101, 7, 25, .28);
+  color: #fffdf8;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+.wok-special-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: #f5b81d;
+  color: #1f1614;
+  font-size: .66rem;
+  font-weight: 900;
+  letter-spacing: .12em;
+}
+.wok-today-special h4 {
+  font-family: 'Anton', 'Archivo', Impact, sans-serif !important;
+  font-weight: 400 !important;
+  font-size: clamp(1.85rem, 4vw, 3rem);
+  line-height: .96;
+  text-transform: uppercase;
+  margin-top: .5rem;
+}
+.wok-today-special h4 strong { display: block; color: #f5b81d; font-weight: 400; }
+.wok-today-special p { font-size: .85rem; color: rgba(255, 248, 236, .82); margin-top: .45rem; }
+.wok-special-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1rem; }
+.wok-special-price { font-family: 'Anton', 'Archivo', sans-serif; font-size: 1.75rem; color: #fffdf8; margin-right: .25rem; }
+.wok-special-plate {
+  width: 164px;
+  height: 164px;
+  border-radius: 9999px;
+  background: #fffdf8;
+  padding: 6px;
+  border: 4px solid #f5b81d;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, .34);
+  overflow: hidden;
+  animation: wokSpecialSpin 18s linear infinite;
+}
+@keyframes wokSpecialSpin { to { transform: rotate(360deg); } }
+
+@media (max-width: 820px) {
+  .wok-fire-cards, .wok-mood-fan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wok-mood-card { height: 185px; transform: none; }
+  .wok-today-special { justify-content: center; text-align: center; padding: 1.25rem; }
+  .wok-special-actions { justify-content: center; }
 }

@@ -221,17 +221,38 @@
 
     h += '<p class="text-xs font-black text-slate-500 uppercase tracking-wider px-1">Settings</p>';
     var dark = document.body.classList.contains('theme-dark');
-    var style = (window.CBTheme && CBTheme.getStyle) ? CBTheme.getStyle() : (document.body.classList.contains('theme-wok') ? 'wok' : 'classic');
+    var style = (window.CBTheme && CBTheme.getStyle) ? CBTheme.getStyle() : (document.body.classList.contains('theme-wok') ? 'wok' : (document.body.classList.contains('theme-glass') ? 'glass' : 'classic'));
+    var glassOn = (window.CBTheme && CBTheme.isGlassOn) ? CBTheme.isGlassOn() : document.body.classList.contains('cb-liquid-on');
+    var glassPreset = (window.CBTheme && CBTheme.getGlassPreset) ? CBTheme.getGlassPreset() : 'crystal';
+    var pol = (window.CBTheme && CBTheme.getGlassPolicy) ? CBTheme.getGlassPolicy() : { policy: 'user', preset: 'crystal', appTheme: 'user' };
+    var presets = (window.CBLiquidGlass && CBLiquidGlass.presets) ? CBLiquidGlass.presets : [];
+    var styleLabel = style === 'wok' ? 'The Wok' : style === 'glass' ? 'Liquid Glass' : 'Classic';
+    var styleBadgeCls = style === 'wok' ? 'bg-rose-100 text-rose-800' : style === 'glass' ? 'bg-sky-100 text-sky-800' : 'bg-orange-100 text-orange-700';
     var set = '';
     set += '<div class="p-4">'
       + '<div class="flex items-center justify-between gap-2 mb-3">'
       + '<div><p class="font-black text-slate-900">🎨 App Theme</p>'
-      + '<p class="text-xs text-slate-500">Choose between Classic and The Wok style</p></div>'
-      + '<span class="text-[11px] font-black px-2.5 py-1 rounded-full ' + (style === 'wok' ? 'bg-rose-100 text-rose-800' : 'bg-orange-100 text-orange-700') + '">' + (style === 'wok' ? 'The Wok' : 'Classic') + '</span>'
+      + '<p class="text-xs text-slate-500">' + (pol.appTheme !== 'user' ? '🛡️ Set globally by Admin' : 'Choose Classic, The Wok, or Liquid Glass') + '</p></div>'
+      + '<span class="text-[11px] font-black px-2.5 py-1 rounded-full ' + styleBadgeCls + '">' + styleLabel + '</span>'
       + '</div>'
-      + '<div class="grid grid-cols-2 gap-2.5">'
-      + themeOptionCard('classic', 'Classic', 'Old style • Orange', style === 'classic', ['#f97316', '#0f172a', '#ffffff'])
-      + themeOptionCard('wok', 'The Wok', 'Crimson, gold & cream', style === 'wok', ['#980c28', '#f5b81d', '#faf5eb'])
+      + '<div class="grid grid-cols-3 gap-2">'
+      + themeOptionCard('classic', 'Classic', 'Clean Orange', style === 'classic', ['#f97316', '#0f172a', '#ffffff'], pol.appTheme !== 'user')
+      + themeOptionCard('wok', 'The Wok', 'Crimson & Gold', style === 'wok', ['#980c28', '#f5b81d', '#faf5eb'], pol.appTheme !== 'user')
+      + themeOptionCard('glass', 'Liquid', 'WebGL Glass', style === 'glass', ['#38bdf8', '#6366f1', '#e0f2fe'], pol.appTheme !== 'user')
+      + '</div>'
+      + '<div class="mt-3 pt-3 border-t border-slate-100">'
+      + '<div class="flex items-center justify-between gap-2">'
+      + '<div><p class="font-black text-xs text-slate-800">🫧 Liquid Glass Lens (All Themes)</p>'
+      + '<p class="text-[11px] text-slate-500">' + (pol.policy === 'user' ? 'Apply WebGL refraction &amp; frost to any theme' : ('🛡️ ' + (pol.policy === 'on' ? 'Enabled globally by Admin' : 'Disabled globally by Admin'))) + '</p></div>'
+      + '<button type="button" data-act="glass-toggle"' + (pol.policy !== 'user' ? ' disabled' : '') + ' aria-pressed="' + String(glassOn) + '" class="px-3 py-1.5 rounded-full text-xs font-black transition ' + (glassOn ? 'bg-sky-600 text-white' : 'bg-slate-200 text-slate-700') + (pol.policy !== 'user' ? ' opacity-60 cursor-not-allowed' : '') + '">' + (glassOn ? 'ON' : 'OFF') + '</button>'
+      + '</div>'
+      + (presets.length ? '<div class="grid grid-cols-4 gap-1.5 mt-2.5">' + presets.map(function (pr) {
+        var activePr = glassPreset === pr.id;
+        var dis = pol.policy === 'on' || pol.policy === 'off';
+        return '<button type="button" data-act="glass-preset" data-preset="' + esc(pr.id) + '"' + (dis ? ' disabled' : '') + ' title="' + esc(pr.label) + '" class="px-1.5 py-1.5 rounded-xl border text-center transition ' + (activePr ? 'border-sky-500 bg-sky-50 ring-1 ring-sky-400' : 'border-slate-200 bg-slate-50 hover:border-slate-300') + (dis ? ' opacity-60 cursor-not-allowed' : '') + '">'
+          + '<span class="block w-full h-2.5 rounded-full mb-1" style="background:linear-gradient(90deg,' + pr.hex[0] + ',' + pr.hex[1] + ',' + pr.hex[2] + ')"></span>'
+          + '<span class="block text-[10px] font-bold text-slate-800 truncate">' + esc(pr.name) + '</span></button>';
+      }).join('') + '</div>' : '')
       + '</div></div>';
     if ($('themeToggle')) set += row(dark ? '☀️' : '🌙', 'Dark mode', dark ? 'On — tap to switch to light' : 'Off — tap to switch to dark', 'theme');
     if (me() && me().email) set += row('🔒', 'Change password', 'Keep your account safe', 'pass');
@@ -244,19 +265,19 @@
     return shell(h, animate);
   }
   function stat(v, k) { return '<div class="bg-white border rounded-2xl py-3 px-1"><p class="text-lg font-black truncate">' + esc(v) + '</p><p class="text-[11px] text-slate-500 font-bold">' + k + '</p></div>'; }
-  function themeOptionCard(id, title, sub, active, colors) {
+  function themeOptionCard(id, title, sub, active, colors, locked) {
     var swatches = colors.map(function (c) {
-      return '<span class="w-4 h-4 rounded-full border border-black/15" style="background:' + c + '"></span>';
+      return '<span class="w-3.5 h-3.5 rounded-full border border-black/15" style="background:' + c + '"></span>';
     }).join('');
     var ring = active
-      ? (id === 'wok' ? 'border-2 border-[#980c28] bg-[#fff8ef] ring-2 ring-[#f5b81d]/60' : 'border-2 border-orange-500 bg-orange-50/70')
+      ? (id === 'wok' ? 'border-2 border-[#980c28] bg-[#fff8ef] ring-2 ring-[#f5b81d]/60' : id === 'glass' ? 'border-2 border-sky-500 bg-sky-50/80 ring-2 ring-sky-300/60' : 'border-2 border-orange-500 bg-orange-50/70')
       : 'border border-slate-200 bg-slate-50/70 hover:border-slate-300';
-    return '<button type="button" data-act="style" data-style="' + id + '" aria-pressed="' + String(active) + '" class="rounded-2xl p-3 text-left transition ' + ring + '">'
-      + '<div class="flex items-center justify-between gap-1 mb-2"><span class="flex items-center -space-x-1">' + swatches + '</span>'
-      + (active ? '<span class="text-[10px] font-black uppercase px-1.5 py-0.5 rounded-full ' + (id === 'wok' ? 'bg-[#980c28] text-[#f5b81d]' : 'bg-orange-500 text-white') + '">Active</span>' : '')
+    return '<button type="button" data-act="style" data-style="' + id + '"' + (locked ? ' disabled' : '') + ' aria-pressed="' + String(active) + '" class="rounded-2xl p-2.5 text-left transition ' + ring + (locked ? ' opacity-70 cursor-not-allowed' : '') + '">'
+      + '<div class="flex items-center justify-between gap-1 mb-1.5"><span class="flex items-center -space-x-1">' + swatches + '</span>'
+      + (active ? '<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full ' + (id === 'wok' ? 'bg-[#980c28] text-[#f5b81d]' : id === 'glass' ? 'bg-sky-600 text-white' : 'bg-orange-500 text-white') + '">On</span>' : '')
       + '</div>'
-      + '<p class="font-black text-sm text-slate-900 leading-tight">' + title + '</p>'
-      + '<p class="text-[11px] text-slate-500 mt-0.5 leading-tight">' + sub + '</p></button>';
+      + '<p class="font-black text-xs text-slate-900 leading-tight">' + title + '</p>'
+      + '<p class="text-[10px] text-slate-500 mt-0.5 leading-tight truncate">' + sub + '</p></button>';
   }
 
   function field(id, label, val, extra) {
@@ -355,10 +376,31 @@
       return setTimeout(render, 60);
     }
     if (act === 'style') {
-      var nextStyle = t.getAttribute('data-style') === 'wok' ? 'wok' : 'classic';
+      var rawStyle = t.getAttribute('data-style');
+      var nextStyle = rawStyle === 'wok' ? 'wok' : rawStyle === 'glass' ? 'glass' : 'classic';
       if (window.CBTheme && CBTheme.setStyle) CBTheme.setStyle(nextStyle);
       render();
-      toast(nextStyle === 'wok' ? 'Theme: The Wok (Crimson & Gold) ✨' : 'Theme: Classic CampusBite');
+      toast(nextStyle === 'wok' ? 'Theme: The Wok (Crimson & Gold) ✨' : nextStyle === 'glass' ? 'Theme: Liquid Glass (WebGL) 🫧' : 'Theme: Classic CampusBite');
+      return;
+    }
+    if (act === 'glass-toggle') {
+      if (window.CBTheme && CBTheme.setGlassEnabled) {
+        var nextGlass = !CBTheme.isGlassOn();
+        CBTheme.setGlassEnabled(nextGlass);
+        render();
+        toast(nextGlass ? 'Liquid Glass Lens ON 🫧' : 'Liquid Glass Lens OFF');
+      }
+      return;
+    }
+    if (act === 'glass-preset') {
+      var pid = t.getAttribute('data-preset') || 'crystal';
+      if (window.CBTheme && CBTheme.setGlassPreset) {
+        if (!CBTheme.isGlassOn() && CBTheme.setGlassEnabled) CBTheme.setGlassEnabled(true);
+        CBTheme.setGlassPreset(pid);
+        render();
+        var prObj = window.CBLiquidGlass && CBLiquidGlass.getPreset ? CBLiquidGlass.getPreset(pid) : null;
+        toast('Liquid Glass Preset: ' + (prObj ? prObj.label : pid) + ' ✨');
+      }
       return;
     }
     if (act === 'go') { var id = t.getAttribute('data-id'); closePanel(); var tab = $(id); if (tab) setTimeout(function () { tab.click(); }, 30); return; }

@@ -222,7 +222,7 @@
     mountChip(); mountAdmin();
     ['loginView', 'logoutBtn'].forEach(function (id) { var el = $(id); if (el && window.MutationObserver) new MutationObserver(function () { setTimeout(sync, 60); }).observe(el, { attributes: true, attributeFilter: ['class'] }); });
     if (window.firebase && firebase.apps && firebase.apps.length) firebase.auth().onAuthStateChanged(function () { setTimeout(sync, 250); });
-    setInterval(sync, 3000); sync();
+    setInterval(function () { if (!document.hidden) sync(); }, 8000); sync();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true }); else boot();
 

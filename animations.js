@@ -119,7 +119,7 @@
       if (!menu || !menu.offsetParent) return;
       var categories = Array.prototype.slice.call(doc.querySelectorAll('.cat-btn'));
       if (categories.length < 2) return;
-      var current = categories.findIndex(function (button) { return button.classList.contains('bg-slate-900'); });
+      var current = categories.findIndex(function (button) { return button.hasAttribute('data-selected') || button.classList.contains('bg-slate-900'); });
       if (current < 0) current = 0;
       var next = (current + direction + categories.length) % categories.length;
       if (on()) retrigger(menu, direction > 0 ? 'cb-menu-slide-left' : 'cb-menu-slide-right', 350);
@@ -324,7 +324,12 @@
       ? { img: srcEl.currentSrc || srcEl.src }
       : { emoji: srcEl ? srcEl.textContent.trim() : '🍽️' };
     setTimeout(function () {                                 // after the app's own handler ran
-      if (cartQty() > before) fly(from, visual, key);        // only if the add really succeeded
+      if (cartQty() > before) {
+        fly(from, visual, key);                              // only if the add really succeeded
+        if (card && /Pre-Order|🎉/.test(btn.textContent + ' ' + card.textContent)) {
+          burst(from.x, from.y, ['🎉', '✨', '🎊', '💜'], 8, 64);
+        }
+      }
     }, 40);
   }, true);
 
@@ -399,7 +404,8 @@
         tiltEl.style.setProperty('--cb-gy', (py * 100).toFixed(1) + '%');
       }
     }
-    var hero = heroEl();
+    if (!tiltEl && (window.scrollY || 0) > 450) return;
+    var hero = (window.scrollY || 0) <= 450 ? heroEl() : null;
     if (hero && hero.offsetParent) {
       var hr = hero.getBoundingClientRect();
       var nx = (e.clientX - hr.left) / hr.width - .5;
@@ -429,7 +435,7 @@
   }, { passive: true });
 
   doc.addEventListener('pointermove', function (e) {
-    if (!on()) return;
+    if (!on() || doc.hidden) return;
     var card = e.target.closest ? e.target.closest('.food-card') : null;
     if (e.pointerType === 'mouse') {
       if (tiltEl && tiltEl !== card) resetTilt(tiltEl);
@@ -439,6 +445,7 @@
       tiltEl = null;
       return;
     }
+    if (!tiltEl && ((window.scrollY || 0) > 450 || !heroEl() || !heroEl().offsetParent)) return;
     lastEv = e;
     if (!raf) raf = requestAnimationFrame(frame);
   }, { passive: true });
@@ -493,9 +500,10 @@
   function enterView(v) {
     if (!on()) return;
     Array.prototype.forEach.call(v.children, function (c, i) { c.style.setProperty('--cb-k', Math.min(i, 8)); });
-    retrigger(v, 'cb-view-in', 900);
+    retrigger(v, 'cb-view-in', 650);
     replayNumbers(v);
-    if (v.id === 'studentView') { seen.clear(); setTimeout(function () { stagger($('menu')); }, 350); }
+    if (v.id === 'studentView') { seen.clear(); stagger($('menu')); }
+    if (['studentOrdersView', 'kitchenView', 'ownerView'].indexOf(v.id) >= 0) { seenListKeys.clear(); enhanceOrderLists(); }
   }
   doc.querySelectorAll('#studentView,#studentOrdersView,#kitchenView,#ownerView,#adminView,#reportView,[id^="admin"][id$="Section"]')
     .forEach(function (v) {
@@ -606,6 +614,7 @@
   function mountHero() {
     var hero = heroEl();
     if (!hero || hero.querySelector('.cb-floaters')) return;
+    hero.classList.add('cb-hero-aura');
     var items = [['🍛', 6, 10, 6.5, 26], ['🥟', 24, 58, 7.5, 18], ['☕', 3, 60, 5.8, 32],
                  ['🍟', 30, 6, 8, 14], ['🥪', 15, 34, 6.8, 22], ['🍜', 38, 62, 7.2, 12]];   // emoji, right%, top%, seconds, depth
     var wrap = doc.createElement('div');
@@ -846,6 +855,293 @@
   }
 
   /* ------------------------------------------------------------------
+     12. Modals, Cart Pop, Pre-Order Shimmer, List Stagger & Ready Glow
+     ------------------------------------------------------------------ */
+  doc.querySelectorAll('.modal-backdrop').forEach(function (bd) {
+    if (bd.id === 'loginView') return;
+    var wasHidden = bd.classList.contains('hidden');
+    new MutationObserver(function () {
+      var isHidden = bd.classList.contains('hidden');
+      if (wasHidden && !isHidden && on()) {
+        retrigger(bd, 'cb-modal-fade', 280);
+        var shell = bd.querySelector('.modal-shell');
+        if (shell) retrigger(shell, 'cb-modal-pop', 420);
+      }
+      wasHidden = isHidden;
+    }).observe(bd, { attributes: true, attributeFilter: ['class'] });
+  });
+
+  var cartItemsEl = $('cartItems');
+  if (cartItemsEl) {
+    new MutationObserver(function () {
+      if (!on()) return;
+      Array.prototype.forEach.call(cartItemsEl.children, function (row, i) {
+        row.style.setProperty('--cb-i', Math.min(i, 10));
+        row.classList.add('cb-cart-row');
+      });
+    }).observe(cartItemsEl, { childList: true });
+  }
+
+  var cartCountEl = $('cartCount');
+  if (cartCountEl) {
+    var prevCountTxt = cartCountEl.textContent;
+    new MutationObserver(function () {
+      if (cartCountEl.textContent !== prevCountTxt && on()) retrigger(cartCountEl, 'cb-qty-pop', 360);
+      prevCountTxt = cartCountEl.textContent;
+    }).observe(cartCountEl, { childList: true, characterData: true, subtree: true });
+  }
+
+  var seenListKeys = new Set();
+  function stampCards(rootEl, selector, keyFn) {
+    if (!rootEl || !rootEl.offsetParent) return;
+    var i = 0;
+    rootEl.querySelectorAll(selector).forEach(function (card) {
+      var key = keyFn(card, i);
+      if (seenListKeys.has(key)) return;
+      seenListKeys.add(key);
+      card.style.setProperty('--cb-i', Math.min(i++, 12));
+      card.classList.add('cb-list-enter');
+      card.addEventListener('animationend', function () { card.classList.remove('cb-list-enter'); }, { once: true });
+    });
+  }
+
+  function enhanceOrderLists() {
+    if (!on()) return;
+    var ordersEl = $('orders');
+    if (ordersEl) {
+      stampCards(ordersEl, '.kitchen-order-card', function (card, i) {
+        var b = card.querySelector('.rounded-xl');
+        return 'k:' + (b ? b.textContent.trim() : i);
+      });
+      ordersEl.querySelectorAll('.kitchen-order-card').forEach(function (card) {
+        var st = card.querySelector('.kitchen-order-status');
+        card.classList.toggle('cb-ready-glow', !!(st && /Ready/i.test(st.textContent)));
+      });
+    }
+    var purchasesEl = $('myPurchases');
+    if (purchasesEl) {
+      stampCards(purchasesEl, 'article[data-order-key]', function (card, i) {
+        return 'p:' + (card.dataset.orderKey || i);
+      });
+      purchasesEl.querySelectorAll('article[data-order-key]').forEach(function (card) {
+        card.classList.toggle('cb-ready-glow', /\bReady\b/.test(card.textContent));
+      });
+    }
+    var ownerMenuEl = $('ownerMenu');
+    if (ownerMenuEl) {
+      stampCards(ownerMenuEl, '.management-card', function (card, i) {
+        var b = card.querySelector('b');
+        return 'm:' + (b ? b.textContent.trim() : i);
+      });
+    }
+    if (menuEl) {
+      menuEl.querySelectorAll('.bg-purple-600, .bg-purple-700').forEach(function (el) {
+        el.classList.add('cb-shimmer');
+      });
+    }
+  }
+  ['orders', 'myPurchases', 'ownerMenu', 'menu'].forEach(function (id) {
+    var node = $(id);
+    if (node) new MutationObserver(enhanceOrderLists).observe(node, { childList: true });
+  });
+  doc.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('#studentTab, #vendorTab, #ownerTab, #adminTab, .student-order-filter, #logoutBtn')) {
+      seenListKeys.clear();
+    }
+  }, true);
+  enhanceOrderLists();
+
+  doc.addEventListener('pointerdown', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (b && !b.disabled && on()) b.classList.add('cb-press');
+  }, { passive: true });
+
+  doc.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest || !on()) return;
+    var tab = t.closest('.cat-btn, .student-order-filter, .admin-section-btn');
+    if (tab) retrigger(tab, 'cb-tab-pop', 380);
+    var readyOrComplete = t.closest('[data-ready-index], button[onclick*="completeOrder"]');
+    if (readyOrComplete && !readyOrComplete.disabled) {
+      var pt = center(readyOrComplete);
+      burst(pt.x, pt.y, ['✓', '✨', '🍽️'], 7, 56);
+    }
+    var starBtn = t.closest('.review-star');
+    if (starBtn) {
+      var stars = parseInt(starBtn.getAttribute('data-star') || '0', 10);
+      var sPt = center(starBtn);
+      if (stars === 5) burst(sPt.x, sPt.y, ['⭐', '🌟', '🤩', '✨'], 10, 74);
+      else if (stars === 4) burst(sPt.x, sPt.y, ['✨', '😋', '💛'], 6, 52);
+      else if (stars === 3) burst(sPt.x, sPt.y, ['😊', '✨'], 4, 38);
+      else if (stars === 1) retrigger($('reviewReaction'), 'cb-shake', 460);
+    }
+  }, true);
+
+  /* ------------------------------------------------------------------
+     13. Universal Tab & Async Loading Transitions
+     ------------------------------------------------------------------ */
+  var topBar = null, tabLoader = null, loaderTimer = 0;
+
+  function buildTJChaseHtml() {
+    return '' +
+      '<div class="cb-tj-stage" aria-hidden="true">' +
+        '<div class="cb-tj-runner">' +
+          '<div class="cb-tj-tom-wrap">' +
+            '<span class="cb-tj-puffs" aria-hidden="true">💨</span>' +
+            '<div class="cb-tj-tom-sprite"></div>' +
+            '<span class="cb-tj-ground-shadow"></span>' +
+          '</div>' +
+          '<div class="cb-tj-jerry-wrap">' +
+            '<span class="cb-tj-puffs is-tiny" aria-hidden="true">💨</span>' +
+            '<div class="cb-tj-jerry-sprite"></div>' +
+            '<span class="cb-tj-ground-shadow is-small"></span>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function ensureLoaderEls() {
+    if (!doc.body) return false;
+    if (!topBar) {
+      topBar = doc.createElement('div');
+      topBar.className = 'cb-top-progress';
+      topBar.setAttribute('aria-hidden', 'true');
+      doc.body.appendChild(topBar);
+    }
+    if (!tabLoader) {
+      tabLoader = doc.createElement('div');
+      tabLoader.className = 'cb-tab-loader';
+      tabLoader.setAttribute('role', 'status');
+      tabLoader.setAttribute('aria-live', 'polite');
+      tabLoader.innerHTML =
+        '<div class="cb-tab-loader-card cb-tj-no-outline">' +
+          buildTJChaseHtml() +
+          '<p class="cb-loader-label">Loading…</p>' +
+          '<span class="cb-loader-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
+        '</div>';
+      doc.body.appendChild(tabLoader);
+    }
+    return true;
+  }
+
+  function revealActiveView() {
+    if (!on()) return;
+    doc.querySelectorAll('#studentView:not(.hidden),#studentOrdersView:not(.hidden),#kitchenView:not(.hidden),#ownerView:not(.hidden),#adminView:not(.hidden),#reportView:not(.hidden),[id^="admin"][id$="Section"]:not(.hidden)')
+      .forEach(function (v) { retrigger(v, 'cb-view-reveal', 420); });
+  }
+
+  function hideLoader() {
+    clearTimeout(loaderTimer);
+    loaderTimer = 0;
+    if (topBar) topBar.classList.remove('is-loading');
+    if (tabLoader) tabLoader.classList.remove('is-active');
+  }
+
+  function showLoader(label, opts) {
+    if (!on() || !ensureLoaderEls()) return;
+    var cfg = opts || {};
+    var duration = typeof cfg.duration === 'number' ? cfg.duration : 290;
+    var light = !!cfg.light;
+    var emblem = cfg.emblem || '🍽️';
+
+    topBar.classList.remove('is-loading');
+    void topBar.offsetWidth;
+    topBar.classList.add('is-loading');
+
+    if (!light) {
+      var lbl = tabLoader.querySelector('.cb-loader-label');
+      var emb = tabLoader.querySelector('.cb-loader-emblem');
+      if (lbl) lbl.textContent = label || 'Loading…';
+      if (emb) emb.textContent = emblem;
+      tabLoader.classList.add('is-active');
+    } else if (tabLoader) {
+      tabLoader.classList.remove('is-active');
+    }
+
+    clearTimeout(loaderTimer);
+    if (duration > 0) {
+      loaderTimer = setTimeout(hideLoader, duration);
+    }
+  }
+
+  var PORTAL_LOADERS = {
+    studentTab: { emblem: '🍽️', label: 'Loading Live Menu…' },
+    myOrdersTab: { emblem: '📦', label: 'Fetching Your Orders…' },
+    vendorTab: { emblem: '👨‍🍳', label: 'Syncing Kitchen Display…' },
+    foodMenuTab: { emblem: '🍛', label: 'Opening Menu & Stock…' },
+    kitchenMenuShortcut: { emblem: '🍛', label: 'Opening Menu & Stock…' },
+    adminTab: { emblem: '🛡️', label: 'Opening Shop Admin…' },
+    reportTab: { emblem: '💬', label: 'Loading Help & Support…' }
+  };
+
+  function cleanBtnText(btn) {
+    return String(btn && btn.textContent || '')
+      .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]+/gu, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 28);
+  }
+
+  doc.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest || !on()) return;
+
+    var portalBtn = t.closest('#studentTab, #myOrdersTab, #vendorTab, #foodMenuTab, #kitchenMenuShortcut, #adminTab, #reportTab');
+    if (portalBtn && !portalBtn.disabled) {
+      var info = PORTAL_LOADERS[portalBtn.id] || { emblem: '🍽️', label: 'Loading…' };
+      showLoader(info.label, { emblem: info.emblem, duration: 280 });
+      return;
+    }
+
+    var adminSecBtn = t.closest('.admin-section-btn');
+    if (adminSecBtn && !adminSecBtn.disabled) {
+      var secTxt = cleanBtnText(adminSecBtn) || 'Section';
+      var secEmblem = /theme|glass|wok/i.test(secTxt) ? '✨' : /master|control/i.test(secTxt) ? '🎛️' : /report|analytic/i.test(secTxt) ? '📊' : /pass|account|admin/i.test(secTxt) ? '🔐' : '🛡️';
+      showLoader('Opening ' + secTxt + '…', { emblem: secEmblem, duration: 260 });
+      return;
+    }
+
+    var headerDrawerBtn = t.closest('header button[id], #cbHeaderNav button');
+    if (headerDrawerBtn && !headerDrawerBtn.disabled && !headerDrawerBtn.closest('#studentTab,#myOrdersTab,#vendorTab,#foodMenuTab,#adminTab,#reportTab,#logoutBtn')) {
+      var hTxt = cleanBtnText(headerDrawerBtn);
+      var hId = String(headerDrawerBtn.id || '').toLowerCase();
+      if (/reward|wallet|analytic|monthly|profile|cart/.test(hId + ' ' + hTxt)) {
+        var hEmblem = /reward/i.test(hId + hTxt) ? '🏆' : /wallet/i.test(hId + hTxt) ? '👛' : /analytic|report/i.test(hId + hTxt) ? '📊' : /cart/i.test(hId + hTxt) ? '🛍️' : '✨';
+        showLoader('Loading ' + (hTxt || 'View') + '…', { emblem: hEmblem, duration: 230, light: hId === 'cartBtn' });
+        return;
+      }
+    }
+
+    var filterTab = t.closest('.cat-btn, .student-order-filter');
+    if (filterTab && !filterTab.disabled) {
+      showLoader('', { light: true, duration: 220 });
+      return;
+    }
+
+    var loginBtn = t.closest('#loginBtn');
+    if (loginBtn && !loginBtn.disabled) {
+      showLoader('Signing in to CampusBite…', { emblem: '🔐', duration: 2400 });
+    }
+  }, true);
+
+  if (lv) {
+    var prevLoginHidden = lv.classList.contains('hidden');
+    new MutationObserver(function () {
+      var h = lv.classList.contains('hidden');
+      if (!prevLoginHidden && h) {
+        hideLoader();
+      }
+      prevLoginHidden = h;
+    }).observe(lv, { attributes: true, attributeFilter: ['class'] });
+  }
+  if (le) {
+    new MutationObserver(function () {
+      if (!le.classList.contains('hidden') && le.textContent.trim()) hideLoader();
+    }).observe(le, { attributes: true, attributeFilter: ['class'], childList: true });
+  }
+
+  /* ------------------------------------------------------------------
      Public switch
      ------------------------------------------------------------------ */
   window.CampusBiteMotion = {
@@ -854,8 +1150,12 @@
       userOff = !v;
       try { localStorage.setItem('cb_motion', v ? 'on' : 'off'); } catch (e) {}
       root.classList.toggle('cb-off', userOff);
+      if (userOff) hideLoader();
       syncScene();
     },
+    showLoader: showLoader,
+    hideLoader: hideLoader,
+    buildTJChaseHtml: buildTJChaseHtml,
     confetti: confetti,
     vibe: vibe
   };

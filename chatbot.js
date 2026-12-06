@@ -571,7 +571,7 @@
       });
     }
     if (window.firebase && firebase.apps && firebase.apps.length) firebase.auth().onAuthStateChanged(function () { setTimeout(sync, 250); });
-    setInterval(sync, 2000); sync();
+    setInterval(function () { if (!document.hidden) sync(); }, 8000); sync();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true }); else boot();
   window.CBChat = {

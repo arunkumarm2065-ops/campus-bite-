@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f97316" />
+  <link rel="manifest" href="manifest.json" />
   <title>CampusBite — Canteen Pre-Order</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@0.383.0/dist/umd/lucide.min.js"></script>
@@ -528,7 +530,9 @@
 html{scroll-behavior:smooth}
 body{overflow-x:hidden}
 header>div{flex-wrap:wrap}
-header>div>div:last-child{min-width:0}
+header>div>div:last-child{min-width:0;margin-left:auto;justify-content:flex-end}
+#cbHeaderNav{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.4rem}
+#cbHeaderNav>button{white-space:nowrap}
 #menu{grid-template-columns:repeat(3,minmax(0,1fr))}
 #cartDrawer aside{padding-bottom:max(1.25rem,env(safe-area-inset-bottom))}
 #adminView .admin-section-btn{white-space:nowrap}
@@ -538,7 +542,7 @@ header>div>div:last-child{min-width:0}
 #foodModalBody{-webkit-overflow-scrolling:touch}
 @media (max-width: 1023px){
   #menu{grid-template-columns:repeat(2,minmax(0,1fr))}
-  header>div>div:last-child{width:100%;overflow-x:auto;padding-bottom:2px}
+  header>div>div:last-child{width:auto;max-width:100%;margin-left:auto;justify-content:flex-end;padding-bottom:2px}
   header>div>div:last-child>button{flex:0 0 auto}
   #roleBadge{display:none}
 }
@@ -546,10 +550,10 @@ header>div>div:last-child{min-width:0}
   html,body{overflow-x:clip}
   body{font-size:14px}
   header>div{padding-top:.65rem;padding-bottom:.65rem}
-  header>div>div:first-child{flex:1;min-width:0}
-  header>div>div:last-child{gap:.35rem}
-  #studentTab,#myOrdersTab,#vendorTab,#foodMenuTab,#adminTab,#reportTab{padding:.55rem .7rem;font-size:.75rem}
-  #cartBtn{width:2.6rem;height:2.6rem;flex:0 0 auto}
+  header>div>div:first-child{flex:1 1 auto;min-width:0}
+  header>div>div:last-child{width:100%;justify-content:flex-end;gap:.35rem}
+  #studentTab,#myOrdersTab,#vendorTab,#foodMenuTab,#adminTab,#reportTab{padding:.48rem .65rem;font-size:.75rem}
+  #cartBtn{width:2.5rem;height:2.5rem;flex:0 0 auto}
   main{padding-left:.8rem!important;padding-right:.8rem!important}
   #studentView>section:first-child{padding:1.25rem}
   #studentView h2{font-size:2rem}
@@ -623,8 +627,8 @@ header>div>div:last-child{min-width:0}
   </div>
 
   <header class="sticky top-0 z-40 glass border-b border-slate-200">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
+      <div class="flex items-center gap-3 shrink-0">
         <div class="w-10 h-10 rounded-2xl bg-orange-500 text-white grid place-items-center shadow-lg shadow-orange-200">
           <i data-lucide="utensils" class="w-5 h-5"></i>
         </div>
@@ -637,13 +641,17 @@ header>div>div:last-child{min-width:0}
           </div>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="studentTab" class="px-3 py-2 rounded-xl bg-orange-50 text-orange-600 font-bold text-sm">🍽️ Order Food</button>
-        <button id="myOrdersTab" class="hidden px-3 py-2 rounded-xl text-slate-500 font-bold text-sm">📦 My Orders</button>
-        <button id="vendorTab" class="px-3 py-2 rounded-xl text-slate-500 font-bold text-sm">Kitchen</button>
-        <button id="foodMenuTab" class="px-3 py-2 rounded-xl text-slate-500 font-bold text-sm">Food Menu</button>
-        <button id="adminTab" class="px-3 py-2 rounded-xl text-slate-500 font-bold text-sm">Shop Admin</button>
-        <button id="reportTab" class="hidden px-3 py-2 rounded-xl text-slate-500 font-bold text-sm">Help / Report</button>
+      <div id="cbHeaderNav" class="flex items-center justify-end flex-wrap gap-1.5 sm:gap-2 ml-auto">
+        <button id="studentTab" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-orange-50 text-orange-600 font-bold text-xs sm:text-sm">🍽️ Order Food</button>
+        <button id="myOrdersTab" class="hidden px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-slate-500 font-bold text-xs sm:text-sm">📦 My Orders</button>
+        <button id="vendorTab" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-slate-500 font-bold text-xs sm:text-sm">Kitchen</button>
+        <button id="foodMenuTab" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-slate-500 font-bold text-xs sm:text-sm">Food Menu</button>
+        <button id="adminTab" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-slate-500 font-bold text-xs sm:text-sm">Shop Admin</button>
+        <button id="reportTab" class="hidden px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-slate-500 font-bold text-xs sm:text-sm">Help / Report</button>
+        <button id="cartBtn" class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-900 text-white grid place-items-center">
+          <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          <span id="cartCount" class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-orange-500 text-white text-[10px] font-black grid place-items-center">0</span>
+        </button>
         <button id="notificationBtn" class="relative hidden w-10 h-10 rounded-xl bg-slate-100 text-slate-700 items-center justify-center">
           <i data-lucide="bell" class="w-5 h-5"></i><span id="notificationBadge" class="hidden absolute -top-1 -right-1 min-w-5 h-5 rounded-full bg-red-500 text-white text-[10px] font-black grid place-items-center">0</span>
         </button>
@@ -655,10 +663,6 @@ header>div>div:last-child{min-width:0}
         <button id="logoutBtn" type="button" class="cb-logout-btn hidden" aria-label="Logout">
           <span class="cb-logout-btn__sign" aria-hidden="true"><svg viewBox="0 0 512 512"><path d="M377.9 105.9L500.7 228.7c7.2 7.2 11.3 17.1 11.3 27.3s-4.1 20.1-11.3 27.3L377.9 406.1c-6.4 6.4-15 9.9-24 9.9c-18.7 0-33.9-15.2-33.9-33.9l0-62.1-128 0c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l128 0 0-62.1c0-18.7 15.2-33.9 33.9-33.9c9 0 17.6 3.6 24 9.9zM160 96L96 96c-17.7 0-32 14.3-32 32l0 256c0 17.7 14.3 32 32 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32l-64 0c-53 0-96-43-96-96L0 128C0 75 43 32 96 32l64 0c17.7 0 32 14.3 32 32s-14.3 32-32 32z"></path></svg></span>
           <span class="cb-logout-btn__text">Logout</span>
-        </button>
-        <button id="cartBtn" class="relative w-11 h-11 rounded-xl bg-slate-900 text-white grid place-items-center">
-          <i data-lucide="shopping-bag" class="w-5 h-5"></i>
-          <span id="cartCount" class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-orange-500 text-white text-[10px] font-black grid place-items-center">0</span>
         </button>
       </div>
     </div>
@@ -715,8 +719,10 @@ header>div>div:last-child{min-width:0}
         <button type="button" role="tab" aria-selected="false" tabindex="-1" class="cat-btn relative z-[1] m-0 flex h-[30px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border-0 bg-transparent px-[13px] text-[12px] font-medium leading-none text-slate-600 transition-colors duration-[280ms] ease-[cubic-bezier(.4,0,.2,1)] hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 data-[selected]:text-white data-[selected]:hover:text-white" data-cat="Meals">Meals</button>
         <button type="button" role="tab" aria-selected="false" tabindex="-1" class="cat-btn relative z-[1] m-0 flex h-[30px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border-0 bg-transparent px-[13px] text-[12px] font-medium leading-none text-slate-600 transition-colors duration-[280ms] ease-[cubic-bezier(.4,0,.2,1)] hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 data-[selected]:text-white data-[selected]:hover:text-white" data-cat="Snacks">Snacks</button>
         <button type="button" role="tab" aria-selected="false" tabindex="-1" class="cat-btn relative z-[1] m-0 flex h-[30px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border-0 bg-transparent px-[13px] text-[12px] font-medium leading-none text-slate-600 transition-colors duration-[280ms] ease-[cubic-bezier(.4,0,.2,1)] hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 data-[selected]:text-white data-[selected]:hover:text-white" data-cat="Beverages">Beverages</button>
+        <button type="button" role="tab" aria-selected="false" tabindex="-1" class="cat-btn relative z-[1] m-0 flex h-[30px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border-0 bg-transparent px-[13px] text-[12px] font-medium leading-none text-slate-600 transition-colors duration-[280ms] ease-[cubic-bezier(.4,0,.2,1)] hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 data-[selected]:text-white data-[selected]:hover:text-white" data-cat="Combos">🍱 Combos</button>
         <button type="button" role="tab" aria-selected="false" tabindex="-1" class="cat-btn relative z-[1] m-0 flex h-[30px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border-0 bg-transparent px-[13px] text-[12px] font-medium leading-none text-slate-600 transition-colors duration-[280ms] ease-[cubic-bezier(.4,0,.2,1)] hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 data-[selected]:text-white data-[selected]:hover:text-white" data-cat="Favorites">♥ Favorites</button>
         <button type="button" role="tab" aria-selected="false" tabindex="-1" class="cat-btn relative z-[1] m-0 flex h-[30px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border-0 bg-transparent px-[13px] text-[12px] font-medium leading-none text-slate-600 transition-colors duration-[280ms] ease-[cubic-bezier(.4,0,.2,1)] hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 data-[selected]:text-white data-[selected]:hover:text-white" data-cat="Clearance">🔥 Clearance</button>
+        <button type="button" role="tab" aria-selected="false" tabindex="-1" class="cat-btn relative z-[1] m-0 flex h-[30px] shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border-0 bg-transparent px-[13px] text-[12px] font-medium leading-none text-slate-600 transition-colors duration-[280ms] ease-[cubic-bezier(.4,0,.2,1)] hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 data-[selected]:text-white data-[selected]:hover:text-white" data-cat="Pre-Order">🎉 Pre-Order</button>
       </div>
     </div>
 
@@ -1006,15 +1012,11 @@ header>div>div:last-child{min-width:0}
   </div>
 
   <div id="orderProcessingLoader" class="fixed inset-0 z-[55] hidden modal-backdrop grid place-items-center p-4" role="status" aria-live="polite" aria-modal="true" aria-labelledby="orderProcessingTitle">
-    <div class="food-run-card bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-orange-100 pop">
-      <div class="food-run-track" aria-hidden="true">
-        <div class="food-run-lane"></div>
-        <div id="foodRunnerStage" class="food-run-stage"></div>
-        <span class="food-run-goal">🍽️</span>
-      </div>
-      <div class="food-run-bar mt-4" aria-hidden="true"><span></span></div>
-      <h3 id="orderProcessingTitle" class="text-xl font-black mt-4 text-slate-900">Placing your order...</h3>
-      <p id="orderProcessingSubtext" class="text-sm text-slate-500 mt-1">Running your food to the kitchen</p>
+    <div class="cb-tj-no-outline max-w-sm w-full p-4 text-center pop">
+      <div id="foodRunnerStage" class="cb-tj-no-outline" aria-hidden="true"></div>
+      <h3 id="orderProcessingTitle" class="text-xl font-black mt-2 text-slate-900">Placing your order...</h3>
+      <p id="orderProcessingSubtext" class="text-sm text-slate-600 font-semibold mt-1">Running your food to the kitchen</p>
+      <span class="cb-loader-dots mt-2" aria-hidden="true"><i></i><i></i><i></i></span>
     </div>
   </div>
 
@@ -1045,12 +1047,21 @@ header>div>div:last-child{min-width:0}
       <div class="mb-4">
         <label class="text-sm font-bold">Rating</label>
         <div id="starRating" class="flex gap-2 mt-2" role="radiogroup" aria-label="Food rating">
-          <button type="button" data-star="1" class="review-star text-3xl text-slate-300" aria-label="1 star">★</button>
-          <button type="button" data-star="2" class="review-star text-3xl text-slate-300" aria-label="2 stars">★</button>
-          <button type="button" data-star="3" class="review-star text-3xl text-slate-300" aria-label="3 stars">★</button>
-          <button type="button" data-star="4" class="review-star text-3xl text-slate-300" aria-label="4 stars">★</button>
-          <button type="button" data-star="5" class="review-star text-3xl text-slate-300" aria-label="5 stars">★</button>
+          <button type="button" data-star="1" class="review-star text-3xl text-slate-300" aria-label="1 star" aria-pressed="false">★</button>
+          <button type="button" data-star="2" class="review-star text-3xl text-slate-300" aria-label="2 stars" aria-pressed="false">★</button>
+          <button type="button" data-star="3" class="review-star text-3xl text-slate-300" aria-label="3 stars" aria-pressed="false">★</button>
+          <button type="button" data-star="4" class="review-star text-3xl text-slate-300" aria-label="4 stars" aria-pressed="false">★</button>
+          <button type="button" data-star="5" class="review-star text-3xl text-slate-300" aria-label="5 stars" aria-pressed="false">★</button>
         </div>
+        <div id="reviewReaction" class="mt-3 flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 transition-all duration-300">
+          <span id="reviewReactionEmoji" class="text-2xl leading-none select-none" aria-hidden="true">⭐</span>
+          <div class="min-w-0 flex-1">
+            <p id="reviewReactionTitle" class="text-xs font-black text-slate-700">Tap a star to rate</p>
+            <p id="reviewReactionSub" class="text-[11px] text-slate-500">Select 1 to 5 stars based on your experience</p>
+          </div>
+          <span id="reviewReactionBadge" class="hidden text-[11px] font-black px-2 py-0.5 rounded-full"></span>
+        </div>
+        <div id="reviewQuickTags" class="flex flex-wrap gap-1.5 mt-2.5"></div>
       </div>
       <textarea id="reviewComment" rows="4" class="w-full border rounded-xl px-3 py-2" placeholder="Tell us what you liked or what could be improved..."></textarea>
       <button id="submitReview" class="w-full mt-4 py-3 rounded-xl bg-orange-500 text-white font-black">Submit Review</button>
@@ -1065,7 +1076,7 @@ header>div>div:last-child{min-width:0}
       </div>
       <div id="foodModalBody" class="px-5 py-4 overflow-y-auto flex-1 space-y-3">
         <input id="foodName" class="w-full border rounded-xl px-3 py-2" placeholder="Food name">
-        <select id="foodCat" class="w-full border rounded-xl px-3 py-2"><option>Meals</option><option>Snacks</option><option>Beverages</option></select>
+        <select id="foodCat" class="w-full border rounded-xl px-3 py-2"><option>Meals</option><option>Snacks</option><option>Beverages</option><option>Combos</option></select>
         <label id="foodShopField" class="hidden text-sm font-bold">Canteen
           <select id="foodShopId" class="w-full mt-1 border rounded-xl px-3 py-2"></select>
         </label>
@@ -1131,6 +1142,48 @@ header>div>div:last-child{min-width:0}
           </div>
           <p class="text-[11px] text-slate-500">Never shown to students. Alerts owner &amp; admin before expiry and auto-removes when expired.</p>
         </div>
+        <div class="border border-purple-200 rounded-xl p-3 bg-purple-50/70 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="foodPreOrder" class="inline-flex items-center gap-2 text-xs font-extrabold text-purple-900 cursor-pointer">
+              <input id="foodPreOrder" type="checkbox" class="rounded">
+              <span>🎉 Pre-Order / Celebration Special</span>
+            </label>
+            <span class="text-[10px] font-bold text-purple-700 bg-purple-100 px-2 py-0.5 rounded-full">Special Event</span>
+          </div>
+          <div id="foodPreOrderFields" class="hidden space-y-2 pt-1">
+            <input id="foodPreOrderEvent" placeholder="Occasion / Event (e.g. Diwali Special, Annual Day)" class="w-full border rounded-xl px-3 py-2 bg-white text-sm">
+            <input id="foodPreOrderPickup" placeholder="Pickup date &amp; slot (e.g. Friday 12:30 PM - 2:00 PM)" class="w-full border rounded-xl px-3 py-2 bg-white text-sm">
+            <label class="block text-[11px] font-bold text-slate-600">Booking cutoff time (optional)
+              <input id="foodPreOrderDeadline" type="datetime-local" class="mt-1 w-full border rounded-xl px-2.5 py-2 bg-white text-sm">
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+              <input id="foodPreOrderAnytime" type="checkbox" checked>
+              <span>Allow students to pre-order anytime (even when canteen is closed)</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs font-bold text-purple-900 cursor-pointer">
+              <input id="foodCakeCustomizer" type="checkbox">
+              <span>🎂 Allow custom cake top message (Name, Date, Topic &amp; Styles)</span>
+            </label>
+          </div>
+          <p class="text-[11px] text-purple-800/80">For festival sweets, celebration specials, and special combos that students pre-book separately.</p>
+        </div>
+        <div class="border border-amber-200 rounded-xl p-3 bg-amber-50/70 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="foodIsCombo" class="inline-flex items-center gap-2 text-xs font-extrabold text-amber-950 cursor-pointer">
+              <input id="foodIsCombo" type="checkbox" class="rounded">
+              <span>🍱 Combo Meal / Bundle</span>
+            </label>
+            <span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">Value Pack</span>
+          </div>
+          <div id="foodComboFields" class="hidden space-y-2 pt-1">
+            <p class="text-[11px] text-slate-600 font-semibold">Pick dishes from your menu to include inside this combo:</p>
+            <div id="foodComboPicker" class="max-h-44 overflow-y-auto space-y-1.5 pr-1"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-amber-200">
+              <p id="foodComboSummary" class="text-[11px] font-bold text-amber-950">Select items above to build a combo.</p>
+              <button id="foodComboSuggestBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-amber-600 text-white text-[11px] font-extrabold">Suggest 15% Off</button>
+            </div>
+          </div>
+        </div>
         <div class="border rounded-xl p-3"><label class="text-sm font-bold">Food Image</label><input id="foodImage" type="file" accept="image/*" class="w-full mt-2 text-sm"><img id="foodImagePreview" class="hidden mt-3 w-full h-32 object-cover rounded-xl"></div>
       </div>
       <div class="px-5 pb-5 pt-3 border-t bg-white shrink-0">
@@ -1157,6 +1210,56 @@ header>div>div:last-child{min-width:0}
     </div>
   </div>
 
+  <div id="cakeCustomizerModal" class="fixed inset-0 z-[92] hidden modal-backdrop grid place-items-center p-4" role="dialog" aria-modal="true" aria-labelledby="cakeCustomizerTitle">
+    <div class="modal-shell bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl pop">
+      <div class="px-5 pt-5 pb-3 border-b flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 id="cakeCustomizerTitle" class="text-xl font-black">🎂 Customize Cake Top</h3>
+          <p id="cakeCustomizerFoodName" class="text-xs font-semibold text-purple-700"></p>
+        </div>
+        <button id="cakeCustomizerClose" type="button" class="w-9 h-9 rounded-xl bg-slate-100" aria-label="Close cake customizer">×</button>
+      </div>
+      <div id="cakeCustomizerBody" class="px-5 py-4 space-y-4 overflow-y-auto overscroll-contain flex-1 min-h-0">
+        <div class="rounded-2xl bg-gradient-to-br from-purple-50 via-white to-amber-50 border border-purple-100 p-4 text-center">
+          <div id="cakeLivePreview"></div>
+          <p id="cakePreviewMeta" class="text-xs font-bold text-purple-800 mt-2"></p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Live real-time preview of what goes on top of your cake</p>
+        </div>
+        <div>
+          <p class="text-xs font-extrabold text-slate-700 mb-1.5">Quick Celebration Topics</p>
+          <div id="cakeTopicPresets" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div class="space-y-2.5">
+          <label class="block text-xs font-bold text-slate-700">Topic / Occasion
+            <input id="cakeTopicInput" type="text" maxlength="34" placeholder="e.g. Happy Birthday, Congrats" class="mt-1 w-full border rounded-xl px-3 py-2 text-sm">
+          </label>
+          <label class="block text-xs font-bold text-slate-700">Name on Cake Top
+            <input id="cakeNameInput" type="text" maxlength="28" placeholder="e.g. Arjun, Priya &amp; Sam" class="mt-1 w-full border rounded-xl px-3 py-2 text-sm">
+          </label>
+          <div>
+            <div class="flex items-center justify-between">
+              <label for="cakeDateInput" class="text-xs font-bold text-slate-700">Date on Cake (optional)</label>
+              <button id="cakeDateTodayBtn" type="button" class="text-[11px] font-bold text-purple-700 hover:underline">Use today's date</button>
+            </div>
+            <input id="cakeDateInput" type="text" maxlength="24" placeholder="e.g. 14 Dec 2026" class="mt-1 w-full border rounded-xl px-3 py-2 text-sm">
+          </div>
+        </div>
+        <div>
+          <p class="text-xs font-extrabold text-slate-700 mb-1.5">Cake Frosting / Look</p>
+          <div id="cakeBaseOptions" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div>
+          <p class="text-xs font-extrabold text-slate-700 mb-1.5">Writing / Icing Style</p>
+          <div id="cakeStyleOptions" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+      <div class="px-5 pb-5 pt-3 border-t bg-white shrink-0 flex gap-2.5">
+        <button id="cakeCustomizerCancel" type="button" class="px-4 py-3 rounded-xl bg-slate-100 font-bold text-sm">Cancel</button>
+        <button id="cakeCustomizerConfirm" type="button" class="flex-1 py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-black text-sm">Add Customized Cake to Cart</button>
+      </div>
+    </div>
+  </div>
+  <script src="cake-customizer.js"></script>
 
   <div id="studentModal" class="fixed inset-0 z-[76] hidden modal-backdrop grid place-items-center p-4">
     <div class="modal-shell bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl pop">
@@ -1489,6 +1592,135 @@ function updateFoodExpiryFormUI(){
   else pv.textContent='Expires: '+fmtExpStamp(ts)+' ('+fmtLeftMs(ts-Date.now())+') • '+(st==='store'?'Storable':'Quick-spoil FIFO');
  }
 }
+function isPreOrderItem(x){return !!(x&&x.preOrderOnly);}
+function preOrderClosed(x){var d=Number(x&&x.preOrderDeadline)||0;return d>0&&Date.now()>d;}
+function cartHasPreOrder(list){var arr=Array.isArray(list)?list:(typeof cart!=='undefined'&&Array.isArray(cart)?cart:[]);return arr.some(function(i){return !!(i&&i.preOrderOnly);});}
+function canPreOrderAnytime(list){var arr=Array.isArray(list)?list:(typeof cart!=='undefined'&&Array.isArray(cart)?cart:[]);return arr.length>0&&arr.every(function(i){return !!(i&&i.preOrderOnly&&i.preOrderAnytime!==false);});}
+function preOrderSummary(list){
+ var arr=Array.isArray(list)?list:[];
+ var events=[],pickups=[];
+ arr.forEach(function(entry){
+  var f=entry&&entry.food?entry.food:entry;
+  if(!f||!f.preOrderOnly)return;
+  var ev=String(f.preOrderEvent||'').trim(),pk=String(f.preOrderPickup||'').trim();
+  if(ev&&events.indexOf(ev)<0)events.push(ev);
+  if(pk&&pickups.indexOf(pk)<0)pickups.push(pk);
+ });
+ return {event:events.join(' / '),pickup:pickups.join(' • ')};
+}
+function adminPreOrderBadge(x){
+ if(!isPreOrderItem(x))return '';
+ var closed=preOrderClosed(x);
+ var bits=[escapeHtml(x.preOrderEvent||'Celebration Special')];
+ if(x.preOrderCakeCustomizer)bits.push('🎂 Custom Top');
+ if(x.preOrderPickup)bits.push('Pickup: '+escapeHtml(x.preOrderPickup));
+ if(Number(x.preOrderDeadline)>0)bits.push((closed?'Cutoff passed ':'Cutoff ')+fmtExpStamp(x.preOrderDeadline));
+ return '<div class="mt-1"><span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full '+(closed?'bg-slate-200 text-slate-600':'bg-purple-100 text-purple-800')+'">🎉 Pre-Order · '+bits.join(' · ')+'</span></div>';
+}
+function isCakeCustomItem(x){return !!(x&&x.preOrderOnly&&x.preOrderCakeCustomizer);}
+function cartItemKey(x){return String((x&&x.cartKey)||x?.id||'');}
+function getTotalFoodQtyInCart(foodId){return typeof cart!=='undefined'&&Array.isArray(cart)?cart.reduce(function(s,i){return s+(String(i.id)===String(foodId)?Number(i.qty||0):0);},0):0;}
+function renderOrderCakeVisuals(items){
+ if(typeof CBCake==='undefined'||!Array.isArray(items))return '';
+ var customItems=items.filter(function(i){return i&&i.cakeCustom;});
+ if(!customItems.length)return '';
+ return '<div class="mt-2 space-y-2">'+customItems.map(function(i){
+  return '<div class="flex items-center gap-2.5 rounded-xl bg-purple-50 border border-purple-200 p-2">'+
+   CBCake.renderPreviewHtml(i.cakeCustom,{mini:true,foodName:i.name})+
+   '<div class="min-w-0 text-xs text-purple-950"><p class="font-bold truncate">🎂 '+escapeHtml(i.name||'Cake')+' (×'+Number(i.quantity||i.qty||1)+')</p><p class="text-[11px] text-purple-800 leading-snug">'+escapeHtml(CBCake.formatSummary(i.cakeCustom))+'</p></div>'+
+  '</div>';
+ }).join('')+'</div>';
+}
+var modalComboSelection={};
+function isComboItem(x){return !!(x&&x.isCombo&&Array.isArray(x.comboItems)&&x.comboItems.length);}
+function comboSummaryText(x){
+ if(!isComboItem(x))return '';
+ return x.comboItems.map(function(ci){return Number(ci.qty||1)+'× '+String(ci.name||'Item');}).join(' + ');
+}
+function adminComboBadge(x){
+ if(!isComboItem(x))return '';
+ var reg=Number(x.comboRegularTotal)||0,pr=typeof effPrice==='function'?effPrice(x):Number(x.price||0);
+ var save=reg>pr?(' • Saves ₹'+(reg-pr)):'';
+ return '<div class="mt-1"><span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">🍱 Combo: '+escapeHtml(comboSummaryText(x))+save+'</span></div>';
+}
+function renderOrderComboList(items){
+ if(!Array.isArray(items))return '';
+ var combos=items.filter(function(i){return i&&Array.isArray(i.comboItems)&&i.comboItems.length;});
+ if(!combos.length)return '';
+ return '<div class="mt-1.5 space-y-1">'+combos.map(function(c){
+  var txt=c.comboItems.map(function(ci){return Number(ci.qty||1)+'× '+escapeHtml(ci.name||'Item');}).join(' + ');
+  return '<p class="text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1">🍱 '+escapeHtml(c.name||'Combo')+' includes: '+txt+'</p>';
+ }).join('')+'</div>';
+}
+function getModalComboShopId(){
+ if(typeof currentRole!=='undefined'&&currentRole==='admin'){
+  return document.getElementById('foodShopId')?.value||'main-canteen';
+ }
+ return (typeof currentUser!=='undefined'&&currentUser&&currentUser.shopId)||'main-canteen';
+}
+function updateFoodComboSummary(){
+ var sumEl=document.getElementById('foodComboSummary'),sugBtn=document.getElementById('foodComboSuggestBtn');
+ if(!sumEl)return;
+ var list=Array.isArray(menu)?menu:[];
+ var picked=[],regTotal=0;
+ Object.keys(modalComboSelection).forEach(function(fid){
+  var q=Number(modalComboSelection[fid]||0);
+  if(q<=0)return;
+  var f=list.find(function(m){return String(m.id)===String(fid);});
+  if(f){picked.push(q+'× '+f.name);regTotal+=Number(f.price||0)*q;}
+ });
+ if(!picked.length){
+  sumEl.textContent='Select dishes above to build a combo.';
+  if(sugBtn)sugBtn.classList.add('hidden');
+  return;
+ }
+ var cp=Number(document.getElementById('foodPrice')?.value||0);
+ var diffText=cp>0&&regTotal>cp?(' • Saves ₹'+(regTotal-cp)+'!'):(cp>=regTotal&&regTotal>0?' • Lower price to offer combo savings':'');
+ sumEl.textContent='Includes: '+picked.join(' + ')+' (Regular total ₹'+regTotal+')'+diffText;
+ if(sugBtn){sugBtn.dataset.regTotal=String(regTotal);sugBtn.classList.toggle('hidden',regTotal<=0);}
+}
+function renderFoodComboPicker(){
+ var host=document.getElementById('foodComboPicker');
+ if(!host)return;
+ var targetShop=getModalComboShopId();
+ var all=Array.isArray(menu)?menu:[];
+ var candidates=all.filter(function(m){
+  return m&&m.active!==false&&!m.isCombo&&String(m.id)!==String(editingFoodId||'')&&(String(m.shopId||'main-canteen')===String(targetShop));
+ });
+ if(!candidates.length){
+  host.innerHTML='<p class="text-xs text-slate-500 py-2">Add at least one regular dish to your shop first to bundle it in a combo.</p>';
+  updateFoodComboSummary();
+  return;
+ }
+ host.innerHTML=candidates.map(function(m){
+  var idStr=String(m.id),q=Number(modalComboSelection[idStr]||0);
+  return '<div class="flex items-center justify-between gap-2 bg-white border rounded-lg px-2.5 py-1.5 text-xs '+(q>0?'border-amber-400 bg-amber-50/40':'border-slate-200')+'">'+
+   '<div class="min-w-0 flex-1"><b class="block truncate text-slate-800">'+escapeHtml(m.name)+'</b><span class="text-[11px] text-slate-500">₹'+Number(m.price||0)+' • '+escapeHtml(m.cat||'Meals')+'</span></div>'+
+   '<div class="flex items-center gap-1.5 shrink-0">'+
+    '<button type="button" data-combo-fid="'+escapeHtml(idStr)+'" data-combo-d="-1" class="w-6 h-6 rounded-md bg-slate-100 font-black text-slate-700">−</button>'+
+    '<b class="w-4 text-center">'+q+'</b>'+
+    '<button type="button" data-combo-fid="'+escapeHtml(idStr)+'" data-combo-d="1" class="w-6 h-6 rounded-md bg-amber-600 text-white font-black">+</button>'+
+   '</div>'+
+  '</div>';
+ }).join('');
+ updateFoodComboSummary();
+}
+function adjustComboPick(fid, delta){
+ var key=String(fid||'');if(!key)return;
+ var next=Math.max(0,Math.min(10,Number(modalComboSelection[key]||0)+delta));
+ if(next===0)delete modalComboSelection[key];
+ else modalComboSelection[key]=next;
+ renderFoodComboPicker();
+}
+function updateFoodComboFormUI(){
+ var cb=document.getElementById('foodIsCombo'),box=document.getElementById('foodComboFields');
+ if(box)box.classList.toggle('hidden',!(cb&&cb.checked));
+ if(cb&&cb.checked)renderFoodComboPicker();
+}
+function updateFoodPreOrderFormUI(){
+ var cb=document.getElementById('foodPreOrder'),box=document.getElementById('foodPreOrderFields');
+ if(box)box.classList.toggle('hidden',!(cb&&cb.checked));
+}
 function resetFoodModalExtraFields(cat,name){
  var a=document.getElementById('foodSalePct'),b=document.getElementById('foodSaleUntil');if(a)a.value='';if(b)b.value='';
  var st=document.getElementById('foodStorageType'),em=document.getElementById('foodExpiryMode'),eh=document.getElementById('foodExpiryHours'),eu=document.getElementById('foodExpiryUnit'),ed=document.getElementById('foodExpiryDate'),et=document.getElementById('foodExpiryTime'),bw=document.getElementById('foodBatchWrap'),ab=document.getElementById('foodAddBatch');
@@ -1498,6 +1730,12 @@ function resetFoodModalExtraFields(cat,name){
  if(ed)ed.value='';if(et)et.value='';
  if(bw)bw.classList.add('hidden');
  if(ab)ab.checked=false;
+ var po=document.getElementById('foodPreOrder'),pe=document.getElementById('foodPreOrderEvent'),pp=document.getElementById('foodPreOrderPickup'),pd=document.getElementById('foodPreOrderDeadline'),pa=document.getElementById('foodPreOrderAnytime'),pc=document.getElementById('foodCakeCustomizer');
+ if(po)po.checked=false;if(pe)pe.value='';if(pp)pp.value='';if(pd)pd.value='';if(pa)pa.checked=true;if(pc)pc.checked=false;
+ var ic=document.getElementById('foodIsCombo');if(ic)ic.checked=false;
+ modalComboSelection={};
+ updateFoodComboFormUI();
+ updateFoodPreOrderFormUI();
  updateFoodExpiryFormUI();
 }
 function populateFoodExpiryModal(x){
@@ -1536,11 +1774,43 @@ document.addEventListener('change',function(e){
  if(['foodStorageType','foodExpiryMode','foodExpiryHours','foodExpiryUnit','foodExpiryDate','foodExpiryTime'].indexOf(e.target.id)>=0){
   updateFoodExpiryFormUI();
  }
+ if(e.target.id==='foodPreOrder'){
+  if(e.target.checked){
+   var fn=document.getElementById('foodName')?.value||'';
+   var fc=document.getElementById('foodCakeCustomizer');
+   if(fc&&!editingFoodId&&/cake|pastry|gateau|cupcake|torte/i.test(fn))fc.checked=true;
+  }
+  updateFoodPreOrderFormUI();
+ }
+ if(e.target.id==='foodIsCombo'){
+  if(e.target.checked&&!editingFoodId){
+   var catEl=document.getElementById('foodCat');
+   if(catEl)catEl.value='Combos';
+  }
+  updateFoodComboFormUI();
+ }
+ if(e.target.id==='foodShopId'&&document.getElementById('foodIsCombo')?.checked){
+  modalComboSelection={};
+  renderFoodComboPicker();
+ }
 });
 document.addEventListener('input',function(e){
- if(e.target&&e.target.id==='foodExpiryHours')updateFoodExpiryFormUI();
+ if(!e.target)return;
+ if(e.target.id==='foodExpiryHours')updateFoodExpiryFormUI();
+ if(e.target.id==='foodPrice'&&document.getElementById('foodIsCombo')?.checked)updateFoodComboSummary();
 });
 document.addEventListener('click',function(e){
+ var comboBtn=e.target.closest&&e.target.closest('[data-combo-fid]');
+ if(comboBtn){
+  adjustComboPick(comboBtn.getAttribute('data-combo-fid'),Number(comboBtn.getAttribute('data-combo-d')||0));
+  return;
+ }
+ var sugBtn=e.target.closest&&e.target.closest('#foodComboSuggestBtn');
+ if(sugBtn){
+  var reg=Number(sugBtn.dataset.regTotal||0),fp=document.getElementById('foodPrice');
+  if(reg>0&&fp){fp.value=String(Math.max(1,Math.round(reg*0.85)));updateFoodComboSummary();}
+  return;
+ }
  var preset=e.target.closest&&e.target.closest('[data-exp-hrs]');
  if(preset){
   var hrs=Number(preset.getAttribute('data-exp-hrs')||0);
@@ -1646,7 +1916,7 @@ function renderAdmin(){
    const q=x.qty||0, status=q===0?'Out of Stock':q<=10?'Low Stock':'In Stock';
    const cls=q===0?'text-red-600':q<=10?'text-amber-600':'text-emerald-600';
    return `<tr class="admin-menu-row border-b last:border-0">
-     <td class="py-3"><div class="flex items-center gap-2"><span class="text-2xl">${x.emoji}</span><div><b>${x.name}</b><p class="text-xs text-slate-500">🏪 ${String(x.shopName||'Main Canteen').replace(/[<>&"']/g,'')}</p></div></div></td>
+     <td class="py-3"><div class="flex items-center gap-2"><span class="text-2xl">${x.emoji}</span><div><b>${x.name}</b><p class="text-xs text-slate-500">🏪 ${String(x.shopName||'Main Canteen').replace(/[<>&"']/g,'')}</p>${adminComboBadge(x)}${adminPreOrderBadge(x)}</div></div></td>
      <td>${x.cat}</td><td>${adminPriceText(x)}</td>
      <td><input data-stock="${x.id}" type="number" min="0" value="${q}" class="w-20 border rounded-lg px-2 py-1"></td>
      <td><span class="stock-state ${cls} font-bold">${status}</span></td>
@@ -1675,8 +1945,23 @@ function editFood(id){
  document.getElementById('foodPrice').value=x.price; document.getElementById('foodStock').value=x.qty||0; document.getElementById('foodTime').value=x.time||'5 min';
  document.getElementById('foodSalePct').value=Number(x.salePct)>0?x.salePct:''; document.getElementById('foodSaleUntil').value=Number(x.salePct)>0?saleInputValue(x.saleUntil):'';
  if(typeof populateFoodExpiryModal==='function')populateFoodExpiryModal(x);
+ const po=document.getElementById('foodPreOrder'),pe=document.getElementById('foodPreOrderEvent'),pp=document.getElementById('foodPreOrderPickup'),pd=document.getElementById('foodPreOrderDeadline'),pa=document.getElementById('foodPreOrderAnytime'),pc=document.getElementById('foodCakeCustomizer');
+ if(po)po.checked=!!x.preOrderOnly;
+ if(pe)pe.value=x.preOrderEvent||'';
+ if(pp)pp.value=x.preOrderPickup||'';
+ if(pd)pd.value=Number(x.preOrderDeadline)>0&&typeof saleInputValue==='function'?saleInputValue(x.preOrderDeadline):'';
+ if(pa)pa.checked=x.preOrderAnytime!==false;
+ if(pc)pc.checked=!!x.preOrderCakeCustomizer;
+ if(typeof updateFoodPreOrderFormUI==='function')updateFoodPreOrderFormUI();
  refreshFoodShopOptions(x.shopId);
  document.getElementById('foodShopField').classList.toggle('hidden',currentRole!=='admin');
+ modalComboSelection={};
+ if(x.isCombo&&Array.isArray(x.comboItems)){
+  x.comboItems.forEach(ci=>{if(ci&&ci.foodId)modalComboSelection[String(ci.foodId)]=Math.max(1,Number(ci.qty||1));});
+ }
+ const ic=document.getElementById('foodIsCombo');
+ if(ic)ic.checked=!!x.isCombo;
+ if(typeof updateFoodComboFormUI==='function')updateFoodComboFormUI();
  selectedFoodImage=x.image||'';
  document.getElementById('foodImage').value='';
  const prev=document.getElementById('foodImagePreview');
@@ -1706,41 +1991,89 @@ function renderMenu(filter='All'){
  }).join('');
  lucide.createIcons();
 }
-function add(id){
- const food=menu.find(item=>String(item.id)===String(id));
- if(!food||food.active===false)return false;
- if(typeof isFoodExpired==='function'&&isFoodExpired(food)){
-  if(typeof sweepExpiredFoods==='function')sweepExpiredFoods(true);
-  alert('Sorry, '+food.name+' has expired and is no longer available.');
+function add(id, cakeCustom){
+ const existingCartRow = !cakeCustom ? cart.find(item => String(item.cartKey || item.id) === String(id)) : null;
+ const lookupId = existingCartRow ? existingCartRow.id : id;
+ const food = menu.find(item => String(item.id) === String(lookupId));
+ if(!food || food.active === false) return false;
+ if(typeof isFoodExpired === 'function' && isFoodExpired(food)){
+  if(typeof sweepExpiredFoods === 'function') sweepExpiredFoods(true);
+  alert('Sorry, ' + food.name + ' has expired and is no longer available.');
   return false;
  }
- const cartItem=cart.find(item=>String(item.id)===String(id));
- const limit=getStudentItemLimit(food);
- if((cartItem?cartItem.qty:0)>=limit){
-   alert(Number(food.qty||0)<=10 ? 'Low stock: maximum 2 items allowed.' : 'Only ' + (food.qty||0) + ' items available.');
+ if(typeof isPreOrderItem === 'function' && isPreOrderItem(food) && preOrderClosed(food)){
+  alert('Pre-orders for ' + food.name + ' have closed.');
+  return false;
+ }
+ const usedQty = typeof getTotalFoodQtyInCart === 'function' ? getTotalFoodQtyInCart(food.id) : (existingCartRow ? existingCartRow.qty : 0);
+ const limit = getStudentItemLimit(food);
+ if(usedQty >= limit){
+   alert(Number(food.qty || 0) <= 10 ? 'Low stock: maximum 2 items allowed.' : 'Only ' + (food.qty || 0) + ' items available.');
    return false;
  }
- const cartShopId=cart[0]?.shopId||'main-canteen';
- const foodShopId=food.shopId||'main-canteen';
- if(cart.length&&cartShopId!==foodShopId){
+ if(cart.length){
+   const cartIsPre = Boolean(cart[0]?.preOrderOnly);
+   const foodIsPre = Boolean(food.preOrderOnly);
+   if(cartIsPre !== foodIsPre){
+     alert(foodIsPre ? 'Your cart has regular items. Please complete or clear your cart before adding a 🎉 Pre-Order special.' : 'Your cart has 🎉 Pre-Order specials. Please complete or clear your cart before adding regular menu items.');
+     return false;
+   }
+ }
+ const cartShopId = cart[0]?.shopId || 'main-canteen';
+ const foodShopId = food.shopId || 'main-canteen';
+ if(cart.length && cartShopId !== foodShopId){
    alert('Your cart contains items from another shop. Please complete or clear your current cart before ordering from this shop.');
    return false;
  }
- if(cartItem)cartItem.qty++;
- else cart.push({...food,price:effPrice(food),origPrice:Number(food.price)||0,shopId:foodShopId,shopName:food.shopName||'Main Canteen',qty:1});
+ if(!cakeCustom && !existingCartRow && typeof isCakeCustomItem === 'function' && isCakeCustomItem(food) && window.CBCake){
+   window.CBCake.open(food, { onConfirm: function(cfg){ add(food.id, cfg); } });
+   return false;
+ }
+ const cleanCake = cakeCustom && window.CBCake ? window.CBCake.normalizeConfig(cakeCustom, food.name) : null;
+ const targetKey = cleanCake && window.CBCake ? String(food.id) + '::' + window.CBCake.configSignature(cleanCake) : (existingCartRow ? String(existingCartRow.cartKey || existingCartRow.id) : String(food.id));
+ const cartItem = cart.find(item => String(item.cartKey || item.id) === targetKey);
+ if(cartItem) cartItem.qty++;
+ else cart.push({...food, cartKey: targetKey, cakeCustom: cleanCake, price: effPrice(food), origPrice: Number(food.price) || 0, shopId: foodShopId, shopName: food.shopName || 'Main Canteen', preOrderOnly: !!food.preOrderOnly, preOrderEvent: food.preOrderEvent || '', preOrderPickup: food.preOrderPickup || '', preOrderDeadline: Number(food.preOrderDeadline) || 0, preOrderAnytime: food.preOrderAnytime !== false, preOrderCakeCustomizer: !!food.preOrderCakeCustomizer, isCombo: !!food.isCombo, comboItems: Array.isArray(food.comboItems) ? food.comboItems.map(ci => ({ ...ci })) : [], comboRegularTotal: Number(food.comboRegularTotal) || 0, qty: 1});
  renderCart();
  renderMenu();
- showToast(food.name+' added to cart');
+ if(typeof updateServiceStatus === 'function') updateServiceStatus();
+ showToast((food.preOrderOnly ? '🎉 Pre-Order added: ' : '') + food.name + (cleanCake ? ' 🎂' : (food.preOrderOnly ? '' : ' added to cart')));
  return true;
 }
+function editCartCake(cartKey){
+ const idx = cart.findIndex(entry => String(entry.cartKey || entry.id) === String(cartKey));
+ if(idx < 0 || !window.CBCake) return;
+ const row = cart[idx];
+ const food = menu.find(m => String(m.id) === String(row.id)) || row;
+ window.CBCake.open(food, {
+  initial: row.cakeCustom || {},
+  confirmLabel: 'Update Cake Design',
+  onConfirm: function(cfg){
+   const norm = window.CBCake.normalizeConfig(cfg, food.name);
+   const newKey = String(food.id) + '::' + window.CBCake.configSignature(norm);
+   const duplicateIdx = cart.findIndex((e, i) => i !== idx && String(e.cartKey || e.id) === newKey);
+   if(duplicateIdx >= 0){
+    cart[duplicateIdx].qty += row.qty;
+    cart.splice(idx, 1);
+   } else {
+    row.cakeCustom = norm;
+    row.cartKey = newKey;
+   }
+   renderCart();
+   renderMenu();
+   showToast('🎂 Cake design updated');
+  }
+ });
+}
 function change(id,delta){
- const item=cart.find(entry=>String(entry.id)===String(id));
+ const item=cart.find(entry=>String(entry.cartKey||entry.id)===String(id));
  if(!item)return;
- if(delta>0){add(id);return;}
+ if(delta>0){add(item.cartKey||item.id);return;}
  item.qty+=delta;
- if(item.qty<=0)cart=cart.filter(entry=>String(entry.id)!==String(id));
+ if(item.qty<=0)cart=cart.filter(entry=>String(entry.cartKey||entry.id)!==String(id));
  renderCart();
  renderMenu();
+ if(typeof updateServiceStatus==='function')updateServiceStatus();
 }
 function getPickupType(){return document.querySelector('input[name="pickupType"]:checked')?.value||'dine';}
 function getCurrentExtraFee(){return getPickupType()==='parcel'?Math.max(0,Number(parcelFee)||0):2;}
@@ -1755,7 +2088,7 @@ function updatePickupUI(){
  const lbl=document.getElementById('parcelFeeLabel'); if(lbl) lbl.textContent='Extra ₹'+Math.max(0,Number(parcelFee)||0);
 }
 function renderCart(){
- cart.forEach(x=>{const f=menu.find(m=>String(m.id)===String(x.id));if(f){x.price=effPrice(f);x.origPrice=Number(f.price)||0;}});
+ cart.forEach(x=>{const f=menu.find(m=>String(m.id)===String(x.id));if(f){x.price=effPrice(f);x.origPrice=Number(f.price)||0;x.preOrderOnly=!!f.preOrderOnly;x.preOrderEvent=f.preOrderEvent||'';x.preOrderPickup=f.preOrderPickup||'';x.preOrderDeadline=Number(f.preOrderDeadline)||0;x.preOrderAnytime=f.preOrderAnytime!==false;x.isCombo=!!f.isCombo;x.comboItems=Array.isArray(f.comboItems)?f.comboItems.map(ci=>({...ci})):[];x.comboRegularTotal=Number(f.comboRegularTotal)||0;}});
  const saved=cart.reduce((a,x)=>a+Math.max(0,(x.origPrice||x.price)-x.price)*x.qty,0);
  const count=cart.reduce((a,b)=>a+b.qty,0), sub=cart.reduce((a,b)=>a+b.price*b.qty,0);
  const fee=getCurrentExtraFee(); const disc=(window.CBMaster&&CBMaster.discountFor)?CBMaster.discountFor(sub):0; const total=Math.max(0,sub+fee-disc);
@@ -1766,7 +2099,17 @@ function renderCart(){
      replayAnimation(badge,'cart-badge-pop');
    }
  }
- document.getElementById('cartItems').innerHTML=cart.map(x=>`<div class="flex gap-3 items-center border rounded-2xl p-3"><div class="w-12 h-12 rounded-xl bg-orange-50 grid place-items-center text-2xl">${x.emoji}</div><div class="flex-1"><b>${x.name}</b><p class="text-sm text-slate-500">${x.origPrice>x.price?`<span class="line-through text-slate-400">₹${x.origPrice}</span> <b class="text-red-600">₹${x.price}</b> each · 🔥 clearance`:`₹${x.price} each`}</p></div><div class="flex items-center gap-2"><button onclick="change(${inlineArg(x.id)},-1)" class="w-7 h-7 rounded-lg bg-slate-100">−</button><b>${x.qty}</b><button onclick="change(${inlineArg(x.id)},1)" class="w-7 h-7 rounded-lg bg-slate-100">+</button></div></div>`).join('')+(saved>0?`<p class="text-xs font-black text-emerald-600 text-center">🔥 You save ₹${saved} with clearance prices</p>`:'');
+ const preSum=typeof preOrderSummary==='function'?preOrderSummary(cart):{event:'',pickup:''};
+ const preBanner=typeof cartHasPreOrder==='function'&&cartHasPreOrder(cart)
+   ? `<div class="rounded-2xl border border-purple-200 bg-purple-50 p-3 text-xs text-purple-900"><b>🎉 Celebration Pre-Order</b>${preSum.event?' · '+escapeHtml(preSum.event):''}${preSum.pickup?'<p class="mt-1 text-purple-700">📅 Pickup: '+escapeHtml(preSum.pickup)+'</p>':''}</div>`
+   : '';
+ document.getElementById('cartItems').innerHTML=preBanner+cart.map(x=>{
+  const kArg=inlineArg(x.cartKey||x.id);
+  const thumbHtml=x.cakeCustom&&window.CBCake?window.CBCake.renderPreviewHtml(x.cakeCustom,{mini:true,foodName:x.name}):`<div class="w-12 h-12 rounded-xl bg-orange-50 grid place-items-center text-2xl shrink-0">${x.emoji}</div>`;
+  const cakeMeta=x.cakeCustom&&window.CBCake?`<p class="text-[11px] text-purple-800 font-semibold mt-1">${escapeHtml(window.CBCake.formatSummary(x.cakeCustom))}</p><button type="button" onclick="editCartCake(${kArg})" class="mt-1 text-[11px] font-bold text-purple-700 underline">✏️ Edit Cake Top</button>`:'';
+  const comboMeta=typeof isComboItem==='function'&&isComboItem(x)?`<p class="text-[11px] text-amber-800 font-semibold mt-0.5">🍱 Includes: ${escapeHtml(comboSummaryText(x))}</p>`:'';
+  return `<div class="flex gap-3 items-center border rounded-2xl p-3">${thumbHtml}<div class="flex-1 min-w-0"><b>${x.name}</b>${x.isCombo?'<span class="ml-1.5 inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">🍱 Combo</span>':''}${x.preOrderOnly?'<span class="ml-1.5 inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">🎉 Pre-Order</span>':''}<p class="text-sm text-slate-500">${x.origPrice>x.price?`<span class="line-through text-slate-400">₹${x.origPrice}</span> <b class="text-red-600">₹${x.price}</b> each · 🔥 clearance`:`₹${x.price} each`}</p>${comboMeta}${cakeMeta}</div><div class="flex items-center gap-2 shrink-0"><button onclick="change(${kArg},-1)" class="w-7 h-7 rounded-lg bg-slate-100">−</button><b>${x.qty}</b><button onclick="change(${kArg},1)" class="w-7 h-7 rounded-lg bg-slate-100">+</button></div></div>`;
+ }).join('')+(saved>0?`<p class="text-xs font-black text-emerald-600 text-center">🔥 You save ₹${saved} with clearance prices</p>`:'');
  document.getElementById('cartEmpty').classList.toggle('hidden',count>0);
  document.getElementById('checkoutArea').classList.toggle('hidden',count===0);
  document.getElementById('subtotal').textContent='₹'+sub;
@@ -1778,6 +2121,7 @@ function renderCart(){
  document.getElementById('buttonTotal').textContent='₹'+total;
  if(window.CBMaster&&CBMaster.renderCouponBox)CBMaster.renderCouponBox(sub,disc);
  updatePickupUI();
+ if(typeof updateServiceStatus==='function')updateServiceStatus();
 }
 
 function openCart(){
@@ -1914,13 +2258,22 @@ function renderMyPurchases(){
    const cancellationMessage = order.status === 'Cancelled' && (order.cancelReason || order.cancelledAt)
      ? `<p class="mt-2 text-xs font-semibold text-red-700">Order Cancelled${order.cancelReason ? ' • Reason: '+escapeHtml(order.cancelReason) : ''}</p>`
      : '';
+   const preOrderTag = order.isPreOrder
+     ? `<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-purple-100 text-purple-800">🎉 Pre-Order${order.preOrderEvent ? ' • '+escapeHtml(order.preOrderEvent) : ''}</span>`
+     : '';
+   const preOrderPickupLine = order.isPreOrder && order.preOrderPickup
+     ? `<p class="text-xs font-bold text-purple-700 mt-1">📅 Pickup: ${escapeHtml(order.preOrderPickup)}</p>`
+     : '';
    return `<article data-order-key="${escapeHtml(String(order.id||order.token||''))}" class="${cancelledClass} border rounded-2xl p-4">
      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
        <div class="min-w-0">
-         <div class="flex flex-wrap items-center gap-2"><b class="text-lg">${escapeHtml(order.token||'Order')}</b><span class="status-badge-transition text-xs font-bold px-2.5 py-1 rounded-full ${statusMeta[1]}">${statusMeta[0]}</span></div>
+         <div class="flex flex-wrap items-center gap-2"><b class="text-lg">${escapeHtml(order.token||'Order')}</b><span class="status-badge-transition text-xs font-bold px-2.5 py-1 rounded-full ${statusMeta[1]}">${statusMeta[0]}</span>${preOrderTag}</div>
          ${progressMarkup}
          <p class="text-sm font-semibold text-slate-600 mt-2">🏪 ${escapeHtml(order.shopName||'Main Canteen')}</p>
+         ${preOrderPickupLine}
          <p class="text-sm text-slate-700 mt-2 leading-6">${itemsText}</p>
+         ${typeof renderOrderComboList==='function'?renderOrderComboList(itemDetails):''}
+         ${typeof renderOrderCakeVisuals==='function'?renderOrderCakeVisuals(itemDetails):''}
          <p class="font-black text-lg mt-2">₹${Number(order.total||0)}</p>
          <p class="text-xs text-slate-500 mt-1">${escapeHtml(order.paymentMethod||order.payment||'Campus Wallet')} • ${order.pickupType==='parcel'?'Parcel':'Dine-in'}</p>
          <p class="text-xs text-slate-400 mt-1">Placed: ${escapeHtml(placed)}</p>
@@ -1956,12 +2309,13 @@ function viewStudentOrder(orderKey){
  details.innerHTML=`<div class="space-y-3 text-sm">
    <h3 class="text-2xl font-black">${escapeHtml(order.token||'Order')}</h3>
    <p><b>Shop:</b> ${escapeHtml(order.shopName||'Main Canteen')}</p>
-   <div><b>Items:</b><div class="mt-1 space-y-1">${itemsHtml}</div></div>
+   <div><b>Items:</b><div class="mt-1 space-y-1">${itemsHtml}</div>${typeof renderOrderComboList==='function'?renderOrderComboList(itemDetails):''}${typeof renderOrderCakeVisuals==='function'?renderOrderCakeVisuals(itemDetails):''}</div>
    <p><b>Subtotal:</b> ₹${Number(order.subtotal||0)}</p>
    <p><b>Express/Pickup Fee:</b> ₹${fee}</p>
    <p><b>Total:</b> ₹${Number(order.total||0)}</p>
    <p><b>Payment:</b> ${escapeHtml(order.paymentMethod||order.payment||'Campus Wallet')}</p>
    <p><b>Pickup:</b> ${order.pickupType==='parcel'?'Parcel':'Dine-in'}</p>
+   ${order.isPreOrder?`<p><b>🎉 Celebration Pre-Order:</b> ${escapeHtml(order.preOrderEvent||'Special Event')}${order.preOrderPickup?' • 📅 '+escapeHtml(order.preOrderPickup):''}</p>`:''}
    <p><b>Status:</b> ${escapeHtml(order.status||'Preparing')}</p>
    <p><b>Placed:</b> ${escapeHtml(placed)}</p>
    ${cancellationBlock}
@@ -1994,8 +2348,70 @@ function openReview(i){
  selectedReviewStars=0; updateReviewStars();
  document.getElementById('reviewModal').classList.remove('hidden');
 }
-function updateReviewStars(){
- document.querySelectorAll('.review-star').forEach(b=>{const n=+b.dataset.star;b.classList.toggle('text-amber-400',n<=selectedReviewStars);b.classList.toggle('text-slate-300',n>selectedReviewStars);});
+const REVIEW_REACTIONS={
+ 0:{emoji:'⭐',title:'Tap a star to rate',sub:'Select 1 to 5 stars based on your experience',box:'border-slate-200 bg-slate-50',titleCls:'text-slate-700',badge:'',badgeCls:'hidden',starCls:'text-amber-400',anim:'',placeholder:'Tell us what you liked or what could be improved...',tags:[]},
+ 1:{emoji:'😞',title:'Needs Improvement',sub:'We’re sorry! Tell us what went wrong.',box:'border-red-200 bg-red-50',titleCls:'text-red-800',badge:'1 / 5',badgeCls:'bg-red-100 text-red-700',starCls:'text-red-500',anim:'cb-react-shake',placeholder:'What went wrong? (taste, cold food, delay...)',tags:['Too cold','Delay in pickup','Too salty / spicy','Small portion']},
+ 2:{emoji:'😕',title:'Could Be Better',sub:'Thanks for the honest feedback — what missed the mark?',box:'border-orange-200 bg-orange-50',titleCls:'text-orange-800',badge:'2 / 5',badgeCls:'bg-orange-100 text-orange-700',starCls:'text-orange-400',anim:'cb-react-tilt',placeholder:'Tell us what we can improve next time...',tags:['Needs seasoning','Slow counter','Packaging issue','Average taste']},
+ 3:{emoji:'😊',title:'Good & Tasty',sub:'Glad you enjoyed it! Any tips to earn 5 stars?',box:'border-amber-200 bg-amber-50',titleCls:'text-amber-800',badge:'3 / 5',badgeCls:'bg-amber-100 text-amber-800',starCls:'text-amber-400',anim:'cb-react-nod',placeholder:'Nice meal! Any suggestions to make it great?',tags:['Tasty food','Good value','Quick pickup','Nice portion']},
+ 4:{emoji:'😋',title:'Loved It!',sub:'Awesome! Glad you had a great meal.',box:'border-emerald-200 bg-emerald-50',titleCls:'text-emerald-800',badge:'4 / 5',badgeCls:'bg-emerald-100 text-emerald-700',starCls:'text-amber-400',anim:'cb-react-pop',placeholder:'What did you love most about this dish?',tags:['Fresh & hot','Great taste!','Fast pickup','Generous portion']},
+ 5:{emoji:'🤩',title:'Outstanding! 5 Stars!',sub:'Woohoo! You just made the kitchen team’s day!',box:'border-amber-300 bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50',titleCls:'text-amber-900',badge:'5 / 5 ★',badgeCls:'bg-amber-400 text-slate-950',starCls:'text-amber-400',anim:'cb-react-cheer',placeholder:'Share what made this dish amazing!',tags:['Super delicious!','Fresh & piping hot','Worth every rupee','Must try again!']}
+};
+function applyReviewQuickTag(tag){
+ const ta=document.getElementById('reviewComment');if(!ta)return;
+ const cur=ta.value.trim();
+ if(!cur){ta.value=tag;return;}
+ if(cur.toLowerCase().includes(tag.toLowerCase()))return;
+ ta.value=cur+(cur.endsWith(',')||cur.endsWith('.')?' ':', ')+tag;
+}
+function updateReviewStars(displayCount, isHover, animateSelection){
+ const count=typeof displayCount==='number'?displayCount:selectedReviewStars;
+ const meta=REVIEW_REACTIONS[count]||REVIEW_REACTIONS[0];
+ const starColorClasses=['text-red-500','text-orange-400','text-amber-400'];
+ document.querySelectorAll('.review-star').forEach(b=>{
+  const n=+b.dataset.star;
+  const active=n<=count;
+  starColorClasses.forEach(cls=>b.classList.remove(cls));
+  b.classList.toggle('text-slate-300',!active);
+  if(active)b.classList.add(meta.starCls);
+  b.classList.toggle('cb-star-glow',active&&count===5);
+  b.setAttribute('aria-pressed',String(!isHover&&n<=selectedReviewStars&&selectedReviewStars>0));
+  if(animateSelection&&active){
+   b.style.setProperty('--cb-i',n-1);
+   b.classList.remove('cb-star-pop');
+   void b.offsetWidth;
+   b.classList.add('cb-star-pop');
+  }
+ });
+ const box=document.getElementById('reviewReaction');
+ const em=document.getElementById('reviewReactionEmoji');
+ const ttl=document.getElementById('reviewReactionTitle');
+ const sub=document.getElementById('reviewReactionSub');
+ const badge=document.getElementById('reviewReactionBadge');
+ if(box)box.className='mt-3 flex items-center gap-3 rounded-2xl border px-3.5 py-2.5 transition-all duration-300 '+meta.box;
+ if(em){
+  em.textContent=meta.emoji;
+  if(animateSelection&&meta.anim){
+   em.classList.remove('cb-react-shake','cb-react-tilt','cb-react-nod','cb-react-pop','cb-react-cheer');
+   void em.offsetWidth;
+   em.classList.add(meta.anim);
+  }
+ }
+ if(ttl){ttl.textContent=meta.title;ttl.className='text-xs font-black '+meta.titleCls;}
+ if(sub)sub.textContent=meta.sub;
+ if(badge){
+  badge.textContent=meta.badge;
+  badge.className=meta.badge?('text-[11px] font-black px-2 py-0.5 rounded-full '+meta.badgeCls):'hidden';
+ }
+ if(!isHover){
+  const ta=document.getElementById('reviewComment');
+  if(ta)ta.placeholder=meta.placeholder;
+  const tagsHost=document.getElementById('reviewQuickTags');
+  if(tagsHost){
+   tagsHost.innerHTML=meta.tags.map(t=>`<button type="button" onclick="applyReviewQuickTag(${inlineArg(t)})" class="px-2.5 py-1 rounded-full border text-[11px] font-bold bg-white hover:bg-slate-100 text-slate-700 border-slate-200 transition">+ ${escapeHtml(t)}</button>`).join('');
+  }
+  const btn=document.getElementById('submitReview');
+  if(btn)btn.textContent=selectedReviewStars===5?'Submit 5-Star Review ★':'Submit Review';
+ }
 }
 function closeReview(){document.getElementById('reviewModal').classList.add('hidden');}
 
@@ -2119,21 +2535,24 @@ async function cancelOrderByOwner(orderId){
   }
 }
 
-window.completeOrder = async function(orderKey){
+window.completeOrder = async function(orderKey, orderIndex){
   if(!['owner','admin'].includes(currentRole)){
     alert('Only shopkeeper or admin can complete orders.');
     return;
   }
-  const order = orders.find(item =>
-    String(item.id) === String(orderKey) ||
-    String(item.token) === String(orderKey)
+  const normStatus=s=>String(s||'').trim().toLowerCase();
+  const matches=orders.filter(item=>
+    (orderKey&&item&&(String(item.id||'')===String(orderKey)||String(item.token||'')===String(orderKey)))
   );
+  const idxNum=Number(orderIndex);
+  let order=(Number.isInteger(idxNum)&&idxNum>=0&&orders[idxNum]&&(String(orders[idxNum].id||'')===String(orderKey)||String(orders[idxNum].token||'')===String(orderKey)))
+    ? orders[idxNum]
+    : (matches.find(item=>normStatus(item.status)==='ready')||matches[0]);
+  if(!order&&orderKey){
+    order=orderHistory.find(item=>String(item.id||'')===String(orderKey)||String(item.token||'')===String(orderKey))||null;
+  }
   if(!order){
     alert('Order not found.');
-    return;
-  }
-  if(order.status !== 'Ready'){
-    alert('Only Ready orders can be completed.');
     return;
   }
   const actingUserId = (typeof auth !== 'undefined' && auth && auth.currentUser ? auth.currentUser.uid : null) || currentUser?.uid || currentUser?.username || 'local-user';
@@ -2143,37 +2562,55 @@ window.completeOrder = async function(orderKey){
       return;
     }
   }
+  const hasFirebase = typeof auth !== 'undefined' && auth && auth.currentUser && typeof db !== 'undefined' && db;
+  if(normStatus(order.status) !== 'ready' && !hasFirebase){
+    alert('Only Ready orders can be completed.');
+    return;
+  }
   try {
-    const hasFirebase = typeof auth !== 'undefined' && auth && auth.currentUser && typeof db !== 'undefined' && db;
     if(hasFirebase){
-      const orderRef = db.collection('orders').doc(String(order.id || order.token || ''));
-      await db.runTransaction(async transaction => {
-        const snapshot = await transaction.get(orderRef);
-        if(!snapshot.exists){ throw new Error('Order not found in Firestore.'); }
-        const data = snapshot.data() || {};
-        if(data.status !== 'Ready'){
-          throw new Error('This order is no longer Ready.');
+      const rawDocId = String(order.id || '').trim();
+      let orderRef = rawDocId ? db.collection('orders').doc(rawDocId) : null;
+      let snap = orderRef ? await orderRef.get() : null;
+      if((!snap || !snap.exists) && order.token){
+        const byToken = await db.collection('orders').where('token', '==', order.token).limit(1).get();
+        if(byToken && byToken.docs && byToken.docs[0]){
+          snap = byToken.docs[0];
+          orderRef = snap.ref;
         }
-        transaction.update(orderRef, {
-          status: 'Completed',
-          completedAt: typeof firebase !== 'undefined' && firebase.firestore ? firebase.firestore.FieldValue.serverTimestamp() : new Date(),
-          completedBy: actingUserId,
-          completedByRole: currentRole,
-          updatedAt: typeof firebase !== 'undefined' && firebase.firestore ? firebase.firestore.FieldValue.serverTimestamp() : new Date()
+      }
+      if(snap && snap.exists && orderRef){
+        await db.runTransaction(async transaction => {
+          const snapshot = await transaction.get(orderRef);
+          if(!snapshot.exists){ throw new Error('Order not found in Firestore.'); }
+          const data = snapshot.data() || {};
+          if(normStatus(data.status) !== 'ready'){
+            if(normStatus(data.status) === 'completed'){ return; }
+            throw new Error('Only Ready orders can be completed.');
+          }
+          transaction.update(orderRef, {
+            status: 'Completed',
+            completedAt: typeof firebase !== 'undefined' && firebase.firestore ? firebase.firestore.FieldValue.serverTimestamp() : new Date(),
+            completedBy: actingUserId,
+            completedByRole: currentRole,
+            updatedAt: typeof firebase !== 'undefined' && firebase.firestore ? firebase.firestore.FieldValue.serverTimestamp() : new Date()
+          });
         });
-      });
+      } else if(normStatus(order.status) !== 'ready'){
+        throw new Error('Only Ready orders can be completed.');
+      }
     }
     [orders, orderHistory, myPurchases, purchaseStore].forEach(list => {
-      const found = list.find(item =>
-        String(item.id) === String(order.id) ||
-        String(item.token) === String(order.token)
-      );
-      if(found){
-        found.status = 'Completed';
-        found.completedAt = new Date();
-        found.completedBy = actingUserId;
-        found.completedByRole = currentRole;
-      }
+      if(!Array.isArray(list))return;
+      list.forEach(item => {
+        if(!item)return;
+        if((order.id && String(item.id||'')===String(order.id)) || (order.token && String(item.token||'')===String(order.token))){
+          item.status = 'Completed';
+          item.completedAt = new Date();
+          item.completedBy = actingUserId;
+          item.completedByRole = currentRole;
+        }
+      });
     });
     if (typeof createStudentStatusNotification === 'function') {
       await createStudentStatusNotification({ ...order, status: 'Completed' }, 'Order Completed');
@@ -2198,15 +2635,19 @@ function renderOrders(){
    const isNew=kitchenRenderedOnce&&!kitchenOrderKeys.has(key);
    currentKeys.add(key);
    const statusClass=o.status==='Ready'?'text-emerald-700':o.status==='Cancelled'?'text-red-700':'text-amber-700';
+   const preTag=o.isPreOrder?`<span class="inline-block text-xs font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 ml-1">🎉 Pre-Order${o.preOrderEvent?' • '+escapeHtml(o.preOrderEvent):''}</span>`:'';
+   const prePickup=o.isPreOrder&&o.preOrderPickup?`<p class="text-xs font-bold text-purple-700 mt-0.5">📅 Pickup: ${escapeHtml(o.preOrderPickup)}</p>`:'';
+   const cakeVisuals=typeof renderOrderCakeVisuals==='function'?renderOrderCakeVisuals(o.itemDetails||o.items):'';
+   const comboVisuals=typeof renderOrderComboList==='function'?renderOrderComboList(o.itemDetails||o.items):'';
    return `<article class="kitchen-order-card border bg-white rounded-2xl p-4 flex flex-col sm:flex-row gap-4 sm:items-center justify-between ${isNew?'order-card-new':''}">
-     <div class="flex items-center gap-4"><div class="w-14 h-14 rounded-xl bg-slate-900 text-white grid place-items-center font-black text-sm">${o.token}</div><div><b>${o.items}</b><p class="text-sm text-slate-500">Total ₹${o.total} • <span class="kitchen-order-status status-badge-transition inline-block rounded-full px-2 py-0.5 font-bold ${statusClass}">${o.status}</span></p></div></div>
+     <div class="flex items-center gap-4"><div class="w-14 h-14 rounded-xl bg-slate-900 text-white grid place-items-center font-black text-sm shrink-0">${o.token}</div><div class="min-w-0"><b>${o.items}</b>${preTag}<p class="text-sm text-slate-500">Total ₹${o.total} • <span class="kitchen-order-status status-badge-transition inline-block rounded-full px-2 py-0.5 font-bold ${statusClass}">${o.status}</span></p>${prePickup}${comboVisuals}${cakeVisuals}</div></div>
      ${o.status==='Preparing'?`<div class="flex flex-wrap gap-2">
        <select id="counter-${i}" class="border rounded-xl px-3 py-2 font-bold text-sm"><option>Counter 1</option><option>Counter 2</option><option>Counter 3</option><option>Counter 4</option></select>
-       <button data-ready-index="${i}" onclick="ready(${i})" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-white font-bold">Mark Ready</button>
-       <button onclick="cancelOrderByOwner(${inlineArg(o.id || o.token)})" class="px-4 py-2.5 rounded-xl bg-red-50 text-red-700 font-bold">Cancel</button>
+       <button data-local-only data-ready-index="${i}" onclick="ready(${i})" class="px-4 py-2.5 rounded-xl bg-emerald-500 text-white font-bold">Mark Ready</button>
+       <button data-local-only onclick="cancelOrderByOwner(${inlineArg(o.id || o.token)})" class="px-4 py-2.5 rounded-xl bg-red-50 text-red-700 font-bold">Cancel</button>
      </div>`:o.status==='Ready'?`<div class="flex flex-wrap items-center gap-2">
        <span class="text-emerald-600 font-black">✓ Ready • ${escapeHtml(o.counter||'Counter 2')}</span>
-       <button type="button" onclick="completeOrder(${inlineArg(o.id || o.token)})" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white font-bold">Mark Completed</button>
+       <button data-local-only type="button" onclick="completeOrder(${inlineArg(o.id || o.token)}, ${i})" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white font-bold">Mark Completed</button>
      </div>`:o.status==='Completed'?'<span class="text-blue-700 font-black">✓ Order Completed</span>':o.status==='Cancelled'?'<span class="text-red-600 font-black">✕ Cancelled • '+escapeHtml(o.cancelReason||'Food unavailable')+'</span>':''}
    </article>`;
  }).join('');
@@ -2230,7 +2671,12 @@ document.getElementById('kitchenMenuShortcut').onclick=()=>{
 };
 document.getElementById('doneBtn').onclick=()=>document.getElementById('tokenModal').classList.add('hidden');
 
-document.querySelectorAll('.review-star').forEach(btn=>btn.addEventListener('click',()=>{selectedReviewStars=+btn.dataset.star;updateReviewStars();}));
+document.querySelectorAll('.review-star').forEach(btn=>{
+ btn.addEventListener('click',()=>{selectedReviewStars=+btn.dataset.star;updateReviewStars(selectedReviewStars,false,true);});
+ btn.addEventListener('mouseenter',()=>updateReviewStars(+btn.dataset.star,true,false));
+});
+const starGroup=document.getElementById('starRating');
+if(starGroup)starGroup.addEventListener('mouseleave',()=>updateReviewStars(selectedReviewStars,false,false));
 document.getElementById('reviewModalClose').onclick=closeReview;
 document.getElementById('submitReview').onclick=()=>{
  const idx=+document.getElementById('reviewOrderIndex').value; const o=myPurchases[idx];
@@ -2251,6 +2697,7 @@ function mins(hm){const [h,m]=hm.split(':').map(Number);return h*60+m;}
 function allServiceWindows(){return [...serviceWindows,...specialServiceWindows].sort((a,b)=>mins(a.start)-mins(b.start));}
 function isCanteenOpenNow(){const cur=new Date().getHours()*60+new Date().getMinutes()+new Date().getSeconds()/60;return allServiceWindows().some(w=>cur>=mins(w.start)&&cur<mins(w.end));}
 function updateServiceStatus(){
+ const _p=updateServiceStatus._prev||(updateServiceStatus._prev={key:'',cd:'',pre:'',disabled:null});
  const now=new Date(), cur=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
  let active=null,next=null;
  for(const w of allServiceWindows()){
@@ -2260,23 +2707,45 @@ function updateServiceStatus(){
  const status=document.querySelector('header .text-emerald-700');
  const statusBadge=document.getElementById('serviceStatus');
  const countdown=document.getElementById('countdown');
+ let cdTxt='', badgeTxt='', badgeCls='', modeKey='', preTxt='';
  if(active){
    const remaining=Math.max(0,Math.floor(mins(active.end)-cur));
    const sec=Math.max(0,Math.floor((mins(active.end)-cur)*60)%60);
-   status.innerHTML='<span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span> Canteen Open';
-   countdown.textContent=String(remaining).padStart(2,'0')+':'+String(sec).padStart(2,'0');
-   statusBadge.textContent=active.name+' • Open';
-   statusBadge.className='text-xs font-black px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700';
+   modeKey='open:'+active.name;
+   cdTxt=String(remaining).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+   badgeTxt=active.name+' • Open';
+   badgeCls='text-xs font-black px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700';
+   preTxt='Break ends in ';
  }else{
    let label='Canteen Closed', diff='';
    if(next){const d=Math.max(0,Math.floor(mins(next.start)-cur));diff=`Next: ${next.name} in ${Math.floor(d/60)}h ${d%60}m`;}else diff='Next service tomorrow at 10:45 AM';
-   status.innerHTML='<span class="w-2 h-2 rounded-full bg-slate-400"></span> Canteen Closed';
-   countdown.textContent=next?diff:'Tomorrow 10:45 AM';
-   statusBadge.textContent=label+' • '+diff;
-   statusBadge.className='text-xs font-black px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+   modeKey='closed:'+(active?'1':'0');
+   cdTxt=next?diff:'Tomorrow 10:45 AM';
+   badgeTxt=label+' • '+diff;
+   badgeCls='text-xs font-black px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+   preTxt='';
+ }
+ if(_p.key!==modeKey){
+   _p.key=modeKey;
+   if(status)status.innerHTML=active?'<span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span> Canteen Open':'<span class="w-2 h-2 rounded-full bg-slate-400"></span> Canteen Closed';
+ }
+ if(countdown&&_p.cd!==cdTxt){_p.cd=cdTxt;countdown.textContent=cdTxt;}
+ if(countdown&&countdown.previousSibling&&_p.pre!==preTxt){_p.pre=preTxt;countdown.previousSibling.textContent=preTxt;}
+ if(statusBadge){
+   if(_p.badge!==badgeTxt){_p.badge=badgeTxt;statusBadge.textContent=badgeTxt;}
+   if(_p.cls!==badgeCls){_p.cls=badgeCls;statusBadge.className=badgeCls;}
  }
  const orderBtn=document.getElementById('placeOrder');
- if(orderBtn){orderBtn.disabled=orderBtn.dataset.submitting==='true'||!isCanteenOpenNow()||cart.length===0;orderBtn.classList.toggle('cursor-not-allowed',orderBtn.disabled);if(orderBtn.disabled)resetPurchaseUnlock();}
+ const canOrderNow=isCanteenOpenNow()||(typeof canPreOrderAnytime==='function'&&canPreOrderAnytime(cart));
+ if(orderBtn){
+   const nextDisabled=orderBtn.dataset.submitting==='true'||!canOrderNow||cart.length===0;
+   if(orderBtn.disabled!==nextDisabled||_p.disabled!==nextDisabled){
+     orderBtn.disabled=nextDisabled;
+     orderBtn.classList.toggle('cursor-not-allowed',nextDisabled);
+     if(nextDisabled&&_p.disabled===false)resetPurchaseUnlock();
+     _p.disabled=nextDisabled;
+   }
+ }
 }
 function purchaseSlideMode(){
  return window.matchMedia && window.matchMedia('(max-width: 639px) and (pointer: coarse)').matches;
@@ -2546,7 +3015,7 @@ function renderOwner(){
  document.getElementById('ownerMenu').innerHTML=shopMenu.map(x=>`<div class="management-card border rounded-xl p-3 flex flex-col lg:flex-row gap-3 lg:items-center justify-between">
    <div class="flex items-center gap-3 min-w-0">
      ${x.image?`<img src="${x.image}" class="w-14 h-14 rounded-xl object-cover shrink-0">`:`<span class="w-14 h-14 rounded-xl bg-orange-50 grid place-items-center text-2xl shrink-0">${x.emoji||'🍽️'}</span>`}
-     <div class="min-w-0"><b>${x.name}</b><p class="text-xs text-slate-500">${x.cat} • ${adminPriceText(x)} • ${x.time||'5 min'}</p>${adminExpiryBadge(x)}</div>
+     <div class="min-w-0"><b>${x.name}</b><p class="text-xs text-slate-500">${x.cat} • ${adminPriceText(x)} • ${x.time||'5 min'}</p>${adminComboBadge(x)}${adminPreOrderBadge(x)}${adminExpiryBadge(x)}</div>
    </div>
    <div class="flex flex-wrap items-center gap-2">
      <span class="text-xs font-bold text-slate-500">Qty</span>
@@ -2790,8 +3259,9 @@ renderMenu();renderCart();renderOrders();renderAdmin();renderStudents();renderAd
 const $=id=>document.getElementById(id);
 const favs=new Set(), purchaseStore=[]; let currentCat='All';
 const KEY='campusbite_v1';
-function saveState(){try{localStorage.setItem(KEY,JSON.stringify({menu,orders,orderHistory,purchaseStore,reviews,reports,admins,students,owners,parcelFee,specialServiceWindows,notifications,favs:[...favs]}))}catch(e){}}
-function saveStateLocally(){localStorage.setItem(KEY,JSON.stringify({menu,orders,orderHistory,purchaseStore,reviews,reports,admins,students,owners,parcelFee,specialServiceWindows,notifications,favs:[...favs]}));}
+let _lastLocalSave='';
+function saveState(){try{const j=JSON.stringify({menu,orders,orderHistory,purchaseStore,reviews,reports,admins,students,owners,parcelFee,specialServiceWindows,notifications,favs:[...favs]});if(j!==_lastLocalSave){_lastLocalSave=j;localStorage.setItem(KEY,j);}}catch(e){}}
+function saveStateLocally(){const j=JSON.stringify({menu,orders,orderHistory,purchaseStore,reviews,reports,admins,students,owners,parcelFee,specialServiceWindows,notifications,favs:[...favs]});if(j!==_lastLocalSave){_lastLocalSave=j;localStorage.setItem(KEY,j);}}
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){menu.splice(0,menu.length,...s.menu);orders=s.orders;orderHistory=s.orderHistory;purchaseStore.push(...s.purchaseStore);reviews=s.reviews;reports=s.reports;if(Array.isArray(s.admins))admins=s.admins;students=s.students;if(Array.isArray(s.owners))owners=mergeOwnerProfiles(s.owners);parcelFee=s.parcelFee;specialServiceWindows=s.specialServiceWindows;notifications=s.notifications;(s.favs||[]).forEach(f=>favs.add(f));}}catch(e){}
 if(typeof sweepExpiredFoods==='function')sweepExpiredFoods(false);
 orders.forEach(o=>{if(!orderHistory.some(h=>h.token===o.token))orderHistory.push({...o,payment:'Campus Wallet',time:'12:20 PM'});});
@@ -2850,8 +3320,11 @@ $('logoutBtn').onclick=()=>{currentRole='';currentUser={username:'',name:''};car
 /* stock-safe cart */
 /* live status + counts */
 const _rc=renderCart;renderCart=function(){_rc();updateServiceStatus();resetPurchaseUnlock();};
-const _uss=updateServiceStatus;updateServiceStatus=function(){_uss();const c=$('countdown');if(c&&c.previousSibling)c.previousSibling.textContent=isCanteenOpenNow()?'Break ends in ':'';};
-setInterval(updateServiceStatus,1000);setInterval(saveState,3000);addEventListener('beforeunload',saveState);
+const _uss=updateServiceStatus;updateServiceStatus=function(){_uss();};
+setInterval(()=>{if(!document.hidden)updateServiceStatus();},1000);
+setInterval(()=>{if(!document.hidden)saveState();},12000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateServiceStatus();});
+addEventListener('beforeunload',saveState);
 
 /* Swiggy/Zomato-style menu: search, sort, ratings, favourites, qty stepper */
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
@@ -2952,8 +3425,8 @@ function renderMenu(filter){
   x.active!==false&&
   !(typeof isFoodExpired==='function'&&isFoodExpired(x))&&
   (selectedCanteen==='All'||canteenKey(x)===selectedCanteen)&&
-  (currentCat==='All'||(currentCat==='Favorites'?favs.has(x.id):currentCat==='Clearance'?saleOn(x):x.cat===currentCat))&&
-  (!q||String(x.name||'').toLowerCase().includes(q)||canteenKey(x).toLowerCase().includes(q))
+  (currentCat==='All'||(currentCat==='Favorites'?favs.has(x.id):currentCat==='Clearance'?saleOn(x):currentCat==='Pre-Order'?isPreOrderItem(x):currentCat==='Combos'?(isComboItem(x)||x.cat==='Combos'):x.cat===currentCat))&&
+  (!q||String(x.name||'').toLowerCase().includes(q)||canteenKey(x).toLowerCase().includes(q)||String(x.preOrderEvent||'').toLowerCase().includes(q)||(isComboItem(x)&&comboSummaryText(x).toLowerCase().includes(q)))
  );
  if(sort==='low')list.sort((a,b)=>effPrice(a)-effPrice(b));
  else if(sort==='high')list.sort((a,b)=>effPrice(b)-effPrice(a));
@@ -2961,13 +3434,32 @@ function renderMenu(filter){
  else if(sort==='most_bought')list.sort((a,b)=>boughtCount(b)-boughtCount(a)||rating(b)-rating(a));
  el.innerHTML=list.length?list.map(x=>{
   const c=cart.find(i=>String(i.id)===String(x.id));
+  const totalInCart=typeof getTotalFoodQtyInCart==='function'?getTotalFoodQtyInCart(x.id):(c?c.qty:0);
   const r=ratingOf(x.name);
   const q_=x.qty||0;
   const st=q_<=0?'Out of Stock':q_<=10?'Low Stock':'In Stock';
   const sc=q_<=0?'text-red-600':q_<=10?'text-amber-600':'text-emerald-600';
   const idArg=inlineArg(x.id);
-  return `<article class="food-card bg-white rounded-2xl border border-slate-200 p-3 shadow-sm hover:shadow-md transition"><div class="relative">${renderFoodImage(x)}${saleBadge(x)}<button onclick="toggleFav(${idArg})" aria-label="Favourite" class="absolute top-2 right-2 w-9 h-9 rounded-full bg-white/90 shadow text-lg ${favs.has(x.id)?'text-red-500':'text-slate-300'}">♥</button></div><div class="pt-3"><div class="flex justify-between gap-2"><div class="min-w-0"><h4 class="font-black">${escapeHtml(x.name)}</h4><p class="text-[11px] lowercase tracking-wide text-slate-400 font-semibold mt-0.5">${escapeHtml(canteenKey(x).toLowerCase())}</p></div>${priceBlock(x)}</div><div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-2">${icon('clock')} ${escapeHtml(x.time||'5 min')}${r?`<span class="font-bold text-amber-500">★ ${r.avg.toFixed(1)} (${r.n})</span>`:''}<span class="${sc} font-bold">● ${st} (${q_})</span></div>${q_<=0?'<button disabled class="w-full mt-3 py-2.5 rounded-xl bg-slate-200 text-slate-400 font-bold text-sm cursor-not-allowed">Out of Stock</button>':c?`<div class="mt-3 flex items-center justify-between rounded-xl bg-orange-500 text-white font-black"><button onclick="change(${idArg},-1)" class="px-5 py-2.5">−</button><span>${c.qty}</span><button onclick="add(${idArg})" class="px-5 py-2.5">+</button></div>`:`<button onclick="add(${idArg})" class="w-full mt-3 py-2.5 rounded-xl bg-slate-900 text-white hover:bg-orange-500 font-bold text-sm transition">Add to Cart</button>`}</div></article>`;
- }).join(''):'<p class="col-span-full text-center text-slate-400 py-10">'+(currentCat==='Clearance'?'No clearance deals right now. Check back soon! 🔥':'No dishes found.')+'</p>';
+  const pre=isPreOrderItem(x);
+  const cakeCustom=typeof isCakeCustomItem==='function'&&isCakeCustomItem(x);
+  const pClosed=pre&&preOrderClosed(x);
+  const combo=typeof isComboItem==='function'&&isComboItem(x);
+  const comboSave=combo&&Number(x.comboRegularTotal)>effPrice(x)?Math.round(Number(x.comboRegularTotal)-effPrice(x)):0;
+  const comboBadge=combo?`<span class="absolute ${saleOn(x)?'top-10':pre?'top-10':'top-2'} left-2 px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 text-[11px] font-black shadow">🍱 Combo${comboSave>0?' • Save ₹'+comboSave:''}</span>`:'';
+  const comboInfo=combo?`<div class="mt-2 rounded-xl bg-amber-50 border border-amber-200 px-2.5 py-1.5 text-[11px] text-amber-950"><p class="font-bold">🍱 Includes: ${escapeHtml(comboSummaryText(x))}</p>${comboSave>0?`<p class="text-[10px] text-amber-800">Worth ₹${Number(x.comboRegularTotal)} individually • Save ₹${comboSave}</p>`:''}</div>`:'';
+  const preBadge=pre?`<span class="absolute ${saleOn(x)?'top-10':'top-2'} left-2 px-2.5 py-1 rounded-full bg-purple-600 text-white text-[11px] font-black shadow">🎉 ${escapeHtml(x.preOrderEvent||'Pre-Order')}</span>`:'';
+  const preInfo=pre?`<div class="mt-2 rounded-xl bg-purple-50 border border-purple-100 px-2.5 py-1.5 text-[11px] text-purple-900 space-y-0.5">${x.preOrderPickup?`<p class="font-bold">📅 Pickup: ${escapeHtml(x.preOrderPickup)}</p>`:'<p class="font-bold">🎉 Special Celebration Pre-Order</p>'}${cakeCustom?'<p class="font-bold text-purple-700">🎂 Custom Name, Date &amp; Topic on Top</p>':''}${Number(x.preOrderDeadline)>0?`<p class="${pClosed?'text-red-600 font-bold':'text-purple-700'}">${pClosed?'⏰ Pre-order closed':'⏰ Book before '+escapeHtml(fmtExpStamp(x.preOrderDeadline))}</p>`:''}</div>`:'';
+  const ctaHtml=q_<=0
+   ?'<button disabled class="w-full mt-3 py-2.5 rounded-xl bg-slate-200 text-slate-400 font-bold text-sm cursor-not-allowed">Out of Stock</button>'
+   :pClosed
+    ?'<button disabled class="w-full mt-3 py-2.5 rounded-xl bg-slate-200 text-slate-400 font-bold text-sm cursor-not-allowed">Pre-Order Closed</button>'
+    :cakeCustom
+     ?`<button onclick="add(${idArg})" class="w-full mt-3 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm transition">${totalInCart>0?`🎂 Add Another Cake (${totalInCart} in cart)`:'🎂 Customize & Pre-Order'}</button>`
+     :c
+      ?`<div class="mt-3 flex items-center justify-between rounded-xl ${pre?'bg-purple-600':'bg-orange-500'} text-white font-black"><button onclick="change(${idArg},-1)" class="px-5 py-2.5">−</button><span>${c.qty}</span><button onclick="add(${idArg})" class="px-5 py-2.5">+</button></div>`
+      :`<button onclick="add(${idArg})" class="w-full mt-3 py-2.5 rounded-xl ${pre?'bg-purple-700 hover:bg-purple-800':'bg-slate-900 hover:bg-orange-500'} text-white font-bold text-sm transition">${pre?'Pre-Order Now':'Add to Cart'}</button>`;
+  return `<article class="food-card bg-white rounded-2xl border border-slate-200 p-3 shadow-sm hover:shadow-md transition"><div class="relative">${renderFoodImage(x)}${saleBadge(x)}${preBadge}${comboBadge}<button onclick="toggleFav(${idArg})" aria-label="Favourite" class="absolute top-2 right-2 w-9 h-9 rounded-full bg-white/90 shadow text-lg ${favs.has(x.id)?'text-red-500':'text-slate-300'}">♥</button></div><div class="pt-3"><div class="flex justify-between gap-2"><div class="min-w-0"><h4 class="font-black">${escapeHtml(x.name)}</h4><p class="text-[11px] lowercase tracking-wide text-slate-400 font-semibold mt-0.5">${escapeHtml(canteenKey(x).toLowerCase())}</p></div>${priceBlock(x)}</div><div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-2">${icon('clock')} ${escapeHtml(x.time||'5 min')}${r?`<span class="font-bold text-amber-500">★ ${r.avg.toFixed(1)} (${r.n})</span>`:''}<span class="${sc} font-bold">● ${st} (${q_})</span></div>${comboInfo}${preInfo}${ctaHtml}</div></article>`;
+ }).join(''):'<p class="col-span-full text-center text-slate-400 py-10">'+(currentCat==='Clearance'?'No clearance deals right now. Check back soon! 🔥':currentCat==='Pre-Order'?'No celebration pre-order specials available right now. 🎉':currentCat==='Combos'?'No combo deals added right now. 🍱':'No dishes found.')+'</p>';
  lucide.createIcons();
 }
 $('menuSearch').oninput=()=>renderMenu();$('menuSort').onchange=()=>renderMenu();
@@ -3161,14 +3653,21 @@ function resetPw(k,id){if(!['student','owner','admin','self'].includes(k))return
 
 /* accessibility: labels, dialogs, skip link, Escape to close */
 function a11y(){
- document.querySelectorAll('input,select,textarea').forEach(e=>{if(!e.getAttribute('aria-label')&&!e.closest('label')&&!(e.id&&document.querySelector('label[for="'+e.id+'"]')))e.setAttribute('aria-label',e.placeholder||(e.dataset.stock||e.dataset.ownerStock?'Stock quantity':'Field'));});
+ document.querySelectorAll('input:not([aria-label]),select:not([aria-label]),textarea:not([aria-label])').forEach(e=>{if(!e.closest('label')&&!(e.id&&document.querySelector('label[for="'+e.id+'"]')))e.setAttribute('aria-label',e.placeholder||(e.dataset.stock||e.dataset.ownerStock?'Stock quantity':'Field'));});
  const L={cartBtn:'Open cart',notificationBtn:'Notifications'},M={'−':'Decrease quantity','+':'Increase quantity','×':'Close'};
  document.querySelectorAll('button:not([aria-label])').forEach(b=>{const t=b.textContent.trim();if(!t||t.length===1)b.setAttribute('aria-label',M[t]||L[b.id]||(b.dataset.close?'Close':'Button'));});}
 ['tokenModal','reviewModal','foodModal','studentModal','ownerModal','adminModal','adminPassResetModal','cartDrawer'].forEach(i=>{const el=$(i);if(el){el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');}});
 $('loginError').setAttribute('role','alert');$('reportStatus').setAttribute('role','status');$('serviceStatus').setAttribute('aria-live','polite');
 $('skipLink').onclick=e=>{e.preventDefault();const m=document.querySelector('main:not(.hidden)');if(m){m.tabIndex=-1;m.focus();}};
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;['tokenModal','reviewModal','studentModal','ownerModal','adminModal','adminPassResetModal','notificationPanel'].forEach(i=>$(i)?.classList.add('hidden'));closeFoodModal();closeCart();});
-let _t;new MutationObserver(()=>{clearTimeout(_t);_t=setTimeout(a11y,50);}).observe(document.body,{childList:true,subtree:true});
+let _t;new MutationObserver(muts=>{
+ for(let i=0;i<muts.length;i++){
+   const added=muts[i].addedNodes;
+   for(let j=0;j<added.length;j++){
+     if(added[j].nodeType===1){clearTimeout(_t);_t=setTimeout(a11y,450);return;}
+   }
+ }
+}).observe(document.body,{childList:true,subtree:true});
 a11y();renderReports();renderAdminReports();renderStudents();renderOwners();renderAdmins();saveState();
 
 </script>
@@ -3187,8 +3686,23 @@ const _rss=removeSpecialService;removeSpecialService=function(i){_rss(i);saveSta
 <script>
 /* ===== Closed-canteen notice next to the (disabled) Place Order button ===== */
 $('placeOrder').insertAdjacentHTML('beforebegin','<p id="closedNote" role="status" class="hidden mt-3 text-sm rounded-xl bg-amber-50 text-amber-800 p-3 font-semibold"></p>');
-function showClosedNote(){const n=$('closedNote'),open=isCanteenOpenNow();n.classList.toggle('hidden',open);
- if(!open)n.innerHTML='🕒 Canteen is closed right now, so ordering is paused.<br><span class="font-normal">Order during: '+allServiceWindows().map(w=>w.name+' '+formatHM(w.start)+'–'+formatHM(w.end)).join(' • ')+'</span>';}
+function showClosedNote(){const n=$('closedNote'),open=isCanteenOpenNow(),preAny=typeof canPreOrderAnytime==='function'&&canPreOrderAnytime(cart);
+ if(!n)return;
+ if(open){if(showClosedNote._prev!=='open'){showClosedNote._prev='open';n.classList.add('hidden');}return;}
+ let cls='',html='',sig='';
+ if(preAny){
+  const sum=typeof preOrderSummary==='function'?preOrderSummary(cart):{pickup:''};
+  cls='mt-3 text-sm rounded-xl bg-purple-50 text-purple-900 border border-purple-200 p-3 font-semibold';
+  html='🎉 Celebration Pre-Order — booking open even while canteen is closed!'+(sum.pickup?'<br><span class="font-normal">📅 Pickup: '+escapeHtml(sum.pickup)+'</span>':'');
+  sig='pre:'+html;
+ }else{
+  cls='mt-3 text-sm rounded-xl bg-amber-50 text-amber-800 p-3 font-semibold';
+  html='🕒 Canteen is closed right now, so ordering is paused.<br><span class="font-normal">Order during: '+allServiceWindows().map(w=>w.name+' '+formatHM(w.start)+'–'+formatHM(w.end)).join(' • ')+'</span>';
+  sig='closed:'+html;
+ }
+ if(showClosedNote._prev!==sig){showClosedNote._prev=sig;n.className=cls;n.innerHTML=html;}
+ n.classList.remove('hidden');
+}
 const _uss2=updateServiceStatus;updateServiceStatus=function(){_uss2();showClosedNote();};
 showClosedNote();
 
@@ -3238,24 +3752,24 @@ showClosedNote();
     fbStatus.textContent=(ok?'● ':'○ ')+msg;
     fbStatus.className='fixed bottom-3 right-3 z-[90] px-3 py-1.5 rounded-full bg-white border shadow text-xs font-black '+(ok?'text-emerald-600':'text-amber-600');
   }
-  function clean(v){return JSON.parse(JSON.stringify(v??null));}
-  function stripPasswords(arr){return clean(arr||[]).map(x=>{const y={...x};delete y.password;return y;});}
-  function snapshot(){
+  function stripPasswords(arr){return (arr||[]).map(x=>{const y={...x};delete y.password;return y;});}
+  function snapshotRaw(){
     return {
-      menu:clean(menu),
-      orders:clean(orders),
-      orderHistory:clean(orderHistory),
-      purchaseStore:clean(purchaseStore),
-      reviews:clean(reviews),
-      reports:clean(reports),
+      menu,
+      orders,
+      orderHistory,
+      purchaseStore,
+      reviews,
+      reports,
       students:stripPasswords(students),
       owners:stripPasswords(owners),
       admins:stripPasswords(admins),
       parcelFee:Number(parcelFee)||0,
-      specialServiceWindows:clean(specialServiceWindows),
-      notifications:clean(notifications)
+      specialServiceWindows,
+      notifications
     };
   }
+  function snapshot(){return JSON.parse(JSON.stringify(snapshotRaw()));}
   function refreshUI(){
     try{
       if(currentRole==='student'&&currentUser?.uid){
@@ -3297,8 +3811,9 @@ showClosedNote();
   window.saveState=async function(force=false){
     if(!fbAuth.currentUser)return false;
     fbWriteQueue=fbWriteQueue.then(async()=>{
-      const data=snapshot(),j=JSON.stringify(data);
+      const j=JSON.stringify(snapshotRaw());
       if(!force&&j===fbLastJSON)return true;
+      const data=JSON.parse(j);
       fbWriting=true;
       try{
         await stateRef.set({...data,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:fbAuth.currentUser.uid},{merge:true});
@@ -3622,7 +4137,10 @@ showClosedNote();
     if(fbUnsub){fbUnsub();fbUnsub=null;}fbReady=false;
     try{await fbAuth.signOut();}catch(e){}
     currentRole='';currentUser={username:'',name:''};cart=[];myPurchases=[];
-    ['logoutBtn','roleBadge','foodMenuTab','reportTab','kitchenMenuShortcut','notificationBtn','notificationPanel','myOrdersTab'].forEach(i=>{const el=$(i);if(el)el.classList.add('hidden');});
+    ['logoutBtn','roleBadge','foodMenuTab','reportTab','kitchenMenuShortcut','notificationBtn','notificationPanel','myOrdersTab','studentTab','vendorTab','adminTab','cartBtn'].forEach(i=>{const el=$(i);if(el)el.classList.add('hidden');});
+    if(typeof closeCart==='function')closeCart();
+    if(typeof closeFoodModal==='function')closeFoodModal();
+    $('cakeCustomizerModal')?.classList.add('hidden');
     $('loginView').classList.remove('hidden');$('loginUser').value='';$('loginPass').value='';$('loginError').classList.add('hidden');
     status(true,'Firebase ready');
   };
@@ -3630,11 +4148,13 @@ showClosedNote();
   fbAuth.onAuthStateChanged(user=>{if(user)status(true,'Authenticated • syncing…');else if(!fbReady)status(true,'Firebase ready');});
 
   /* Save after existing state-changing controls. Firestore is the shared source of truth. */
+  let _clickSaveTimer=0;
   document.addEventListener('click',e=>{
     if(!fbAuth.currentUser)return;
     const target=e.target.closest('button,[data-stock]');
-    if(!target||target.hasAttribute('data-local-only'))return;
-    setTimeout(()=>window.saveState(),250);
+    if(!target||target.hasAttribute('data-local-only')||target.matches('#cartBtn,#notificationBtn,.cat-btn,#closeCart,[data-close]'))return;
+    clearTimeout(_clickSaveTimer);
+    _clickSaveTimer=setTimeout(()=>window.saveState(),350);
   },true);
   ['saveParcelFee','addSpecialServiceBtn','submitReport','submitReview','saveFood'].forEach(id=>{
     const el=$(id);if(el)el.addEventListener('click',()=>setTimeout(()=>window.saveState(),300));
@@ -4417,8 +4937,8 @@ showClosedNote();
     const saleUntilRaw = document.getElementById('foodSaleUntil')?.value || '';
     const saleUntil = salePct > 0 && saleUntilRaw ? new Date(saleUntilRaw).getTime() : 0;
     if(salePct > 0 && saleUntilRaw && (!saleUntil || saleUntil <= Date.now())){ alert('The clearance end time must be in the future.'); return; }
-    if(!name || !price){
-      alert('Please enter food name and price.');
+    if(!name || !Number.isFinite(price) || price <= 0){
+      alert('Please enter food name and a valid positive price.');
       return;
     }
     const existing = editingFoodId ? menu.find(item => String(item.id) === String(editingFoodId)) : null;
@@ -4447,6 +4967,36 @@ showClosedNote();
     const keepExistingOwner=existing&&String(existing.shopId||DEFAULT_SHOP.id)===targetShop.id;
     const previous = existing ? JSON.parse(JSON.stringify(existing)) : null;
     const storageType = (document.getElementById('foodStorageType')?.value === 'store') ? 'store' : 'quick';
+    const preOrderOnly = !!document.getElementById('foodPreOrder')?.checked;
+    const preOrderEvent = preOrderOnly ? (document.getElementById('foodPreOrderEvent')?.value.trim() || '') : '';
+    const preOrderPickup = preOrderOnly ? (document.getElementById('foodPreOrderPickup')?.value.trim() || '') : '';
+    const preOrderDeadlineRaw = preOrderOnly ? (document.getElementById('foodPreOrderDeadline')?.value || '') : '';
+    const preOrderDeadline = preOrderOnly && preOrderDeadlineRaw ? new Date(preOrderDeadlineRaw).getTime() : 0;
+    if(preOrderOnly && preOrderDeadlineRaw && (!preOrderDeadline || preOrderDeadline <= Date.now())){
+      alert('The pre-order booking cutoff time must be in the future.');
+      return;
+    }
+    const preOrderAnytime = preOrderOnly ? !!document.getElementById('foodPreOrderAnytime')?.checked : false;
+    const preOrderCakeCustomizer = preOrderOnly ? !!document.getElementById('foodCakeCustomizer')?.checked : false;
+    const isCombo = !!document.getElementById('foodIsCombo')?.checked;
+    let comboItems = [];
+    let comboRegularTotal = 0;
+    if(isCombo){
+      const picks = typeof modalComboSelection === 'object' && modalComboSelection ? modalComboSelection : {};
+      Object.keys(picks).forEach(fid => {
+        const cQty = Math.max(0, Math.round(Number(picks[fid] || 0)));
+        if(!cQty) return;
+        const item = menu.find(m => String(m.id) === String(fid));
+        if(item){
+          comboItems.push({ foodId: String(item.id), name: item.name, price: Number(item.price || 0), qty: cQty });
+          comboRegularTotal += Number(item.price || 0) * cQty;
+        }
+      });
+      if(!comboItems.length){
+        alert('Please pick at least one dish to include inside this Combo Meal.');
+        return;
+      }
+    }
     const expiryMode = document.getElementById('foodExpiryMode')?.value || 'none';
     const expTs = typeof computeModalExpiryTs === 'function' ? computeModalExpiryTs() : 0;
     if(expiryMode !== 'none' && !expTs){
@@ -4494,6 +5044,15 @@ showClosedNote();
       nearAlertKey: '',
       salePct: salePct || 0,
       saleUntil: saleUntil || 0,
+      preOrderOnly,
+      preOrderEvent,
+      preOrderPickup,
+      preOrderDeadline: preOrderDeadline || 0,
+      preOrderAnytime,
+      preOrderCakeCustomizer,
+      isCombo,
+      comboItems,
+      comboRegularTotal,
       image: selectedFoodImage || '',
       emoji: '🍽️',
       ownerId: (keepExistingOwner&&existing.ownerId) || shopOwner?.uid || shopOwner?.username || (currentUser?.shopId===targetShop.id?currentUser.uid:'') || auth.currentUser?.uid || '',
@@ -4689,37 +5248,12 @@ showClosedNote();
     if(placeOrderBtn) placeOrderBtn.classList.add('is-placing');
     if(!overlay) return;
     if(stage){
-      const icons = pickOrderFoodEmojis(orderItems);
-      const delays = ['0s', '-0.7s', '-1.4s'];
-      stage.replaceChildren(...icons.map((icon, idx) => {
-        const runner = document.createElement('div');
-        runner.className = 'food-runner';
-        runner.style.setProperty('--run-delay', delays[idx % delays.length]);
-
-        const dust = document.createElement('span');
-        dust.className = 'food-runner-dust';
-        dust.textContent = '💨';
-
-        const body = document.createElement('div');
-        body.className = 'food-runner-body';
-
-        const iconEl = document.createElement('span');
-        iconEl.className = 'food-runner-icon';
-        iconEl.textContent = icon;
-
-        const legs = document.createElement('span');
-        legs.className = 'food-runner-legs';
-        legs.appendChild(document.createElement('i'));
-        legs.appendChild(document.createElement('i'));
-
-        body.append(iconEl, legs);
-
-        const shadow = document.createElement('span');
-        shadow.className = 'food-runner-shadow';
-
-        runner.append(dust, body, shadow);
-        return runner;
-      }));
+      if(window.CampusBiteMotion&&typeof window.CampusBiteMotion.buildTJChaseHtml==='function'){
+        stage.innerHTML=window.CampusBiteMotion.buildTJChaseHtml();
+      }else{
+        const icons = pickOrderFoodEmojis(orderItems);
+        stage.textContent = icons.join(' ');
+      }
     }
     if(subtext){
       const count = (Array.isArray(orderItems) ? orderItems : []).reduce((sum, entry) => sum + Number(entry.quantity || 1), 0);
@@ -4747,11 +5281,17 @@ showClosedNote();
     if(instruction)instruction.textContent='Completing order';
     placeOrderBtn.disabled = true;
     try {
-      if(!isCanteenOpenNow()){
+      const openNowOrPreOrder = isCanteenOpenNow() || (typeof canPreOrderAnytime === 'function' && canPreOrderAnytime(cart));
+      if(!openNowOrPreOrder){
         updateServiceStatus();
         throw new Error('The canteen is closed right now. Please order during an opening time.');
       }
       if(!cart.length) throw new Error('Your cart is empty.');
+      const hasRegular = cart.some(i => !i.preOrderOnly);
+      const hasPreOrder = cart.some(i => !!i.preOrderOnly);
+      if(hasRegular && hasPreOrder){
+        throw new Error('Please book Celebration Pre-Order specials separately from regular break items.');
+      }
       const masterBlock = window.CBMaster ? CBMaster.guard(cart[0]?.shopId || DEFAULT_SHOP.id) : '';
       if(masterBlock) throw new Error(masterBlock);
       if(!auth.currentUser || currentRole !== 'student'){
@@ -4763,6 +5303,7 @@ showClosedNote();
         throw new Error('Your cart contains items from another shop. Please complete or clear your current cart before ordering from this shop.');
       }
       const shopId = shopIds[0];
+      const qtyByFoodId = {};
       const orderItems = cart.map(item => {
         const food = menu.find(entry => String(entry.id) === String(item.id));
         if(!food) throw new Error('A cart item is no longer available. Please refresh the menu.');
@@ -4770,10 +5311,15 @@ showClosedNote();
           if(typeof sweepExpiredFoods === 'function') sweepExpiredFoods(true);
           throw new Error(food.name + ' expired and was automatically removed from the menu.');
         }
-        if(!Number.isInteger(Number(item.qty)) || Number(item.qty) < 1 || Number(item.qty) > Number(food.qty || 0)){
+        if(typeof isPreOrderItem === 'function' && isPreOrderItem(food) && preOrderClosed(food)){
+          throw new Error('Pre-orders for ' + food.name + ' have closed.');
+        }
+        const qNum = Number(item.qty);
+        qtyByFoodId[food.id] = (qtyByFoodId[food.id] || 0) + qNum;
+        if(!Number.isInteger(qNum) || qNum < 1 || qtyByFoodId[food.id] > Number(food.qty || 0)){
           throw new Error('Stock changed for ' + food.name + '. Please update your cart.');
         }
-        return { food, quantity: Number(item.qty) };
+        return { food, quantity: qNum, cakeCustom: item.cakeCustom || null };
       });
 
       const paymentRadio = document.querySelector('input[name="pay"]:checked');
@@ -4808,18 +5354,25 @@ showClosedNote();
         .filter(number => Number.isInteger(number) && number >= 0 && number <= 999999);
       const highestExistingNumber = existingTokens.reduce((highest, number) => Math.max(highest, number), 0);
       let token = '';
+      const isPreOrder = orderItems.every(({ food }) => Boolean(food.preOrderOnly));
+      const preMeta = isPreOrder && typeof preOrderSummary === 'function' ? preOrderSummary(orderItems) : { event: '', pickup: '' };
       const orderDoc = {
         studentId: auth.currentUser.uid,
         studentName: currentUser.name || currentUser.username || 'Student',
         ownerId,
         shopId,
         shopName,
-        items: orderItems.map(({ food, quantity }) => ({
+        isPreOrder,
+        preOrderEvent: preMeta.event || '',
+        preOrderPickup: preMeta.pickup || '',
+        items: orderItems.map(({ food, quantity, cakeCustom }) => ({
           foodId: String(food.id),
           name: food.name,
           price: effPrice(food),
           originalPrice: Number(food.price || 0),
           quantity,
+          cakeCustom: cakeCustom || null,
+          comboItems: (food.isCombo && Array.isArray(food.comboItems) && food.comboItems.length) ? food.comboItems.map(ci => ({ foodId: String(ci.foodId), name: ci.name, price: Number(ci.price || 0), qty: Number(ci.qty || 1) })) : null,
           ownerId: food.ownerId || ownerId,
           shopId: food.shopId || shopId,
           shopName: food.shopName || DEFAULT_SHOP.name
@@ -4895,7 +5448,7 @@ showClosedNote();
         items: itemsText,
         itemDetails: orderDoc.items,
         payment: paymentMethod,
-        pickupLabel: pickupType === 'parcel' ? 'Parcel' : 'Dine-in',
+        pickupLabel: isPreOrder ? ('🎉 Pre-Order (' + (pickupType === 'parcel' ? 'Parcel' : 'Dine-in') + ')') : (pickupType === 'parcel' ? 'Parcel' : 'Dine-in'),
         extraFee: expressFee + parcelFeeValue,
         user: currentUser.username,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -4910,10 +5463,10 @@ showClosedNote();
           type: 'order',
           orderId: orderRef.id,
           token,
-          title: 'Order Confirmed',
-          message: 'Your order ' + token + ' has been confirmed.',
-          body: 'Your order ' + token + ' has been confirmed.',
-          shopName: DEFAULT_SHOP.name,
+          title: isPreOrder ? 'Pre-Order Confirmed' : 'Order Confirmed',
+          message: (isPreOrder ? 'Your 🎉 Pre-Order ' : 'Your order ') + token + ' has been confirmed.' + (preMeta.pickup ? ' Pickup: ' + preMeta.pickup : ''),
+          body: (isPreOrder ? 'Your 🎉 Pre-Order ' : 'Your order ') + token + ' has been confirmed.' + (preMeta.pickup ? ' Pickup: ' + preMeta.pickup : ''),
+          shopName,
           read: false,
           createdAt,
           time: createdAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -4925,10 +5478,10 @@ showClosedNote();
           type: 'new_order',
           orderId: orderRef.id,
           token,
-          title: 'New Order',
-          message: 'New order ' + token + ' received.',
-          body: 'New order ' + token + ' received.',
-          shopName: DEFAULT_SHOP.name,
+          title: isPreOrder ? 'New 🎉 Pre-Order' : 'New Order',
+          message: (isPreOrder ? 'New 🎉 Pre-Order ' : 'New order ') + token + ' received.',
+          body: (isPreOrder ? 'New 🎉 Pre-Order ' : 'New order ') + token + ' received.',
+          shopName,
           read: false,
           createdAt,
           time: createdAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -5041,6 +5594,7 @@ showClosedNote();
 <script src="master-control.js"></script>
 <script src="mascot.js"></script>
 <script src="theme-override.js"></script>
+<script src="liquid-glass.js"></script>
 <script src="wok-theme.js"></script>
 <script src="role-access.js"></script>
 <script src="analytics.js"></script>
@@ -5053,5 +5607,6 @@ showClosedNote();
 <script src="chatbot.js"></script>
 <script src="chatbot-admin.js"></script>
 <script src="admin-tabs.js"></script>
+<script src="push-notifications.js"></script>
 </body>
 </html>

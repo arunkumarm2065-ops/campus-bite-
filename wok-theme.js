@@ -1,13 +1,17 @@
 /* ==========================================================================
    CampusBite — The Wok Interactive Experience (wok-theme.js)
-   Powers the live interactive sections when "The Wok" theme is chosen in
-   Settings (body.theme-wok):
-     1. Rotating round dinner table hero (drag/arrows/tap + flying spices)
-     2. Live "Set Your Own Table" plate builder + "YOUR TABLE" ticket (synced with cart)
-     3. Interactive wavy SVG jelly ribbon + expanding dining category strips
-     4. Interactive 3D page-turning Menu Book modal (powered by live menu)
+   Matches "THE WOK" restaurant experience when "The Wok" theme is active
+   (body.theme-wok):
+     0. Fiery "THE WOK" splash logo intro on sign-in / activation
+     1. Crimson hero with oversized 9-o'clock spotlight rotating dinner table
+     2. Interactive "SET YOUR OWN TABLE" (round table + live dish picker +
+        icon category bar + "YOUR TABLE" crimson-header ticket)
+     3. Dark "CLEAN FLAVOURS. FIERCE FIRE." showcase + wavy SVG jelly ribbon
+     4. "DINING AT THE WOK" expanding vertical station strips
+     5. Inline 3D "OPEN THE BOOK" (closed crimson cover -> open two-page spread)
+     6. "WILDLY DELICIOUS." tilted mood cards + "TODAY'S SPECIAL" crimson card
 
-   Completely dormant when Classic theme is active so the old style stays 100% intact.
+   Completely dormant when Classic or Liquid Glass standalone is active.
    ========================================================================== */
 (function () {
   'use strict';
@@ -31,12 +35,17 @@
   function priceOf(f) { try { return typeof effPrice === 'function' ? effPrice(f) : Number(f.price || 0); } catch (e) { return Number(f.price || 0); } }
   function onSale(f) { try { return typeof saleOn === 'function' && saleOn(f); } catch (e) { return false; } }
   function canteenOpen() { try { return typeof isCanteenOpenNow === 'function' ? isCanteenOpenNow() : true; } catch (e) { return true; } }
+  function notExpired(f) { try { return !(typeof isFoodExpired === 'function' && isFoodExpired(f)); } catch (e) { return true; } }
   function reduceMotion() {
     return (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
       document.documentElement.classList.contains('cb-off');
   }
   function isWokActive() {
     return document.body.classList.contains('theme-wok');
+  }
+  function isSignedIn() {
+    var lv = $('loginView');
+    return lv && lv.classList.contains('hidden');
   }
 
   var DEFAULT_PLATE_COLORS = [
@@ -45,16 +54,27 @@
     'linear-gradient(135deg, #fefce8 0%, #fef08a 100%)',
     'linear-gradient(135deg, #ecfdf5 0%, #bbf7d0 100%)'
   ];
+  var SPOTLIGHT_RINGS = ['#22c55e', '#ef4444', '#06b6d4', '#f59e0b', '#ec4899', '#8b5cf6'];
 
   var state = {
     mounted: false,
+    introShownKey: '',
     heroIdx: 0,
     tableAngle: 0,
     heroIds: null,
     cartSig: null,
+    fireSig: null,
+    stripsSig: null,
+    moodSig: null,
+    specialSig: null,
+    bookSig: null,
+    setCat: 'All',
     stripCat: 'Meals',
+    bookOpen: false,
     bookCat: 'All',
+    specialIdx: 0,
     autoTimer: 0,
+    specialTimer: 0,
     ribbonRaf: 0,
     ribbonPhase: 0,
     ribbonBoost: 0,
@@ -65,11 +85,15 @@
     lastCartCount: 0
   };
 
-  function getLiveDishes() {
-    var list = arr('menu').filter(function (f) { return f && f.active !== false && f.name; });
+  function getLiveDishes(limit) {
+    var list = arr('menu').filter(function (f) { return f && f.active !== false && f.name && notExpired(f); });
     var inStock = list.filter(function (f) { return Number(f.qty || 0) > 0; });
     var pool = inStock.length ? inStock : list;
-    return pool.slice(0, 8);
+    return pool.slice(0, limit || 8);
+  }
+
+  function getAllLiveMenu() {
+    return arr('menu').filter(function (f) { return f && f.active !== false && f.name && notExpired(f); });
   }
 
   function getLiveCart() {
@@ -96,7 +120,53 @@
   }
 
   /* ========================================================================
-     1. Build & Mount Wok Sections Inside #studentView
+     0. Fiery "THE WOK" Splash Intro (After Sign-In / Theme Activation)
+     ======================================================================== */
+  function playWokIntroSplash(force) {
+    if (!isWokActive() || !isSignedIn() || reduceMotion()) return;
+    var key = 'shown:' + (typeof currentUser !== 'undefined' && currentUser ? (currentUser.uid || currentUser.username || 'u') : 'u');
+    if (!force && state.introShownKey === key) return;
+    state.introShownKey = key;
+
+    var existing = $('wokIntroSplash');
+    if (existing) existing.remove();
+
+    var splash = document.createElement('div');
+    splash.id = 'wokIntroSplash';
+    splash.className = 'wok-intro-splash';
+    splash.setAttribute('aria-hidden', 'true');
+    splash.innerHTML =
+      '<div class="wok-intro-glow"></div>' +
+      '<div class="wok-intro-center">' +
+        '<div class="wok-intro-logo-wrap">' +
+          '<svg class="wok-intro-flame" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">' +
+            '<path class="wok-flame-outer" d="M60 12 C74 34 90 48 86 72 C83 89 72 96 60 96 C46 96 35 88 33 70 C30 50 45 38 48 24 C54 34 54 44 60 12 Z" fill="url(#wokFireGrad)"/>' +
+            '<path class="wok-flame-inner" d="M60 38 C69 52 75 62 72 76 C70 86 65 90 60 90 C54 90 49 85 48 74 C47 62 54 54 60 38 Z" fill="#fef08a"/>' +
+            '<defs><linearGradient id="wokFireGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="52%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626"/></linearGradient></defs>' +
+          '</svg>' +
+          '<div class="wok-intro-wordmark"><span>THE</span><strong>WOK</strong></div>' +
+          '<svg class="wok-intro-pan" viewBox="0 0 220 76" xmlns="http://www.w3.org/2000/svg">' +
+            '<path d="M18 32 C24 62 58 68 96 68 C134 68 164 60 170 30 Z" fill="#fffdf8"/>' +
+            '<path d="M167 34 L212 14 C216 12 219 16 215 20 L169 42 Z" fill="#fffdf8"/>' +
+            '<ellipse cx="94" cy="31" rx="76" ry="7" fill="#e5d5bc"/>' +
+          '</svg>' +
+        '</div>' +
+        '<p class="wok-intro-sub">CHINESE KITCHEN · CAMPUSBITE</p>' +
+      '</div>';
+
+    document.body.appendChild(splash);
+    var closeSplash = function () {
+      if (!splash.isConnected || splash.dataset.out) return;
+      splash.dataset.out = '1';
+      splash.classList.add('is-leaving');
+      setTimeout(function () { if (splash.isConnected) splash.remove(); }, 460);
+    };
+    splash.addEventListener('click', closeSplash);
+    setTimeout(closeSplash, 1650);
+  }
+
+  /* ========================================================================
+     1. Build & Mount All Interactive Wok Sections Inside #studentView
      ======================================================================== */
   function ensureDom() {
     var sv = $('studentView');
@@ -105,7 +175,7 @@
     var origHero = sv.querySelector('section');
     var serviceCard = sv.children[1];
 
-    // 1A. Hero Rotating Table Stage
+    // 1A. Hero Rotating Table Stage (9-o'clock spotlight + oversized right wheel)
     var hero = document.createElement('section');
     hero.id = 'wokHeroStage';
     hero.className = 'wok-only wok-hero';
@@ -113,7 +183,7 @@
       '<div class="wok-hero-grid">' +
         '<div class="wok-hero-copy">' +
           '<div class="wok-eyebrow-row">' +
-            '<span class="wok-eyebrow">CAMPUSBITE · LIVE KITCHEN</span>' +
+            '<span class="wok-eyebrow">THE WOK · LIVE KITCHEN</span>' +
             '<span id="wokOpenPill" class="wok-open-pill"><span class="wok-open-dot"></span><span id="wokOpenText">OPEN NOW</span></span>' +
           '</div>' +
           '<div class="wok-counter-row">' +
@@ -122,25 +192,31 @@
             '<span id="wokHeroCat" class="wok-hero-cat">CHEF PICK</span>' +
           '</div>' +
           '<h2 id="wokHeroTitle" class="wok-hero-title"><span>SOUTH INDIAN</span><span class="wok-gold">MEALS</span></h2>' +
-          '<p id="wokHeroDesc" class="wok-hero-desc">Freshly prepared on campus. Ready in 8 min at the express lane.</p>' +
+          '<p id="wokHeroDesc" class="wok-hero-desc">Freshly cooked on campus. Ready in 5 min at the express lane.</p>' +
           '<div class="wok-hero-actions">' +
             '<span id="wokHeroPrice" class="wok-hero-price">₹80</span>' +
             '<button type="button" id="wokHeroAddBtn" class="wok-btn-gold">Add to Table <span>+</span></button>' +
-            '<button type="button" id="wokHeroSpiceBtn" class="wok-btn-white">View Dish ✨</button>' +
+            '<button type="button" id="wokHeroSpiceBtn" class="wok-btn-white">Toss Spices ✨</button>' +
           '</div>' +
           '<div class="wok-nav-row">' +
             '<button type="button" id="wokPrevDish" class="wok-arrow-btn" aria-label="Previous dish">←</button>' +
             '<div id="wokHeroDots" class="wok-dots" aria-hidden="true"></div>' +
             '<button type="button" id="wokNextDish" class="wok-arrow-btn" aria-label="Next dish">→</button>' +
-            '<button type="button" id="wokOpenBookBtn" class="wok-book-pill">📖 Menu Book</button>' +
+            '<button type="button" id="wokOpenBookBtn" class="wok-book-pill">📖 Open The Book</button>' +
           '</div>' +
-          '<p class="wok-drag-hint">DRAG THE TABLE · TAP ANY DISH TO SPIN</p>' +
+          '<p class="wok-drag-hint">SPIN THE TABLE · TAP ANY PLATE TO SPOTLIGHT</p>' +
         '</div>' +
         '<div class="wok-table-wrap">' +
           '<div class="wok-table-glow"></div>' +
           '<div id="wokHeroTable" class="wok-linen-table" role="region" aria-label="Interactive rotating dish table">' +
-            '<div class="wok-table-ring-text" aria-hidden="true">FRESH · HOT · EXPRESS PICKUP · CAMPUSBITE ·</div>' +
+            '<svg class="wok-ring-svg" viewBox="0 0 400 400" aria-hidden="true">' +
+              '<defs><path id="wokCircleTxt" d="M200,200 m-112,0 a112,112 0 1,1 224,0 a112,112 0 1,1 -224,0"/></defs>' +
+              '<text class="wok-ring-svg-txt"><textPath href="#wokCircleTxt" startOffset="0%">FRESH · FIERCE FIRE · CAMPUSBITE · EXPRESS PICKUP · LIVE WOK ·</textPath></text>' +
+            '</svg>' +
             '<div id="wokSpotlightAura" class="wok-spotlight-aura" aria-hidden="true"></div>' +
+            '<span class="wok-hero-float-spice s1" aria-hidden="true">🌶️</span>' +
+            '<span class="wok-hero-float-spice s2" aria-hidden="true">🌿</span>' +
+            '<span class="wok-hero-float-spice s3" aria-hidden="true">🧄</span>' +
             '<div id="wokHeroWheel" class="wok-hero-wheel"></div>' +
           '</div>' +
         '</div>' +
@@ -156,24 +232,27 @@
       sv.insertBefore(hero, sv.firstChild);
     }
 
-    // 1B. Set Your Own Table + Live Ticket
+    // 1B. Set Your Own Table (3-col: Round Table + Live Dish Picker + Ticket)
     var tableSec = document.createElement('section');
     tableSec.id = 'wokTableSection';
     tableSec.className = 'wok-only wok-set-table';
     tableSec.innerHTML =
       '<div class="wok-set-header">' +
         '<div>' +
-          '<span class="wok-kicker">INTERACTIVE PRE-ORDER</span>' +
+          '<span class="wok-kicker">BUILD YOUR FEAST</span>' +
           '<h3 class="wok-sec-title">SET YOUR OWN <span>TABLE</span></h3>' +
         '</div>' +
-        '<p class="wok-sec-sub">Add dishes anywhere and watch your table fill up live.</p>' +
+        '<p class="wok-sec-sub">Pick dishes from the list and watch them land on your table live.</p>' +
       '</div>' +
-      '<div class="wok-set-grid">' +
+      '<div class="wok-set-grid-3">' +
         '<div class="wok-board-col">' +
           '<div id="wokBoardSurface" class="wok-board-surface">' +
             '<div class="wok-board-cloth"></div>' +
             '<div id="wokBoardPlates" class="wok-board-plates"></div>' +
           '</div>' +
+        '</div>' +
+        '<div class="wok-picker-col">' +
+          '<div id="wokSetList" class="wok-set-list"></div>' +
         '</div>' +
         '<div class="wok-ticket-col">' +
           '<div class="wok-ticket">' +
@@ -197,9 +276,21 @@
             '</div>' +
           '</div>' +
         '</div>' +
-      '</div>';
+      '</div>' +
+      '<div id="wokSetCatBar" class="wok-set-catbar"></div>';
 
-    // 1C. Wavy SVG Jelly Ribbon + Expanding Dining Strips
+    // 1C. Dark Fierce Fire Showcase + Wavy Jelly Ribbon + Dining Strips + Inline 3D Book + Mood/Special
+    var fireSec = document.createElement('section');
+    fireSec.id = 'wokFireSection';
+    fireSec.className = 'wok-only wok-fire-sec';
+    fireSec.innerHTML =
+      '<div class="wok-fire-glow" aria-hidden="true"></div>' +
+      '<div class="wok-fire-head">' +
+        '<span class="wok-fire-kicker">🔥 WOK HEI SPECIALTIES</span>' +
+        '<h3 class="wok-fire-title">CLEAN FLAVOURS.<br><span>FIERCE FIRE.</span><br>HONEST INGREDIENTS.</h3>' +
+      '</div>' +
+      '<div id="wokFireCards" class="wok-fire-cards"></div>';
+
     var moodSec = document.createElement('section');
     moodSec.id = 'wokShowcaseSection';
     moodSec.className = 'wok-only wok-showcase';
@@ -207,39 +298,37 @@
       '<div id="wokJellyRibbon" class="wok-jelly-wrap" aria-hidden="true">' +
         '<svg viewBox="0 0 1200 104" preserveAspectRatio="none" class="wok-jelly-svg">' +
           '<defs><path id="wokRibbonPath" d="M -40 52 Q 260 18 560 52 T 1240 52"></path></defs>' +
-          '<path id="wokRibbonBg" d="M -40 52 Q 260 18 560 52 T 1240 52" fill="none" stroke="#650719" stroke-width="56" stroke-linecap="round"></path>' +
+          '<path id="wokRibbonBg" d="M -40 52 Q 260 18 560 52 T 1240 52" fill="none" stroke="#980c28" stroke-width="56" stroke-linecap="round"></path>' +
           '<text class="wok-ribbon-text"><textPath id="wokRibbonTextPath" href="#wokRibbonPath" startOffset="0%"></textPath></text>' +
         '</svg>' +
       '</div>' +
       '<div class="wok-strips-head">' +
         '<span class="wok-kicker">FOOD &amp; DRINKS</span>' +
-        '<h3 class="wok-sec-title">DINING AT <span>CAMPUSBITE</span></h3>' +
-        '<p class="wok-sec-sub">Hover or tap a station to explore dishes live.</p>' +
+        '<h3 class="wok-sec-title">DINING AT <span>THE WOK</span></h3>' +
+        '<p class="wok-sec-sub">Hover or tap a vertical station to expand dishes live.</p>' +
       '</div>' +
-      '<div id="wokDiningStrips" class="wok-strips"></div>';
+      '<div id="wokDiningStrips" class="wok-strips"></div>' +
 
-    var insertAfter = serviceCard && serviceCard.nextSibling ? serviceCard.nextSibling : sv.children[1];
-    sv.insertBefore(tableSec, insertAfter);
-    sv.insertBefore(moodSec, tableSec.nextSibling);
-
-    // 1D. Menu Book Modal
-    if (!$('wokMenuBookModal')) {
-      var bookModal = document.createElement('div');
-      bookModal.id = 'wokMenuBookModal';
-      bookModal.className = 'hidden fixed inset-0 z-[75] modal-backdrop grid place-items-center p-4';
-      bookModal.setAttribute('role', 'dialog');
-      bookModal.setAttribute('aria-modal', 'true');
-      bookModal.setAttribute('aria-label', 'The Wok Menu Book');
-      bookModal.innerHTML =
-        '<div class="wok-book-shell">' +
-          '<div class="wok-book-topbar">' +
-            '<div><span class="wok-kicker">THE MENU</span><h3 class="wok-sec-title !text-2xl !m-0">OPEN THE <span>BOOK</span></h3></div>' +
-            '<button type="button" id="wokBookClose" class="wok-book-close" aria-label="Close menu book">×</button>' +
-          '</div>' +
+      /* Inline "OPEN THE BOOK" Closed Cover -> 3D Unfolding Menu Spread */
+      '<div id="wokBookSection" class="wok-book-inline-wrap">' +
+        '<div class="wok-book-bg-chars" aria-hidden="true">菜單</div>' +
+        '<div class="wok-strips-head">' +
+          '<span class="wok-kicker">TAP COVER TO UNLOCK MENU</span>' +
+          '<h3 class="wok-sec-title">OPEN <span>THE BOOK</span></h3>' +
+        '</div>' +
+        '<div id="wokBookClosedWrap" class="wok-book-closed-stage">' +
+          '<button type="button" id="wokBookCoverBtn" class="wok-book-cover" aria-label="Open the menu book">' +
+            '<span class="wok-cover-flame" aria-hidden="true">🔥</span>' +
+            '<span class="wok-cover-brand">THE WOK</span>' +
+            '<span class="wok-cover-main">The Menu</span>' +
+            '<span class="wok-cover-sub">CAMPUSBITE EDITION • TAP TO OPEN</span>' +
+          '</button>' +
+        '</div>' +
+        '<div id="wokBookOpenWrap" class="wok-book-open-stage hidden">' +
           '<div id="wokBookSpread" class="wok-book-spread">' +
             '<div class="wok-book-page wok-book-left">' +
               '<div id="wokBookPhoto" class="wok-book-photo"></div>' +
-              '<span id="wokBookChapterLabel" class="wok-book-chap">CHAPTER</span>' +
+              '<span id="wokBookChapterLabel" class="wok-book-chap">CHAPTER 01</span>' +
               '<h4 id="wokBookLeftTitle" class="wok-book-left-title">ALL DISHES</h4>' +
               '<p id="wokBookLeftDesc" class="wok-book-left-desc">Freshly cooked on campus. Tap + on any dish to add straight to your table.</p>' +
             '</div>' +
@@ -249,20 +338,37 @@
               '<div id="wokBookList" class="wok-book-list"></div>' +
             '</div>' +
           '</div>' +
-          '<div id="wokBookChapters" class="wok-book-chips"></div>' +
-        '</div>';
-      document.body.appendChild(bookModal);
-    }
+          '<div class="wok-book-controls">' +
+            '<div id="wokBookChapters" class="wok-book-chips"></div>' +
+            '<button type="button" id="wokBookFoldBtn" class="wok-book-fold">Close Book ×</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      /* Bottom "WILDLY DELICIOUS." Mood Fan + "TODAY'S SPECIAL" Card */
+      '<div id="wokMoodSection" class="wok-mood-wrap">' +
+        '<div class="wok-mood-head">' +
+          '<span class="wok-kicker">CRAVINGS &amp; COOLERS</span>' +
+          '<h3 class="wok-sec-title">WILDLY <span>DELICIOUS.</span></h3>' +
+        '</div>' +
+        '<div id="wokMoodCards" class="wok-mood-fan"></div>' +
+        '<div id="wokTodaySpecial" class="wok-today-special"></div>' +
+      '</div>';
+
+    var insertAfter = serviceCard && serviceCard.nextSibling ? serviceCard.nextSibling : sv.children[1];
+    sv.insertBefore(tableSec, insertAfter);
+    sv.insertBefore(fireSec, tableSec.nextSibling);
+    sv.insertBefore(moodSec, fireSec.nextSibling);
 
     wireEvents();
     state.mounted = true;
   }
 
   /* ========================================================================
-     2. Rotating Hero Table Logic
+     2. Rotating Hero Table (9-o'Clock Spotlight)
      ======================================================================== */
   function renderHeroTable(force) {
-    var dishes = getLiveDishes();
+    var dishes = getLiveDishes(8);
     var wheel = $('wokHeroWheel');
     if (!wheel) return;
 
@@ -286,7 +392,8 @@
       var step = 360 / dishes.length;
       wheel.innerHTML = dishes.map(function (d, i) {
         var ang = i * step;
-        return '<button type="button" class="wok-hero-plate" data-hero-idx="' + i + '" style="--plate-ang:' + ang + 'deg" aria-label="' + esc(d.name) + '">' +
+        var ringCol = SPOTLIGHT_RINGS[i % SPOTLIGHT_RINGS.length];
+        return '<button type="button" class="wok-hero-plate" data-hero-idx="' + i + '" style="--plate-ang:' + ang + 'deg;--ring-col:' + ringCol + '" aria-label="' + esc(d.name) + '">' +
           '<span class="wok-hero-plate-inner">' + plateInnerHtml(d, i, 96) + '</span>' +
         '</button>';
       }).join('');
@@ -303,8 +410,8 @@
         var phrases = dishes.slice(0, 6).map(function (d) {
           return esc(String(d.name).toUpperCase()) + ' · ' + rs(priceOf(d));
         });
-        phrases.unshift('LIVE CANTEEN MENU', 'EXPRESS COUNTER PICKUP');
-        var chunk = phrases.map(function (t) { return '<span>✦ ' + t + '</span>'; }).join('');
+        phrases.unshift('THE WOK LIVE KITCHEN', 'EXPRESS COUNTER PICKUP');
+        var chunk = phrases.map(function (t) { return '<span>• ' + t + '</span>'; }).join('');
         ticker.innerHTML = chunk + chunk;
       }
     }
@@ -313,7 +420,7 @@
   }
 
   function updateHeroActive(dishes) {
-    dishes = dishes || getLiveDishes();
+    dishes = dishes || getLiveDishes(8);
     if (!dishes.length) return;
     var n = dishes.length;
     state.heroIdx = ((state.heroIdx % n) + n) % n;
@@ -328,11 +435,18 @@
         if (inner) inner.style.transform = 'rotate(' + (-state.tableAngle - i * step) + 'deg)';
       });
     }
+    var aura = $('wokSpotlightAura');
+    if (aura) {
+      var ringCol = SPOTLIGHT_RINGS[state.heroIdx % SPOTLIGHT_RINGS.length];
+      aura.style.setProperty('--ring-col', ringCol);
+    }
+    var ringSvg = document.querySelector('#wokHeroTable .wok-ring-svg');
+    if (ringSvg) ringSvg.style.transform = 'rotate(' + (state.tableAngle * 0.45) + 'deg)';
 
     var num = $('wokHeroNum');
     if (num) num.textContent = String(state.heroIdx + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
     var cat = $('wokHeroCat');
-    if (cat) cat.textContent = String(d.cat || 'SPECIAL').toUpperCase() + (onSale(d) ? ' • 🔥 DEAL' : '');
+    if (cat) cat.textContent = String(d.cat || 'SPECIAL').toUpperCase() + (onSale(d) ? ' • 🔥 DEAL' : d.isCombo ? ' • 🍱 COMBO' : d.preOrderOnly ? ' • 🎉 PRE-ORDER' : '');
 
     var title = $('wokHeroTitle');
     if (title) {
@@ -365,13 +479,12 @@
   }
 
   function spinHeroTo(nextIdx) {
-    var dishes = getLiveDishes();
+    var dishes = getLiveDishes(8);
     if (!dishes.length) return;
     var n = dishes.length;
     var targetIdx = ((nextIdx % n) + n) % n;
     var step = 360 / n;
     var desired = -targetIdx * step;
-    // Shortest angular path so dragging/clicking feels natural
     while (desired - state.tableAngle > 180) desired -= 360;
     while (desired - state.tableAngle < -180) desired += 360;
     state.heroIdx = targetIdx;
@@ -408,9 +521,56 @@
   }
 
   /* ========================================================================
-     3. Set Your Own Table + Live "YOUR TABLE" Ticket (Synced with cart)
+     3. Set Your Own Table (3-Column Table + Dish Picker + Ticket + Cat Bar)
      ======================================================================== */
-  function renderTableBuilder() {
+  function renderSetPickerAndCats() {
+    var listEl = $('wokSetList');
+    var barEl = $('wokSetCatBar');
+    var all = getAllLiveMenu();
+    var cats = [
+      { id: 'All', label: 'All Dishes', icon: '🍽️' },
+      { id: 'Meals', label: 'Meals', icon: '🍛' },
+      { id: 'Snacks', label: 'Snacks', icon: '🥟' },
+      { id: 'Beverages', label: 'Drinks', icon: '🥤' },
+      { id: 'Combos', label: 'Combos', icon: '🍱' },
+      { id: 'Pre-Order', label: 'Pre-Order', icon: '🎉' }
+    ];
+
+    if (barEl) {
+      barEl.innerHTML = cats.map(function (c) {
+        return '<button type="button" class="wok-set-catbtn ' + (state.setCat === c.id ? 'is-active' : '') + '" data-set-cat="' + esc(c.id) + '">' +
+          '<span>' + c.icon + '</span><small>' + esc(c.label) + '</small>' +
+        '</button>';
+      }).join('');
+    }
+
+    if (listEl) {
+      var items = all.filter(function (x) {
+        if (state.setCat === 'All') return true;
+        if (state.setCat === 'Combos') return x.isCombo || x.cat === 'Combos';
+        if (state.setCat === 'Pre-Order') return !!x.preOrderOnly;
+        return x.cat === state.setCat;
+      }).slice(0, 12);
+
+      var cartRows = getLiveCart();
+      listEl.innerHTML = items.length ? items.map(function (d, idx) {
+        var cMatch = cartRows.find(function (ci) { return String(ci.id) === String(d.id); });
+        var q = cMatch ? Number(cMatch.qty || 0) : 0;
+        var out = Number(d.qty || 0) <= 0;
+        return '<div class="wok-set-item ' + (q > 0 ? 'is-on-table' : '') + '">' +
+          '<div class="wok-set-thumb">' + plateInnerHtml(d, idx, 46) + '</div>' +
+          '<div class="wok-set-meta"><b>' + esc(d.name) + '</b><span>' + rs(priceOf(d)) + (d.preOrderOnly ? ' · 🎉 Pre-Order' : '') + '</span></div>' +
+          (out
+            ? '<span class="wok-set-sold">Sold Out</span>'
+            : (q > 0
+              ? '<div class="wok-set-step"><button type="button" data-picker-act="dec" data-id="' + esc(d.id) + '">−</button><b>' + q + '</b><button type="button" data-picker-act="inc" data-id="' + esc(d.id) + '">+</button></div>'
+              : '<button type="button" class="wok-set-add" data-picker-act="inc" data-id="' + esc(d.id) + '">+ Table</button>')) +
+        '</div>';
+      }).join('') : '<p class="text-xs text-slate-500 text-center py-8">No dishes in this category.</p>';
+    }
+  }
+
+  function renderTableBuilder(forcePicker) {
     var platesEl = $('wokBoardPlates');
     var ticketBody = $('wokTicketBody');
     var ticketCount = $('wokTicketCount');
@@ -421,19 +581,20 @@
     var items = getLiveCart();
     var totalQty = items.reduce(function (s, i) { return s + Number(i.qty || 0); }, 0);
     var sub = items.reduce(function (s, i) { return s + priceOf(i) * Number(i.qty || 0); }, 0);
-    var sig = items.map(function (i) { return i.id + ':' + i.qty + ':' + priceOf(i); }).join('|');
+    var sig = items.map(function (i) { return (i.cartKey || i.id) + ':' + i.qty + ':' + priceOf(i); }).join('|');
 
     if (ticketCount) ticketCount.textContent = '— ' + totalQty + (totalQty === 1 ? ' ITEM' : ' ITEMS');
     if (ticketTotal) ticketTotal.textContent = rs(sub);
     if (checkoutBtn) checkoutBtn.disabled = items.length === 0;
 
-    if (sig !== state.cartSig) {
+    if (forcePicker || sig !== state.cartSig) {
       var grew = totalQty > state.lastCartCount;
       state.lastCartCount = totalQty;
       state.cartSig = sig;
+      renderSetPickerAndCats();
 
       if (!items.length) {
-        platesEl.innerHTML = '<div class="wok-board-empty"><span>🍽️</span><p>Your table is waiting.<br>Tap <b>Add to Table</b> on any dish!</p></div>';
+        platesEl.innerHTML = '<div class="wok-board-empty"><span>🍽️</span><p>Your table is waiting.<br>Tap <b>+ Table</b> on any dish!</p></div>';
         ticketBody.innerHTML = '<p class="wok-ticket-empty">No dishes on your table yet.</p>';
         return;
       }
@@ -452,13 +613,14 @@
       }).join('');
 
       ticketBody.innerHTML = items.map(function (item) {
+        var key = String(item.cartKey || item.id);
         var lineTotal = priceOf(item) * Number(item.qty || 0);
         return '<div class="wok-ticket-row">' +
           '<div class="wok-ticket-name"><b>' + Number(item.qty) + ' ×</b> <span>' + esc(item.name) + '</span></div>' +
           '<div class="wok-ticket-right">' +
             '<b>' + rs(lineTotal) + '</b>' +
-            '<button type="button" class="wok-mini-btn" data-t-act="dec" data-id="' + esc(item.id) + '" aria-label="Remove one ' + esc(item.name) + '">−</button>' +
-            '<button type="button" class="wok-mini-btn" data-t-act="inc" data-id="' + esc(item.id) + '" aria-label="Add one ' + esc(item.name) + '">+</button>' +
+            '<button type="button" class="wok-mini-btn" data-t-act="dec" data-id="' + esc(key) + '" aria-label="Remove one ' + esc(item.name) + '">−</button>' +
+            '<button type="button" class="wok-mini-btn" data-t-act="inc" data-id="' + esc(key) + '" aria-label="Add one ' + esc(item.name) + '">+</button>' +
           '</div>' +
         '</div>';
       }).join('');
@@ -466,25 +628,54 @@
   }
 
   /* ========================================================================
-     4. Expanding Dining Strips + Wavy Jelly Ribbon
+     4. Dark Fire Cards + Jelly Ribbon + Expanding Strips + Inline 3D Book + Mood
      ======================================================================== */
+  function renderFireSection() {
+    var host = $('wokFireCards');
+    if (!host) return;
+    var top = getLiveDishes(4);
+    var sig = top.map(function (d) { return [d.id, d.name, priceOf(d), d.qty, d.image].join(':'); }).join('|');
+    if (sig === state.fireSig && host.children.length) return;
+    state.fireSig = sig;
+    host.innerHTML = top.map(function (d, i) {
+      var img = safeUrl(d.image);
+      return '<article class="wok-fire-card">' +
+        '<div class="wok-fire-thumb">' +
+          (img ? '<img src="' + esc(img) + '" alt="' + esc(d.name) + '" loading="lazy">' : '<span class="wok-fire-emoji">' + esc(d.emoji || '🍜') + '</span>') +
+          '<span class="wok-fire-badge">0' + (i + 1) + '</span>' +
+        '</div>' +
+        '<div class="wok-fire-info">' +
+          '<h4>' + esc(d.name) + '</h4>' +
+          '<p>' + esc(d.shopName || 'Main Canteen') + ' · ' + esc(d.time || '5 min') + '</p>' +
+          '<div class="wok-fire-foot">' +
+            '<b>' + rs(priceOf(d)) + '</b>' +
+            '<button type="button" class="wok-fire-add" data-fire-add="' + esc(d.id) + '" ' + (Number(d.qty || 0) <= 0 ? 'disabled' : '') + '>+ Table</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
   function renderDiningStrips() {
     var stripsEl = $('wokDiningStrips');
     var ribbonText = $('wokRibbonTextPath');
     if (!stripsEl) return;
 
-    var all = arr('menu').filter(function (f) { return f && f.active !== false; });
+    var all = getAllLiveMenu();
+    var sig = state.stripCat + '::' + all.map(function (x) { return [x.id, x.cat, x.isCombo, x.preOrderOnly, x.name].join(':'); }).join('|');
+    if (sig === state.stripsSig && stripsEl.children.length) return;
+    state.stripsSig = sig;
     var defs = [
       { cat: 'Meals', title: 'Hearty Meals', sub: 'Wok rice, bowls & plates', fallback: '🍛', bg: 'linear-gradient(160deg,#6b0f1a,#b91c1c)' },
-      { cat: 'Snacks', title: 'Crispy Snacks', sub: 'Samosas, sandwiches & bites', fallback: '🥟', bg: 'linear-gradient(160deg,#7c2d12,#d97706)' },
-      { cat: 'Beverages', title: 'Cold & Hot Bar', sub: 'Cold coffee, chai & coolers', fallback: '☕', bg: 'linear-gradient(160deg,#1e293b,#0f766e)' },
-      { cat: 'Clearance', title: 'Flash Deals', sub: 'Limited-time campus drops', fallback: '🔥', bg: 'linear-gradient(160deg,#881337,#e11d48)' },
-      { cat: 'All', title: 'Full Menu', sub: 'Browse every campus dish', fallback: '🍽️', bg: 'linear-gradient(160deg,#29140e,#78350f)' }
+      { cat: 'Snacks', title: 'Crispy Snacks', sub: 'Samosas, bites & rolls', fallback: '🥟', bg: 'linear-gradient(160deg,#7c2d12,#d97706)' },
+      { cat: 'Beverages', title: 'Coolers & Chai', sub: 'Cold coffee, chai & drinks', fallback: '☕', bg: 'linear-gradient(160deg,#1e293b,#0f766e)' },
+      { cat: 'Combos', title: 'Value Combos', sub: 'Bundled meals & savings', fallback: '🍱', bg: 'linear-gradient(160deg,#78350f,#b45309)' },
+      { cat: 'Pre-Order', title: 'Celebrations', sub: 'Special event & custom cakes', fallback: '🎉', bg: 'linear-gradient(160deg,#581c87,#9333ea)' }
     ];
 
     stripsEl.innerHTML = defs.map(function (st) {
-      var items = st.cat === 'All' ? all
-        : st.cat === 'Clearance' ? all.filter(onSale)
+      var items = st.cat === 'Combos' ? all.filter(function (x) { return x.isCombo || x.cat === 'Combos'; })
+        : st.cat === 'Pre-Order' ? all.filter(function (x) { return !!x.preOrderOnly; })
         : all.filter(function (x) { return x.cat === st.cat; });
       var sample = items.find(function (x) { return safeUrl(x.image); }) || items[0] || {};
       var img = safeUrl(sample.image);
@@ -510,27 +701,17 @@
     }
   }
 
-  /* ========================================================================
-     5. Interactive 3D Menu Book Modal
-     ======================================================================== */
-  function openMenuBook(cat) {
-    var modal = $('wokMenuBookModal');
-    if (!modal) return;
-    if (cat) state.bookCat = cat;
-    renderMenuBook(false);
-    modal.classList.remove('hidden');
-  }
-
-  function closeMenuBook() {
-    var modal = $('wokMenuBookModal');
-    if (modal) modal.classList.add('hidden');
-  }
-
-  function renderMenuBook(flip) {
+  function renderInlineMenuBook(flip) {
+    var closedEl = $('wokBookClosedWrap');
+    var openEl = $('wokBookOpenWrap');
     var spread = $('wokBookSpread');
     var listEl = $('wokBookList');
     var chipsEl = $('wokBookChapters');
-    if (!spread || !listEl || !chipsEl) return;
+    if (!closedEl || !openEl) return;
+
+    closedEl.classList.toggle('hidden', state.bookOpen);
+    openEl.classList.toggle('hidden', !state.bookOpen);
+    if (!state.bookOpen || !spread || !listEl || !chipsEl) return;
 
     if (flip && !reduceMotion()) {
       spread.classList.remove('is-turning');
@@ -538,10 +719,12 @@
       spread.classList.add('is-turning');
     }
 
-    var chapters = ['All', 'Meals', 'Snacks', 'Beverages', 'Clearance'];
-    var all = arr('menu').filter(function (f) { return f && f.active !== false; });
+    var chapters = ['All', 'Meals', 'Snacks', 'Beverages', 'Combos', 'Pre-Order', 'Clearance'];
+    var all = getAllLiveMenu();
     var items = state.bookCat === 'All' ? all
       : state.bookCat === 'Clearance' ? all.filter(onSale)
+      : state.bookCat === 'Combos' ? all.filter(function (x) { return x.isCombo || x.cat === 'Combos'; })
+      : state.bookCat === 'Pre-Order' ? all.filter(function (x) { return !!x.preOrderOnly; })
       : all.filter(function (x) { return x.cat === state.bookCat; });
 
     var sample = items.find(function (x) { return safeUrl(x.image); }) || items[0] || {};
@@ -550,11 +733,11 @@
       var img = safeUrl(sample.image);
       photoEl.innerHTML = img
         ? '<img src="' + esc(img) + '" alt="' + esc(state.bookCat) + '">'
-        : '<div class="wok-book-emoji">' + esc(sample.emoji || '🍽️') + '</div>';
+        : '<div class="wok-book-emoji">' + esc(sample.emoji || '🔥') + '</div>';
     }
     var chapIdx = Math.max(0, chapters.indexOf(state.bookCat)) + 1;
     if ($('wokBookChapterLabel')) $('wokBookChapterLabel').textContent = 'CHAPTER 0' + chapIdx;
-    if ($('wokBookLeftTitle')) $('wokBookLeftTitle').textContent = state.bookCat === 'All' ? 'FULL CANTEEN MENU' : state.bookCat.toUpperCase();
+    if ($('wokBookLeftTitle')) $('wokBookLeftTitle').textContent = state.bookCat === 'All' ? 'FROM THE WOK' : state.bookCat.toUpperCase();
     if ($('wokBookPageNum')) $('wokBookPageNum').textContent = '0' + chapIdx;
 
     listEl.innerHTML = items.length ? items.slice(0, 8).map(function (d) {
@@ -576,8 +759,73 @@
     }).join('');
   }
 
+  function renderMoodAndSpecial() {
+    var fan = $('wokMoodCards');
+    var spEl = $('wokTodaySpecial');
+    var all = getAllLiveMenu();
+    if (!all.length) return;
+
+    if (fan) {
+      var picks = all.filter(function (x) { return x.cat === 'Beverages' || x.cat === 'Snacks' || onSale(x); });
+      if (picks.length < 4) picks = all;
+      picks = picks.slice(0, 4);
+      var mSig = picks.map(function (d) { return [d.id, d.name, priceOf(d), d.image].join(':'); }).join('|');
+      if (mSig !== state.moodSig || !fan.children.length) {
+        state.moodSig = mSig;
+        var tilts = ['-6deg', '-2deg', '2deg', '6deg'];
+        fan.innerHTML = picks.map(function (d, i) {
+          var img = safeUrl(d.image);
+          return '<button type="button" class="wok-mood-card" data-mood-add="' + esc(d.id) + '" style="--m-rot:' + tilts[i % 4] + '">' +
+            '<span class="wok-mood-num">0' + (i + 1) + '</span>' +
+            (img ? '<img src="' + esc(img) + '" alt="' + esc(d.name) + '" loading="lazy">' : '<span class="wok-mood-emoji">' + esc(d.emoji || '🥤') + '</span>') +
+            '<span class="wok-mood-cap"><b>' + esc(d.name) + '</b><small>' + rs(priceOf(d)) + ' · Tap to add +</small></span>' +
+          '</button>';
+        }).join('');
+      }
+    }
+
+    if (spEl) {
+      var specials = all.filter(function (x) { return onSale(x) || x.isCombo || x.preOrderOnly; });
+      if (!specials.length) specials = all;
+      state.specialIdx = ((state.specialIdx % specials.length) + specials.length) % specials.length;
+      var cur = specials[state.specialIdx];
+      var sSig = cur.id + ':' + state.specialIdx + ':' + priceOf(cur);
+      if (sSig === state.specialSig && spEl.children.length) return;
+      state.specialSig = sSig;
+      var parts = splitHeadline(cur.name);
+      spEl.innerHTML =
+        '<div class="wok-special-left">' +
+          '<span class="wok-special-tag">' + (cur.preOrderOnly ? 'CELEBRATION SPECIAL' : cur.isCombo ? 'CHEF COMBO' : "TODAY'S SPECIAL") + '</span>' +
+          '<h4><span>' + esc(parts.top) + '</span><strong>' + esc(parts.bottom) + '</strong></h4>' +
+          '<p>' + esc(cur.shopName || 'Main Canteen') + ' · Ready in ' + esc(cur.time || '5 min') + '</p>' +
+          '<div class="wok-special-actions">' +
+            '<span class="wok-special-price">' + rs(priceOf(cur)) + '</span>' +
+            '<button type="button" class="wok-btn-gold" data-special-add="' + esc(cur.id) + '">Add Special +</button>' +
+            '<button type="button" class="wok-arrow-btn" data-special-nav="-1" aria-label="Previous special">←</button>' +
+            '<button type="button" class="wok-arrow-btn" data-special-nav="1" aria-label="Next special">→</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="wok-special-right">' +
+          '<div class="wok-special-plate">' + plateInnerHtml(cur, state.specialIdx, 140) + '</div>' +
+        '</div>';
+    }
+  }
+
+  function openMenuBook(cat) {
+    state.bookOpen = true;
+    if (cat) state.bookCat = cat;
+    renderInlineMenuBook(true);
+    var sec = $('wokBookSection');
+    if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' });
+  }
+
+  function closeMenuBook() {
+    state.bookOpen = false;
+    renderInlineMenuBook(false);
+  }
+
   /* ========================================================================
-     6. Interactions & Live Sync
+     5. Event Wiring & Live Sync
      ======================================================================== */
   function wireEvents() {
     var prev = $('wokPrevDish');
@@ -589,14 +837,18 @@
     var clearBtn = $('wokClearTableBtn');
     var checkoutBtn = $('wokCheckoutBtn');
     var ticketBody = $('wokTicketBody');
+    var setList = $('wokSetList');
+    var setCatBar = $('wokSetCatBar');
+    var fireCards = $('wokFireCards');
     var strips = $('wokDiningStrips');
     var ribbon = $('wokJellyRibbon');
-    var bookModal = $('wokMenuBookModal');
+    var bookSec = $('wokBookSection');
+    var moodSec = $('wokMoodSection');
 
     if (prev) prev.addEventListener('click', function () { spinHeroTo(state.heroIdx - 1); resetAutoSpin(); });
     if (next) next.addEventListener('click', function () { spinHeroTo(state.heroIdx + 1); resetAutoSpin(); });
     if (addBtn) addBtn.addEventListener('click', function () {
-      var dishes = getLiveDishes();
+      var dishes = getLiveDishes(8);
       var d = dishes[state.heroIdx];
       if (d && typeof add === 'function') add(d.id);
       syncAll();
@@ -648,7 +900,7 @@
         state.tableAngle = state.dragBaseAngle + diff;
         var wheel = $('wokHeroWheel');
         if (wheel) wheel.style.setProperty('--table-rot', state.tableAngle + 'deg');
-        var dishes = getLiveDishes();
+        var dishes = getLiveDishes(8);
         var step = 360 / Math.max(1, dishes.length);
         Array.prototype.forEach.call(document.querySelectorAll('#wokHeroWheel .wok-hero-plate-inner'), function (inner, i) {
           inner.style.transform = 'rotate(' + (-state.tableAngle - i * step) + 'deg)';
@@ -664,7 +916,7 @@
         }
         activePointerId = null;
         if (didDrag) {
-          var dishes = getLiveDishes();
+          var dishes = getLiveDishes(8);
           if (dishes.length) {
             var step = 360 / dishes.length;
             spinHeroTo(Math.round(-state.tableAngle / step));
@@ -685,7 +937,7 @@
     if (clearBtn) clearBtn.addEventListener('click', function () {
       var items = getLiveCart().slice();
       items.forEach(function (it) {
-        if (typeof change === 'function') change(it.id, -Number(it.qty || 1));
+        if (typeof change === 'function') change(it.cartKey || it.id, -Number(it.qty || 1));
       });
       syncAll();
     });
@@ -701,6 +953,30 @@
       if (btn.getAttribute('data-t-act') === 'inc' && typeof add === 'function') add(id);
       else if (btn.getAttribute('data-t-act') === 'dec' && typeof change === 'function') change(id, -1);
       syncAll();
+    });
+
+    if (setList) setList.addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest('[data-picker-act]');
+      if (!btn) return;
+      var id = btn.getAttribute('data-id');
+      if (btn.getAttribute('data-picker-act') === 'inc' && typeof add === 'function') add(id);
+      else if (btn.getAttribute('data-picker-act') === 'dec' && typeof change === 'function') change(id, -1);
+      syncAll();
+    });
+
+    if (setCatBar) setCatBar.addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest('[data-set-cat]');
+      if (!btn) return;
+      state.setCat = btn.getAttribute('data-set-cat') || 'All';
+      renderSetPickerAndCats();
+    });
+
+    if (fireCards) fireCards.addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest('[data-fire-add]');
+      if (btn && !btn.disabled && typeof add === 'function') {
+        add(btn.getAttribute('data-fire-add'));
+        syncAll();
+      }
     });
 
     if (strips) {
@@ -723,7 +999,7 @@
           var tabBtn = document.querySelector('#menuCategoryTabs .cat-btn[data-cat="' + targetCat + '"]');
           if (tabBtn) tabBtn.click();
           var menuEl = $('menu');
-          if (menuEl) menuEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (menuEl) menuEl.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
           return;
         }
         var st = e.target.closest && e.target.closest('[data-strip-cat]');
@@ -740,27 +1016,45 @@
       ribbon.addEventListener('pointermove', function () { state.ribbonBoost = 14; });
     }
 
-    if (bookModal) {
-      bookModal.addEventListener('click', function (e) {
-        if (e.target === bookModal || e.target.closest('#wokBookClose')) { closeMenuBook(); return; }
-        var ch = e.target.closest && e.target.closest('[data-book-cat]');
-        if (ch) { state.bookCat = ch.getAttribute('data-book-cat'); renderMenuBook(true); return; }
-        var addItem = e.target.closest && e.target.closest('[data-book-add]');
-        if (addItem && typeof add === 'function') {
-          add(addItem.getAttribute('data-book-add'));
-          syncAll();
-        }
-      });
-    }
+    if (bookSec) bookSec.addEventListener('click', function (e) {
+      if (e.target.closest('#wokBookCoverBtn')) { openMenuBook(); return; }
+      if (e.target.closest('#wokBookFoldBtn')) { closeMenuBook(); return; }
+      var ch = e.target.closest && e.target.closest('[data-book-cat]');
+      if (ch) { state.bookCat = ch.getAttribute('data-book-cat'); renderInlineMenuBook(true); return; }
+      var addItem = e.target.closest && e.target.closest('[data-book-add]');
+      if (addItem && typeof add === 'function') {
+        add(addItem.getAttribute('data-book-add'));
+        syncAll();
+      }
+    });
+
+    if (moodSec) moodSec.addEventListener('click', function (e) {
+      var mBtn = e.target.closest && e.target.closest('[data-mood-add]');
+      if (mBtn && typeof add === 'function') { add(mBtn.getAttribute('data-mood-add')); syncAll(); return; }
+      var sBtn = e.target.closest && e.target.closest('[data-special-add]');
+      if (sBtn && typeof add === 'function') { add(sBtn.getAttribute('data-special-add')); syncAll(); return; }
+      var nav = e.target.closest && e.target.closest('[data-special-nav]');
+      if (nav) {
+        state.specialIdx += Number(nav.getAttribute('data-special-nav') || 1);
+        renderMoodAndSpecial();
+      }
+    });
   }
 
   function resetAutoSpin() {
     clearInterval(state.autoTimer);
+    clearInterval(state.specialTimer);
     if (!isWokActive() || reduceMotion()) return;
     state.autoTimer = setInterval(function () {
       var sv = $('studentView');
       if (!isWokActive() || document.hidden || state.dragging || !sv || sv.classList.contains('hidden')) return;
       spinHeroTo(state.heroIdx + 1);
+    }, 4800);
+    state.specialTimer = setInterval(function () {
+      var sv = $('studentView');
+      if (!isWokActive() || document.hidden || !sv || sv.classList.contains('hidden')) return;
+      state.specialIdx++;
+      renderMoodAndSpecial();
     }, 5200);
   }
 
@@ -770,20 +1064,31 @@
     var pathEl = $('wokRibbonPath');
     var bgEl = $('wokRibbonBg');
     var txtEl = $('wokRibbonTextPath');
+    var svgWrap = pathEl ? pathEl.closest('svg') : null;
     if (!pathEl || !bgEl || !txtEl) return;
-    var offset = 0;
-    function step() {
+    var offset = 0, lastTick = 0;
+    function step(now) {
       if (!isWokActive() || document.hidden || reduceMotion()) { state.ribbonRaf = 0; return; }
-      state.ribbonPhase += 0.035;
-      state.ribbonBoost *= 0.92;
-      var amp = 18 + state.ribbonBoost + Math.sin(state.ribbonPhase) * 8;
-      var y1 = 52 - amp;
-      var y2 = 52 + amp;
-      var d = 'M -40 52 Q 260 ' + y1.toFixed(1) + ' 560 52 T 1240 ' + y2.toFixed(1);
-      pathEl.setAttribute('d', d);
-      bgEl.setAttribute('d', d);
-      offset = (offset - 0.14) % 50;
-      txtEl.setAttribute('startOffset', offset.toFixed(2) + '%');
+      if (!lastTick || now - lastTick >= 48) {
+        lastTick = now;
+        var inView = true;
+        if (svgWrap) {
+          var rect = svgWrap.getBoundingClientRect();
+          inView = rect.height > 0 && rect.bottom >= -120 && rect.top <= (window.innerHeight || 900) + 120;
+        }
+        if (inView) {
+          state.ribbonPhase += 0.1;
+          state.ribbonBoost *= 0.85;
+          var amp = 18 + state.ribbonBoost + Math.sin(state.ribbonPhase) * 8;
+          var y1 = 52 - amp;
+          var y2 = 52 + amp;
+          var d = 'M -40 52 Q 260 ' + y1.toFixed(1) + ' 560 52 T 1240 ' + y2.toFixed(1);
+          pathEl.setAttribute('d', d);
+          bgEl.setAttribute('d', d);
+          offset = (offset - 0.36) % 50;
+          txtEl.setAttribute('startOffset', offset.toFixed(2) + '%');
+        }
+      }
       state.ribbonRaf = requestAnimationFrame(step);
     }
     state.ribbonRaf = requestAnimationFrame(step);
@@ -792,13 +1097,17 @@
   function syncAll() {
     if (!isWokActive()) {
       clearInterval(state.autoTimer);
+      clearInterval(state.specialTimer);
       cancelAnimationFrame(state.ribbonRaf);
       return;
     }
     ensureDom();
     renderHeroTable(false);
-    renderTableBuilder();
+    renderTableBuilder(true);
+    renderFireSection();
     renderDiningStrips();
+    renderInlineMenuBook(false);
+    renderMoodAndSpecial();
   }
 
   function onThemeChange() {
@@ -806,10 +1115,14 @@
       syncAll();
       resetAutoSpin();
       startRibbonAnim();
+      playWokIntroSplash(false);
     } else {
+      state.introShownKey = '';
       clearInterval(state.autoTimer);
+      clearInterval(state.specialTimer);
       cancelAnimationFrame(state.ribbonRaf);
-      closeMenuBook();
+      var sp = $('wokIntroSplash');
+      if (sp) sp.remove();
     }
   }
 
@@ -819,10 +1132,14 @@
     window.addEventListener('cb-theme-change', onThemeChange);
     if (window.MutationObserver) {
       new MutationObserver(onThemeChange).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-      var menuEl = $('menu');
-      if (menuEl) new MutationObserver(function () { if (isWokActive()) syncAll(); }).observe(menuEl, { childList: true });
+      var menuEl = $('menu'), syncT = 0;
+      if (menuEl) new MutationObserver(function () {
+        if (!isWokActive()) return;
+        clearTimeout(syncT);
+        syncT = setTimeout(syncAll, 60);
+      }).observe(menuEl, { childList: true });
       var countEl = $('cartCount');
-      if (countEl) new MutationObserver(function () { if (isWokActive()) renderTableBuilder(); }).observe(countEl, { childList: true, characterData: true, subtree: true });
+      if (countEl) new MutationObserver(function () { if (isWokActive()) renderTableBuilder(true); }).observe(countEl, { childList: true, characterData: true, subtree: true });
     }
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden && isWokActive()) { startRibbonAnim(); resetAutoSpin(); }
@@ -835,5 +1152,10 @@
     boot();
   }
 
-  window.CBWokTheme = { sync: syncAll, openBook: openMenuBook, closeBook: closeMenuBook };
+  window.CBWokTheme = {
+    sync: syncAll,
+    openBook: openMenuBook,
+    closeBook: closeMenuBook,
+    playIntro: function () { playWokIntroSplash(true); }
+  };
 })();

@@ -1,6 +1,9 @@
 (function () {
   const STORAGE_KEY = 'campusbite_theme';
   const STYLE_KEY = 'campusbite_style';
+  const GLASS_KEY = 'campusbite_glass';
+  const GLASS_PRESET_KEY = 'campusbite_glass_preset';
+  const VALID_PRESETS = ['crystal', 'aurora', 'sunset', 'midnight', 'rose', 'ocean', 'neon', 'frosted'];
   const toggleId = 'themeToggle';
   const FONT_LINK_ID = 'cbWokFonts';
   const WOK_FONT_URL = 'https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@500;600;700;800&display=swap';
@@ -45,10 +48,43 @@
     toggle.setAttribute('aria-pressed', String(useDark));
   }
 
+  function getAdminPolicy() {
+    try {
+      if (window.CBMaster && typeof CBMaster.getGlassPolicy === 'function') {
+        const p = CBMaster.getGlassPolicy();
+        if (p && typeof p === 'object') {
+          return {
+            policy: (p.policy === 'on' || p.policy === 'off') ? p.policy : 'user',
+            preset: VALID_PRESETS.includes(p.preset) ? p.preset : 'crystal',
+            appTheme: ['classic', 'wok', 'glass'].includes(p.appTheme) ? p.appTheme : 'user'
+          };
+        }
+      }
+    } catch (e) {}
+    return { policy: 'user', preset: 'crystal', appTheme: 'user' };
+  }
+
   function bootstrapStyle(style) {
-    const useWok = style === 'wok' && isSignedInSession();
+    const signed = isSignedInSession();
+    const adminPol = getAdminPolicy();
+    const effectiveStyle = (adminPol.appTheme !== 'user') ? adminPol.appTheme : style;
+    const useWok = effectiveStyle === 'wok' && signed;
+    const useGlassTheme = effectiveStyle === 'glass' && signed;
+    const glassOn = signed && (
+      adminPol.policy === 'on'
+        ? true
+        : adminPol.policy === 'off'
+          ? false
+          : (effectiveStyle === 'glass' || getSavedGlassPref())
+    );
+    const preset = getEffectivePreset(adminPol);
+
     if (useWok) ensureWokFonts();
     document.body.classList.toggle('theme-wok', useWok);
+    document.body.classList.toggle('theme-glass', useGlassTheme);
+    document.body.classList.toggle('cb-liquid-on', glassOn);
+    document.body.dataset.glassPreset = preset;
+
     realignTabs();
     if (useWok && document.fonts && document.fonts.ready) {
       document.fonts.ready.then(realignTabs).catch(() => {});
@@ -64,22 +100,85 @@
   }
 
   function getSavedStyle() {
+    const adminPol = getAdminPolicy();
+    if (adminPol.appTheme !== 'user') return adminPol.appTheme;
     try {
       const saved = localStorage.getItem(STYLE_KEY);
-      if (saved === 'wok' || saved === 'classic') return saved;
+      if (saved === 'wok' || saved === 'classic' || saved === 'glass') return saved;
     } catch (error) {}
     return 'classic';
   }
 
+  function getSavedGlassPref() {
+    try {
+      const saved = localStorage.getItem(GLASS_KEY);
+      if (saved === 'on') return true;
+      if (saved === 'off') return false;
+    } catch (e) {}
+    return false;
+  }
+
+  function getEffectivePreset(adminPol) {
+    const pol = adminPol || getAdminPolicy();
+    if (pol.policy === 'on') return pol.preset;
+    try {
+      const saved = localStorage.getItem(GLASS_PRESET_KEY);
+      if (VALID_PRESETS.includes(saved)) return saved;
+    } catch (e) {}
+    return pol.preset || 'crystal';
+  }
+
+  function isGlassOn() {
+    const pol = getAdminPolicy();
+    if (pol.policy === 'on') return true;
+    if (pol.policy === 'off') return false;
+    return getSavedStyle() === 'glass' || getSavedGlassPref();
+  }
+
+  function emitThemeChange() {
+    window.dispatchEvent(new CustomEvent('cb-theme-change', {
+      detail: {
+        style: getSavedStyle(),
+        mode: getSavedTheme(),
+        glassOn: isGlassOn(),
+        glassPreset: getEffectivePreset()
+      }
+    }));
+  }
+
   function setSavedStyle(style) {
-    const next = style === 'wok' ? 'wok' : 'classic';
+    const next = (style === 'wok' || style === 'glass') ? style : 'classic';
     try {
       localStorage.setItem(STYLE_KEY, next);
+      if (next === 'glass') localStorage.setItem(GLASS_KEY, 'on');
     } catch (error) {
       console.error('Unable to save the theme style preference:', error);
     }
     bootstrapStyle(next);
-    window.dispatchEvent(new CustomEvent('cb-theme-change', { detail: { style: next, mode: getSavedTheme() } }));
+    emitThemeChange();
+    return next;
+  }
+
+  function setGlassEnabled(on) {
+    const flag = !!on;
+    try {
+      localStorage.setItem(GLASS_KEY, flag ? 'on' : 'off');
+      if (!flag && getSavedStyle() === 'glass') {
+        localStorage.setItem(STYLE_KEY, 'classic');
+      }
+    } catch (e) {}
+    bootstrapStyle(getSavedStyle());
+    emitThemeChange();
+    return flag;
+  }
+
+  function setGlassPreset(presetId) {
+    const next = VALID_PRESETS.includes(presetId) ? presetId : 'crystal';
+    try {
+      localStorage.setItem(GLASS_PRESET_KEY, next);
+    } catch (e) {}
+    bootstrapStyle(getSavedStyle());
+    emitThemeChange();
     return next;
   }
 
@@ -91,7 +190,7 @@
       console.error('Unable to save the theme preference:', error);
     }
     bootstrapTheme(next);
-    window.dispatchEvent(new CustomEvent('cb-theme-change', { detail: { style: getSavedStyle(), mode: next } }));
+    emitThemeChange();
     return next;
   }
 
@@ -105,6 +204,7 @@
     bootstrapTheme(getSavedTheme());
     bootstrapStyle(getSavedStyle());
     syncToggleVisibility();
+    emitThemeChange();
   }
 
   /*
@@ -219,7 +319,10 @@
     const navGroup = document.querySelector('header > div > div:last-child');
     if (!navGroup || document.getElementById(toggleId)) return;
     currentToggleStyle = getConfiguredToggleStyle();
-    navGroup.appendChild(buildToggleNode(currentToggleStyle));
+    const toggleNode = buildToggleNode(currentToggleStyle);
+    const anchor = document.getElementById('cbProfileBtn') || document.getElementById('roleBadge') || document.getElementById('logoutBtn');
+    if (anchor && anchor.parentNode === navGroup) navGroup.insertBefore(toggleNode, anchor);
+    else navGroup.appendChild(toggleNode);
     syncToggleVisibility();
   }
 
@@ -244,6 +347,12 @@
     setStyle: setSavedStyle,
     getMode: getSavedTheme,
     setMode: setSavedMode,
+    isGlassOn: isGlassOn,
+    setGlassEnabled: setGlassEnabled,
+    getGlassPreset: function () { return getEffectivePreset(); },
+    setGlassPreset: setGlassPreset,
+    getGlassPolicy: getAdminPolicy,
+    refresh: syncThemeContext,
     getToggleStyle: getConfiguredToggleStyle,
     setToggleStyle: setToggleStyle
   };

@@ -42,7 +42,8 @@
     popup: { enabled: false, title: '', text: '', messages: { student: '', owner: '', admin: '' }, image: '', updatedAt: 0 },
     lowStock: 10,
     animations: true,
-    themeToggleStyle: 'clouds'
+    themeToggleStyle: 'clouds',
+    liquidGlass: { policy: 'user', preset: 'crystal', appTheme: 'user' }
   };
   var cfg = clone(DEFAULTS);
   var applied = '';            // coupon code currently applied in this student's cart
@@ -139,6 +140,15 @@
     if (Number(remote.lowStock) > 0) c.lowStock = Number(remote.lowStock);
     if (typeof remote.animations === 'boolean') c.animations = remote.animations;
     if (remote.themeToggleStyle === 'bb8' || remote.themeToggleStyle === 'clouds') c.themeToggleStyle = remote.themeToggleStyle;
+    if (remote.liquidGlass && typeof remote.liquidGlass === 'object') {
+      var lg = remote.liquidGlass;
+      var validPresets = ['crystal', 'aurora', 'sunset', 'midnight', 'rose', 'ocean', 'neon', 'frosted'];
+      c.liquidGlass = {
+        policy: (lg.policy === 'on' || lg.policy === 'off') ? lg.policy : 'user',
+        preset: validPresets.indexOf(lg.preset) >= 0 ? lg.preset : 'crystal',
+        appTheme: ['classic', 'wok', 'glass'].indexOf(lg.appTheme) >= 0 ? lg.appTheme : 'user'
+      };
+    }
     cfg = c;
   }
   try { merge(JSON.parse(localStorage.getItem(LS) || 'null')); } catch (e) {}
@@ -644,6 +654,9 @@
       if (window.CBTheme && typeof CBTheme.setToggleStyle === 'function') {
         CBTheme.setToggleStyle(cfg.themeToggleStyle === 'bb8' ? 'bb8' : 'clouds');
       }
+      if (window.CBTheme && typeof CBTheme.refresh === 'function') {
+        CBTheme.refresh();
+      }
     } catch (e) {}
     renderBox();
   }
@@ -831,6 +844,12 @@
       + row('Animations', 'Interactive animations for everyone (students on reduced-motion stay off).', sw('animations', cfg.animations !== false, 'Animations'))
       + row('Fun mascots', 'Mascot characters with live updates.', sw('mascots', mascotOn, 'Mascots'))
       + row('Light / dark switch UI', 'Admin only: choose which animated switch everyone sees in the header.', '<select id="cbmToggleStyle" aria-label="Light and dark switch UI" class="border rounded-xl px-3 py-1.5 text-sm font-bold bg-white"><option value="clouds"' + (cfg.themeToggleStyle !== 'bb8' ? ' selected' : '') + '>☁️ Clouds &amp; Stars</option><option value="bb8"' + (cfg.themeToggleStyle === 'bb8' ? ' selected' : '') + '>🤖 BB-8 Droid</option></select>')
+      + row('🫧 Liquid Glass (WebGL)', 'Let users pick in Profile ▸ Theme, or force Liquid Glass ON / OFF globally.', '<select id="cbmGlassPolicy" aria-label="Liquid Glass policy" class="border rounded-xl px-3 py-1.5 text-sm font-bold bg-white"><option value="user"' + ((cfg.liquidGlass && cfg.liquidGlass.policy || 'user') === 'user' ? ' selected' : '') + '>👤 Users choose</option><option value="on"' + (cfg.liquidGlass && cfg.liquidGlass.policy === 'on' ? ' selected' : '') + '>🫧 Force ON for all</option><option value="off"' + (cfg.liquidGlass && cfg.liquidGlass.policy === 'off' ? ' selected' : '') + '>🚫 Force OFF for all</option></select>')
+      + row('Liquid Glass preset', 'Default or forced preset (8 real-time shader presets).', '<select id="cbmGlassPreset" aria-label="Liquid Glass preset" class="border rounded-xl px-3 py-1.5 text-sm font-bold bg-white">'
+        + [['crystal', '💎 Crystal Clear'], ['aurora', '🌌 Aurora Prism'], ['sunset', '🌅 Amber Silk'], ['midnight', '🌙 Obsidian Smoke'], ['rose', '🌸 Rose Quartz'], ['ocean', '🌊 Deep Ocean'], ['neon', '🌈 Prism Chrome'], ['frosted', '❄️ Arctic Frost']].map(function (it) {
+          return '<option value="' + it[0] + '"' + (((cfg.liquidGlass && cfg.liquidGlass.preset) || 'crystal') === it[0] ? ' selected' : '') + '>' + it[1] + '</option>';
+        }).join('') + '</select>')
+      + row('Global App Theme', 'Let everyone pick Classic / Wok / Liquid Glass, or lock one theme for all.', '<select id="cbmAppTheme" aria-label="Global App Theme" class="border rounded-xl px-3 py-1.5 text-sm font-bold bg-white"><option value="user"' + (((cfg.liquidGlass && cfg.liquidGlass.appTheme) || 'user') === 'user' ? ' selected' : '') + '>👤 Users choose</option><option value="classic"' + (cfg.liquidGlass && cfg.liquidGlass.appTheme === 'classic' ? ' selected' : '') + '>🎨 Classic</option><option value="wok"' + (cfg.liquidGlass && cfg.liquidGlass.appTheme === 'wok' ? ' selected' : '') + '>🥢 The Wok</option><option value="glass"' + (cfg.liquidGlass && cfg.liquidGlass.appTheme === 'glass' ? ' selected' : '') + '>🫧 Liquid Glass</option></select>')
       + row('Low-stock alert level', 'Mascots warn owners &amp; admin at or below this quantity.', '<input id="cbmLow" type="number" min="1" max="500" value="' + cfg.lowStock + '" class="w-20 border rounded-xl px-2 py-1.5 text-center font-bold">'));
 
     var shopRows = shops().map(function (s) {
@@ -1029,6 +1048,21 @@
       cfg.themeToggleStyle = e.target.value === 'bb8' ? 'bb8' : 'clouds';
       persist('switch UI: ' + (cfg.themeToggleStyle === 'bb8' ? 'BB-8 Droid' : 'Clouds & Stars'));
     }
+    if (tid === 'cbmGlassPolicy' && role() === 'admin') {
+      cfg.liquidGlass = cfg.liquidGlass || { policy: 'user', preset: 'crystal', appTheme: 'user' };
+      cfg.liquidGlass.policy = (e.target.value === 'on' || e.target.value === 'off') ? e.target.value : 'user';
+      persist('Liquid Glass: ' + cfg.liquidGlass.policy);
+    }
+    if (tid === 'cbmGlassPreset' && role() === 'admin') {
+      cfg.liquidGlass = cfg.liquidGlass || { policy: 'user', preset: 'crystal', appTheme: 'user' };
+      cfg.liquidGlass.preset = e.target.value || 'crystal';
+      persist('Liquid Glass preset: ' + cfg.liquidGlass.preset);
+    }
+    if (tid === 'cbmAppTheme' && role() === 'admin') {
+      cfg.liquidGlass = cfg.liquidGlass || { policy: 'user', preset: 'crystal', appTheme: 'user' };
+      cfg.liquidGlass.appTheme = ['classic', 'wok', 'glass'].indexOf(e.target.value) >= 0 ? e.target.value : 'user';
+      persist('Global theme: ' + cfg.liquidGlass.appTheme);
+    }
   }
 
   var BTN = 'adminMasterBtn', SEC = 'adminMasterSection';
@@ -1097,6 +1131,7 @@
     get config() { return cfg; },
     lowStock: function () { return cfg.lowStock; },
     getToggleStyle: function () { return cfg.themeToggleStyle === 'bb8' ? 'bb8' : 'clouds'; },
+    getGlassPolicy: function () { return clone(cfg.liquidGlass || { policy: 'user', preset: 'crystal', appTheme: 'user' }); },
     guard: guard, discountFor: discountFor, consume: consume, afterOrder: afterOrder,
     renderCouponBox: renderBox, orderingAllowed: function (shopId) { return !guard(shopId); }
   };

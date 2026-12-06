@@ -1130,14 +1130,14 @@ html.cb-off .cblb{display:none!important}\
       el.jerryShadow.setAttribute('rx', (20 * hopScale).toFixed(1));
 
       /* Tom Tail */
-      var tomTailAng = Math.sin(t * (2.8 + state.eatMix * 1.6 + walkAmp * 3)) * 13;
+      var tomTailAng = Math.sin(t * (3.1 + state.eatMix * 1.8 + walkAmp * 3.8)) * (13 + walkAmp * 12);
       el.tomTail.setAttribute('transform', 'translate(46,' + (156 + tomBodyY * 0.85).toFixed(1) + ') rotate(' + tomTailAng.toFixed(1) + ')');
 
       /* Tom Legs: walk stride smoothly -> fold forward to sit */
-      var legWalkL = wSin * 26 * walkAmp;
-      var legWalkR = -wSin * 26 * walkAmp;
-      var shinWalkL = Math.max(0, -wCos) * 32 * walkAmp;
-      var shinWalkR = Math.max(0, wCos) * 32 * walkAmp;
+      var legWalkL = wSin * 28 * walkAmp;
+      var legWalkR = -wSin * 28 * walkAmp;
+      var shinWalkL = Math.max(0, -wCos) * 34 * walkAmp;
+      var shinWalkR = Math.max(0, wCos) * 34 * walkAmp;
       var thighL = lerp(legWalkL, -68, state.sitBlend);
       var thighR = lerp(legWalkR, -64, state.sitBlend);
       var shinL = lerp(shinWalkL, 72, state.sitBlend);
@@ -1148,14 +1148,16 @@ html.cb-off .cblb{display:none!important}\
       el.tomLegR.setAttribute('transform', 'translate(61,' + hipY.toFixed(1) + ') rotate(' + thighR.toFixed(1) + ')');
       el.tomShinR.setAttribute('transform', 'translate(0,19) rotate(' + shinR.toFixed(1) + ')');
 
-      /* Tom Upper body lean */
-      var lean = wSin * 2.5 * walkAmp + state.lookMix * 7 + chewBeat * 1.8 - state.coverMix * 3;
-      el.tomUpper.setAttribute('transform', 'translate(0,' + tomBodyY.toFixed(1) + ') rotate(' + lean.toFixed(1) + ',70,150)');
+      /* Tom Upper body lean + cartoon squash-and-stretch on walk steps & hops */
+      var lean = wSin * 3.2 * walkAmp + walkAmp * 4 + state.lookMix * 7 + chewBeat * 2.1 - state.coverMix * 3.5;
+      var hopSy = state.hopY > 3 ? clamp(1 + state.hopV / 2200, 0.93, 1.07) : (1 - Math.abs(wSin) * 0.035 * walkAmp - Math.max(0, chewBeat) * 0.022);
+      var hopSx = 2 - hopSy;
+      el.tomUpper.setAttribute('transform', 'translate(0,' + tomBodyY.toFixed(1) + ') translate(70,150) scale(' + hopSx.toFixed(3) + ',' + hopSy.toFixed(3) + ') rotate(' + lean.toFixed(1) + ') translate(-70,-150)');
 
       /* Tom Head & Ears */
-      var headRot = Math.sin(t * 2.1) * 2 + state.lookMix * 6 - chewBeat * 3.5 + state.coverMix * (Math.sin(t * 2.8) * 4);
+      var headRot = Math.sin(t * 2.1) * 2.2 + state.lookMix * 6.5 - chewBeat * 4.2 + openBite * 3.2 + state.coverMix * (Math.sin(t * 4.2) * 3.5);
       el.tomHead.setAttribute('transform', 'rotate(' + headRot.toFixed(1) + ',72,106)');
-      var earTwitch = Math.sin(t * 3.5) * 2.5 + state.lookMix * -7 - state.oops * 12;
+      var earTwitch = Math.sin(t * 3.5) * 2.6 + state.lookMix * -7.5 - state.oops * 13 - state.coverMix * 5;
       el.tomEarL.setAttribute('transform', 'translate(86,52) rotate(' + (-earTwitch).toFixed(1) + ')');
       el.tomEarR.setAttribute('transform', 'translate(56,52) rotate(' + earTwitch.toFixed(1) + ')');
 
