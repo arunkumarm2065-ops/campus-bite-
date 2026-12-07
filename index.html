@@ -3350,11 +3350,21 @@ function isCurrentOwnersItem(item){
  if(!item||currentRole!=='owner'||!currentUser)return false;
  let uid=currentUser.uid||'';
  if(window.firebase&&typeof firebase.auth==='function')uid=firebase.auth().currentUser?.uid||uid;
- const shopId=String(currentUser.shopId||'');
- if((shopId&&item.shopId&&String(item.shopId)===shopId)||(uid&&item.ownerId&&String(item.ownerId)===String(uid)))return true;
- const primaryShopId=(typeof getDefaultFoodShop==='function'?getDefaultFoodShop().id:'abcltd');
- const rawSid=String(item.shopId||'').trim();
- return (!rawSid||rawSid==='main-canteen'||rawSid==='shop-001')&&!item.ownerId&&shopId===primaryShopId;
+ const shopId=String(currentUser.shopId||'').trim().toLowerCase();
+ const shopName=String(currentUser.shopName||'').trim().toLowerCase();
+ const uname=String(currentUser.username||'').trim().toLowerCase();
+ const itemSid=String(item.shopId||'').trim().toLowerCase();
+ const itemSname=String(item.shopName||'').trim().toLowerCase();
+ const itemOid=String(item.ownerId||'').trim().toLowerCase();
+ if((shopId&&itemSid&&itemSid===shopId)||(shopName&&itemSname&&itemSname===shopName))return true;
+ if((uid&&itemOid&&itemOid===String(uid).toLowerCase())||(uname&&itemOid&&itemOid===uname))return true;
+ const activeShops=typeof getFoodShops==='function'?getFoodShops():[];
+ const primaryShopId=String((typeof getDefaultFoodShop==='function'?getDefaultFoodShop().id:'abcltd')||'').trim().toLowerCase();
+ if(!itemSid||itemSid==='main-canteen'||itemSid==='shop-001'||!itemOid){
+  if(!shopId||shopId===primaryShopId||activeShops.length<=1)return true;
+ }
+ if(activeShops.length<=1&&(!itemSid||itemSid===primaryShopId))return true;
+ return false;
 }
 function isCurrentOwnersOrder(order){return isCurrentOwnersItem(order);}
 function showOnly(id){
@@ -4377,6 +4387,13 @@ showClosedNote();
       if(Array.isArray(d.reports))reports=d.reports;
       if(Array.isArray(d.students))students=mergeStudentProfiles(d.students);
       if(Array.isArray(d.owners))owners=mergeOwnerProfiles(d.owners);
+      if(currentRole==='owner'&&currentUser&&(currentUser.shopId||currentUser.shopName)){
+        const cs=String(currentUser.shopId||'').trim().toLowerCase();
+        const cu=String(currentUser.username||'').trim().toLowerCase();
+        if(!owners.some(o=>o&&(String(o.shopId||'').trim().toLowerCase()===cs||(cu&&String(o.username||'').trim().toLowerCase()===cu)))){
+          owners.push({uid:currentUser.uid||'',id:currentUser.uid||currentUser.username||'owner',name:currentUser.name||currentUser.shopName||'Owner',username:currentUser.username||cs||'abcltd',role:'owner',shopId:currentUser.shopId||'abcltd',shopName:currentUser.shopName||currentUser.shopId||'abcltd',active:true});
+        }
+      }
       if(Array.isArray(d.admins))admins=d.admins;
       if(typeof d.parcelFee==='number')parcelFee=d.parcelFee;
       if(Array.isArray(d.specialServiceWindows))specialServiceWindows=d.specialServiceWindows;
@@ -5387,6 +5404,8 @@ showClosedNote();
       else if(currentRole === 'owner') showOnly('ownerView');
       else showOnly('adminView');
       renderMenu();
+      renderOwner();
+      renderOrders();
       renderMyPurchases();
       renderNotifications();
       updatePortalNav();

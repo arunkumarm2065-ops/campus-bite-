@@ -791,9 +791,19 @@
     var act = btn.getAttribute('data-pop');
     if (act === prefix + ':pick') { var fi = $(prefix + 'PopFile'); if (fi) fi.click(); return true; }
     if (act === prefix + ':clearImg') {
-      popupDraftImg = '';
-      if (panelOpen) renderPanel();
-      renderOwnerPopup();
+      popupDraftImg = null;
+      cfg.popup = {
+        enabled: false,
+        title: '',
+        text: '',
+        messages: { student: '', owner: '', admin: '' },
+        image: '',
+        updatedAt: Date.now()
+      };
+      closeLoginPopup();
+      persist('popup poster removed');
+      var stClear = $(prefix + 'PopStatus');
+      if (stClear) { stClear.textContent = 'Poster removed ✓'; setTimeout(function () { if (stClear) stClear.textContent = ''; }, 3000); }
       return true;
     }
     if (act === prefix + ':preview') {
@@ -991,9 +1001,14 @@
     var clearAnn = e.target.closest ? e.target.closest('[data-ann-clear]') : null;
     if (clearAnn) {
       var sk = clearAnn.getAttribute('data-ann-clear');
-      if (sk === 'same') annDraftSameImg = '';
-      else if (sk === 'train' || sk === 'plane' || sk === 'broom') annDraftCharImgs[sk] = '';
-      renderPanel();
+      if (sk === 'same') {
+        annDraftSameImg = '';
+        if (cfg.announcement) cfg.announcement.image = '';
+      } else if (sk === 'train' || sk === 'plane' || sk === 'broom') {
+        annDraftCharImgs[sk] = '';
+        if (cfg.announcement && cfg.announcement.charImages) cfg.announcement.charImages[sk] = '';
+      }
+      persist('banner image removed');
       return;
     }
     var s = e.target.closest ? e.target.closest('[data-sw]') : null;
