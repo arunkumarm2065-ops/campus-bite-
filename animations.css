@@ -677,6 +677,7 @@ body::before {
   will-change: transform;
 }
 .cb-tj-tom-sprite {
+  display: none;
   width: 140px;
   height: 96px;
   background-image: url('assets/tom-run-sprite.png');
@@ -689,6 +690,7 @@ body::before {
   animation: cbTomRunFrames .44s steps(6, end) infinite;
 }
 .cb-tj-jerry-sprite {
+  display: none;
   width: 68px;
   height: 62px;
   background-image: url('assets/jerry-run-sprite.png');
@@ -700,6 +702,15 @@ body::before {
   filter: drop-shadow(0 2px 5px rgba(15, 23, 42, .22));
   animation: cbJerryRunFrames .26s steps(4, end) infinite;
 }
+.cb-tj-tom-svg,
+.cb-tj-jerry-svg {
+  color: #0f172a;
+  filter: drop-shadow(0 3px 6px rgba(15, 23, 42, .22));
+}
+html.cb-tj-sprites-ok .cb-tj-tom-sprite,
+html.cb-tj-sprites-ok .cb-tj-jerry-sprite { display: block; }
+html.cb-tj-sprites-ok .cb-tj-tom-svg,
+html.cb-tj-sprites-ok .cb-tj-jerry-svg { display: none; }
 .cb-tj-ground-shadow {
   position: absolute;
   left: 50%;
@@ -1028,7 +1039,7 @@ html.cb-liquid-on .cb-push-body p { color: #cbd5e1; }
   .cb-top-progress, .cb-tj-runner, .cb-tj-tom-wrap, .cb-tj-jerry-wrap, .cb-tj-tom-sprite, .cb-tj-jerry-sprite, .cb-tj-puffs, .cb-tj-dust, .cb-loader-dots i, .cb-view-reveal,
   .cb-tj-tail, .cb-tj-dust, .cb-loader-dots i, .cb-view-reveal,
   .cb-star-pop, .cb-react-shake, .cb-react-tilt, .cb-react-nod, .cb-react-pop, .cb-react-cheer { animation: none !important; }
-  .cb-tab-loader, .cb-top-progress { display: none !important; }
+  .cb-tj-runner { transform: translateX(42px) !important; }
   .food-card, .food-card img, .cb-press:active { transform: none !important; }
   .cb-floaters, .cb-fly, .cb-p, .cb-ring, .cb-ff, .cb-hint { display: none !important; }
   .cb-glow { animation: none !important; }
@@ -1037,6 +1048,15 @@ body.theme-dark .cb-tab-loader,
 body.theme-glass .cb-tab-loader,
 body.cb-liquid-on .cb-tab-loader {
   background: rgba(15, 23, 42, .74) !important;
+}
+body.theme-dark .cb-tj-tom-svg,
+body.theme-glass .cb-tj-tom-svg,
+body.cb-liquid-on .cb-tj-tom-svg,
+body.theme-dark .cb-tj-jerry-svg,
+body.theme-glass .cb-tj-jerry-svg,
+body.cb-liquid-on .cb-tj-jerry-svg {
+  color: #f8fafc;
+  filter: drop-shadow(0 0 10px rgba(251, 146, 60, .62));
 }
 body.theme-dark .cb-tj-tom-sprite,
 body.theme-glass .cb-tj-tom-sprite,
