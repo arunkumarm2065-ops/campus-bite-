@@ -77,3 +77,35 @@
 [1207/204252.971:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
 [1207/204313.206:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:401] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
 [1207/204313.206:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:401] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[1207/204414.272:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1207/204414.306:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1207/204414.349:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1207/204435.060:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1207/204435.098:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1207/204435.147:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1207/204440.079:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1207/204450.084:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1207/204505.225:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:401] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[1207/204510.097:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1207/204520.727:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:401] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[1207/204604.801:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1207/204604.846:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1207/204604.891:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
+[1207/204609.814:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1207/204619.831:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1207/204620.446:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:401] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[1207/204634.287:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:401] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[1207/204639.833:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1207/204643.112:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1207/204643.127:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1207/204648.134:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1207/204649.077:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:401] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[1207/204658.145:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1207/204703.529:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:401] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[1207/204703.529:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:401] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[1207/204717.715:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:401] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[1207/204717.715:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:401] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[1207/204717.715:ERROR:gpu\command_buffer\service\shared_image\shared_image_manager.cc:401] SharedImageManager::ProduceMemory: Trying to Produce a Memory representation from a non-existent mailbox.
+[1207/204848.924:WARNING:net\dns\dns_config_service_win.cc:607] Failed to read DnsConfig.
+[1207/204848.955:ERROR:ui\gl\angle_platform_impl.cc:34] vulkan_icd.cpp:157 (angle::vk::ScopedVkLoaderEnvironment::ScopedVkLoaderEnvironment): Error setting CWD for Vulkan layers init.
+[1207/204848.990:WARNING:ui\gl\angle_platform_impl.cc:39] vulkan_icd.cpp:391 (angle::vk::ChoosePhysicalDevice): Preferred device ICD not found. Using default physicalDevice instead.
