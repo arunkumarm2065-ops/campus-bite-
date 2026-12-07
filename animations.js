@@ -984,48 +984,16 @@
   var topBar = null, tabLoader = null, loaderTimer = 0;
 
   function buildTJChaseHtml() {
-    var tomSvg = '' +
-      '<svg class="cb-tj-svg cb-tj-tom-svg" viewBox="0 0 140 96" fill="currentColor" aria-hidden="true">' +
-        '<g class="cb-tj-tom">' +
-          '<path class="cb-tj-tail" d="M36,54 C20,48 12,35 16,24 C18,19 24,21 23,27 C21,36 27,44 40,48 Z"/>' +
-          '<path class="cb-tj-leg-b" d="M52,60 L34,76 L26,74 C23,73 22,78 27,80 L38,83 L59,66 Z"/>' +
-          '<path class="cb-tj-leg-a" d="M62,62 L52,83 L43,84 C39,85 40,90 45,90 L58,88 L71,65 Z"/>' +
-          '<path d="M40,51 C52,41 72,39 88,43 L114,35 C119,33 122,38 117,41 L92,51 C85,61 69,66 52,64 C43,63 36,57 40,51 Z"/>' +
-          '<path d="M84,26 C84,18 90,11 94,8 L97,18 C101,17 104,17 107,18 L112,8 C116,12 118,20 116,27 C120,31 120,39 113,43 C106,47 93,47 86,41 C80,37 80,30 84,26 Z"/>' +
-          '<rect x="115" y="29" width="12" height="2" rx="1"/>' +
-          '<rect x="115" y="34" width="11" height="2" rx="1"/>' +
-        '</g>' +
-      '</svg>';
-    var jerrySvg = '' +
-      '<svg class="cb-tj-svg cb-tj-jerry-svg" viewBox="0 0 68 62" fill="currentColor" aria-hidden="true">' +
-        '<g class="cb-tj-jerry">' +
-          '<path class="cb-tj-tail" d="M18,45 C9,44 4,37 7,30 C8,27 12,29 11,33 C10,37 13,41 20,42 Z"/>' +
-          '<path class="cb-tj-leg-b" d="M27,47 L19,56 L13,56 C11,56 11,59 15,59 L23,59 L32,49 Z"/>' +
-          '<path class="cb-tj-leg-a" d="M35,47 L38,57 L45,57 C48,57 48,60 43,60 L35,60 L30,48 Z"/>' +
-          '<path d="M21,42 C21,33 27,28 34,29 C38,30 41,35 39,43 C37,49 23,49 21,42 Z"/>' +
-          '<circle cx="29" cy="20" r="6.5"/>' +
-          '<circle cx="38" cy="19" r="6"/>' +
-          '<ellipse cx="36" cy="26" rx="8.5" ry="7.5"/>' +
-          '<g class="cb-tj-food">' +
-            '<path d="M40,29 L43,19 L46,20 L43,31 Z"/>' +
-            '<rect x="33" y="15" width="22" height="3" rx="1.5"/>' +
-            '<path d="M35,14 C35,8 40,5 44,5 C48,5 53,8 53,14 Z"/>' +
-            '<circle cx="44" cy="4" r="2"/>' +
-          '</g>' +
-        '</g>' +
-      '</svg>';
     return '' +
       '<div class="cb-tj-stage" aria-hidden="true">' +
         '<div class="cb-tj-runner">' +
           '<div class="cb-tj-tom-wrap">' +
             '<span class="cb-tj-puffs" aria-hidden="true">💨</span>' +
-            tomSvg +
             '<div class="cb-tj-tom-sprite"></div>' +
             '<span class="cb-tj-ground-shadow"></span>' +
           '</div>' +
           '<div class="cb-tj-jerry-wrap">' +
             '<span class="cb-tj-puffs is-tiny" aria-hidden="true">💨</span>' +
-            jerrySvg +
             '<div class="cb-tj-jerry-sprite"></div>' +
             '<span class="cb-tj-ground-shadow is-small"></span>' +
           '</div>' +
@@ -1033,17 +1001,11 @@
       '</div>';
   }
 
-  /* Preload Tom & Jerry chase sprites; enable sprite mode only when BOTH PNGs decode cleanly */
+  /* Preload Tom & Jerry chase sprites and brand icon */
   try {
     if (typeof Image === 'function') {
-      var tomReady = false, jerryReady = false;
-      var syncSprites = function () { if (tomReady && jerryReady) root.classList.add('cb-tj-sprites-ok'); };
-      var ti = new Image();
-      ti.onload = function () { tomReady = (ti.naturalWidth || 0) > 0; syncSprites(); };
-      ti.src = 'assets/tom-run-sprite.png';
-      var ji = new Image();
-      ji.onload = function () { jerryReady = (ji.naturalWidth || 0) > 0; syncSprites(); };
-      ji.src = 'assets/jerry-run-sprite.png';
+      new Image().src = 'assets/tom-run-sprite.png';
+      new Image().src = 'assets/jerry-run-sprite.png';
       new Image().src = 'assets/campusbite-c-icon.png';
     }
   } catch (e) {}
