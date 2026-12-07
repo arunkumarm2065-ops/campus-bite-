@@ -16,6 +16,7 @@
   } catch (e) {}
 
   var CSS = ''
+    + '#cartDrawer{overflow:hidden}'
     + '#cartDrawer>aside{position:absolute;z-index:2}'
     + '#cartDrawer>.modal-backdrop{z-index:0}'
     /* Desktop / Tablet (>=640px): Tom peeks from the LEFT vertical edge of #cartDrawer > aside */
@@ -56,16 +57,16 @@
     /* Mobile (<640px — exact match to index.html drawer max-width:100% breakpoint):
        Tom peeks cleanly from RIGHT edge IN FRONT (z-index:60) with translateX BEFORE scaleX(-1)! */
     + '@media (max-width:639px){'
-      + '.cb-dt-side{right:0;top:72px;bottom:auto;z-index:60;align-items:flex-end}'
+      + '.cb-dt-side{right:0;top:56px;bottom:auto;z-index:60;align-items:flex-end}'
       + '#cartDrawer:not(.hidden) .cb-dt-side{animation:cbDtMobSync .34s .06s cubic-bezier(.34,1.38,.64,1) both}'
       + '@keyframes cbDtMobSync{from{opacity:0;transform:translateX(46px)}to{opacity:1;transform:translateX(0)}}'
-      + '.cb-dt-tom-btn{width:88px;height:96px;margin-right:-10px;filter:drop-shadow(-3px 5px 10px rgba(15,23,42,.24))}'
+      + '.cb-dt-tom-btn{width:74px;height:80px;margin-right:-8px;filter:drop-shadow(-3px 5px 10px rgba(15,23,42,.24))}'
       + '.cb-dt-side[data-mood="peek"] .cb-dt-tom-btn{transform:translateX(2px) scaleX(-1)}'
       + '.cb-dt-side[data-mood="add"] .cb-dt-tom-btn{transform:translateX(-8px) translateY(-3px) scaleX(-1) scale(1.05)}'
       + '.cb-dt-side[data-mood="purchase"] .cb-dt-tom-btn{transform:translateX(-10px) translateY(-6px) scaleX(-1) scale(1.07);animation:none}'
       + '.cb-dt-side[data-mood="delete"] .cb-dt-tom-btn{transform:translateX(30px) scaleX(-1) scale(.95)}'
       + '.cb-dt-side[data-mood="empty"] .cb-dt-tom-btn,.cb-dt-side[data-mood="cancel"] .cb-dt-tom-btn{transform:translateX(42px) scaleX(-1) scale(.92)}'
-      + '.cb-dt-say{margin-right:14px;max-width:172px;font-size:11px;padding:6px 10px}'
+      + '.cb-dt-say{margin-right:8px;max-width:156px;font-size:10.5px;padding:5px 9px}'
     + '}'
     /* Floating Tom side-peek when order is cancelled or Pickup Pass pops open while Cart Drawer is closed */
     + '.cb-dt-float{position:fixed;right:0;bottom:88px;z-index:125;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;animation:cbDtSlideIn .35s cubic-bezier(.34,1.38,.64,1) both}'

@@ -3166,3 +3166,12 @@ body.theme-wok.theme-dark .wok-book-chip.is-active {
   .wok-today-special { justify-content: center; text-align: center; padding: 1.25rem; }
   .wok-special-actions { justify-content: center; }
 }
+@media (max-width: 480px) {
+  .wok-hero-grid { padding: 1rem .9rem 2.4rem; }
+  .wok-linen-table { width: min(260px, 78vw); }
+  .wok-fire-sec { padding: 1.25rem .95rem; border-radius: 20px; }
+  .wok-fire-cards, .wok-mood-fan { gap: .55rem; }
+  .wok-mood-card { height: 165px; border-radius: 16px; }
+  .wok-special-plate { width: 128px; height: 128px; }
+  .wok-today-special { padding: 1.1rem; border-radius: 20px; }
+}

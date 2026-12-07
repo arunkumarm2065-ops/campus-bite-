@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#ff6b00" />
   <link rel="icon" type="image/png" href="assets/campusbite-c-icon.png" />
   <link rel="apple-touch-icon" href="assets/campusbite-c-icon.png" />
@@ -586,7 +586,14 @@ header>div>div:last-child{min-width:0;margin-left:auto;justify-content:flex-end}
 #menu{grid-template-columns:repeat(3,minmax(0,1fr))}
 #cartDrawer aside{padding-bottom:max(1.25rem,env(safe-area-inset-bottom))}
 #adminView .admin-section-btn{white-space:nowrap}
-.modal-backdrop{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px}
+#loginView{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(12px,env(safe-area-inset-top,0px)) 14px max(12px,env(safe-area-inset-bottom,0px))}
+#loginView.grid{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+#loginView>.modal-shell{margin:auto;max-width:100%}
+.modal-backdrop{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px))}
+.modal-backdrop.grid{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.modal-backdrop.grid>.modal-shell{margin:auto}
+.modal-shell{max-width:100%}
+.modal-shell input,.modal-shell select,.modal-shell textarea{min-width:0;max-width:100%}
 #foodModal>.modal-shell,#foodImageCropModal>.modal-shell,#studentModal>.modal-shell,#ownerModal>.modal-shell,#adminModal>.modal-shell,#adminPassResetModal>.modal-shell,#reviewModal>.modal-shell,#tokenModal>.modal-shell{max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden}
 #studentModal>.modal-shell,#ownerModal>.modal-shell,#adminModal>.modal-shell,#adminPassResetModal>.modal-shell,#reviewModal>.modal-shell,#tokenModal>.modal-shell,#foodImageCropModal>.modal-shell{overflow-y:auto}
 #foodModalBody{-webkit-overflow-scrolling:touch}
@@ -602,43 +609,64 @@ header>div>div:last-child{min-width:0;margin-left:auto;justify-content:flex-end}
 @media (max-width: 639px){
   html,body{overflow-x:clip}
   body{font-size:14px}
-  header>div{padding-top:.44rem;padding-bottom:.44rem;gap:.35rem}
-  header>div>div:first-child{flex:1 1 auto;min-width:0}
-  #cbHeaderNav{flex-wrap:wrap;gap:.28rem;width:100%}
-  .cb-header-slide,.cb-header-pinned{padding:3px 5px;gap:.2rem}
+  #loginView>.modal-shell{padding:1.15rem!important}
+  #loginStudent,#loginOwner,#loginAdmin{padding:.58rem .32rem!important;font-size:.76rem!important}
+  #loginForm input,#menuSearch,#reportView input,#reportView select,#reportView textarea,#foodModal input,#foodModal select,#cartDrawer input{font-size:16px}
+  #forgotPasswordBtn{min-height:36px;display:inline-flex;align-items:center;justify-content:center}
+  #clearNotifications{min-height:32px;padding:0 .5rem;display:inline-flex;align-items:center}
+  header>div{padding:.34rem .75rem!important;gap:.26rem!important}
+  header>div>div:first-child{flex:1 1 auto;min-width:0;gap:.5rem!important}
+  header .cb-c-logo{width:2.05rem!important;height:2.05rem!important}
+  header .cb-brand-title{font-size:1.05rem!important}
+  header>div>div:first-child .text-xs{margin-top:.12rem!important;font-size:.67rem!important;gap:.35rem!important}
+  #cbHeaderNav{flex-wrap:wrap;gap:.22rem;width:100%}
+  .cb-header-slide,.cb-header-pinned{padding:2.5px 4.5px;gap:.18rem}
   .cb-header-pinned{order:1;margin-left:auto;max-width:100%;overflow-x:auto;scrollbar-width:none}
   .cb-header-pinned::-webkit-scrollbar{display:none}
-  .cb-header-slide{order:2;flex:1 1 100%;width:100%;max-width:100%;padding:4px 6px;gap:.24rem;cursor:grab}
-  #cbHeaderSlideTrack>#studentTab,#cbHeaderSlideTrack>#myOrdersTab,#cbHeaderSlideTrack>#vendorTab,#cbHeaderSlideTrack>#foodMenuTab,#cbHeaderSlideTrack>#adminTab,#cbHeaderSlideTrack>#reportTab{padding:.3rem .54rem;font-size:.71rem}
-  #cbHeaderPinned>#walletBtn{padding:.24rem .42rem;font-size:.69rem}
-  #cbHeaderPinned>#cartBtn,#cbHeaderPinned>#notificationBtn,#cbHeaderPinned>#logoutBtn.cb-logout-btn{width:1.82rem!important;height:1.82rem!important;min-width:1.82rem!important}
-  #cbHeaderPinned .cb-uiverse-switch{--toggle-size:8px}
-  #cbHeaderPinned .cb-bb8-toggle{--toggle-size:4.3px}
-  #cbHeaderPinned>#cbProfileBtn{padding:.08rem!important}
-  #cbHeaderPinned>#cbProfileBtn .w-8{width:1.68rem!important;height:1.68rem!important}
-  main{padding-left:.8rem!important;padding-right:.8rem!important}
-  #studentView>section:first-child{padding:1.25rem}
-  #studentView h2{font-size:2rem}
+  .cb-header-slide{order:2;flex:1 1 100%;width:100%;max-width:100%;padding:3px 5px;gap:.2rem;cursor:grab}
+  #cbHeaderSlideTrack>#studentTab,#cbHeaderSlideTrack>#myOrdersTab,#cbHeaderSlideTrack>#vendorTab,#cbHeaderSlideTrack>#foodMenuTab,#cbHeaderSlideTrack>#adminTab,#cbHeaderSlideTrack>#reportTab{padding:.28rem .52rem;font-size:.71rem}
+  #cbHeaderPinned>#walletBtn{padding:.22rem .4rem;font-size:.69rem}
+  #cbHeaderPinned>#cartBtn,#cbHeaderPinned>#notificationBtn,#cbHeaderPinned>#logoutBtn.cb-logout-btn{width:1.78rem!important;height:1.78rem!important;min-width:1.78rem!important}
+  #cbHeaderPinned .cb-uiverse-switch{--toggle-size:7.6px}
+  #cbHeaderPinned .cb-bb8-toggle{--toggle-size:4.1px}
+  #cbHeaderPinned>#cbProfileBtn{padding:.06rem!important}
+  #cbHeaderPinned>#cbProfileBtn .w-8{width:1.64rem!important;height:1.64rem!important}
+  main{padding-left:.8rem!important;padding-right:.8rem!important;padding-bottom:calc(4.75rem + env(safe-area-inset-bottom,0px))!important}
+  #studentView>section:first-child{padding:1.15rem}
+  #studentView h2{font-size:1.85rem}
   #menu{grid-template-columns:1fr;gap:.75rem}
-  #menu article{display:grid;grid-template-columns:96px minmax(0,1fr);gap:.75rem;padding:.65rem;align-items:center}
+  #menu article{display:grid;grid-template-columns:96px minmax(0,1fr);gap:.75rem;padding:.65rem;align-items:start}
   #menu article>div:first-child{width:96px;height:96px!important;overflow:hidden;border-radius:.75rem;flex-shrink:0}
   #menu article>div:first-child img,#menu article>div:first-child>div{width:100%!important;height:100%!important;object-fit:cover;display:block;border-radius:.75rem}
-  #menu article>div:first-child button{width:1.75rem!important;height:1.75rem!important;top:.3rem!important;right:.3rem!important;margin-top:0!important;font-size:.875rem!important;line-height:1!important}
-  #menu article>div:first-child span[class*="top-"]{max-width:calc(100% - 1.9rem);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px!important;padding:2px 6px!important;left:.3rem!important}
+  #menu article>div:first-child button{width:1.85rem!important;height:1.85rem!important;top:.28rem!important;right:.28rem!important;margin-top:0!important;font-size:.875rem!important;line-height:1!important}
+  #menu article>div:first-child span[class*="top-"]{max-width:calc(100% - 2.1rem);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px!important;padding:2px 6px!important;left:.28rem!important}
   #menu article>div:last-child{padding-top:0;min-width:0}
-  #menu article>div:last-child button{margin-top:.55rem}
-  #cartDrawer aside{max-width:100%;padding:1rem}
+  #menu article>div:last-child button{margin-top:.55rem;min-height:38px}
+  #cartDrawer aside{max-width:100%;padding:1rem;padding-bottom:max(1.5rem,env(safe-area-inset-bottom,0px))}
   #checkoutArea .grid{grid-template-columns:1fr}
   .modal-backdrop{padding:10px!important}
   .modal-shell{padding:1rem!important;border-radius:1.25rem!important}
-  #foodModal>.modal-shell{padding:0!important}
-  #foodModal input,#foodModal select{min-width:0;max-width:100%;font-size:14px}
+  #foodModal>.modal-shell,#cakeCustomizerModal>.modal-shell{padding:0!important}
   #adminView>.flex:first-child{margin-right:-.8rem;padding-right:.8rem}
   #adminView>.flex:first-child>div:last-child{display:flex;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;max-width:100%}
   #adminView>.flex:first-child>div:last-child>button{flex:0 0 auto}
   #adminMenuSection .overflow-x-auto,#adminHistorySection .overflow-x-auto{margin:0 -1rem;padding:0 1rem}
   #adminView table{font-size:.75rem}
+  #firebaseStatus{left:.65rem!important;right:auto!important;bottom:calc(.6rem + env(safe-area-inset-bottom,0px))!important;max-width:calc(100vw - 88px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px!important;padding:.28rem .6rem!important}
   #syncBadge{bottom:calc(.5rem + env(safe-area-inset-bottom))}
+}
+#firebaseStatus{left:.75rem!important;right:auto!important;bottom:calc(.65rem + env(safe-area-inset-bottom,0px))!important;max-width:calc(100vw - 92px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width: 359px){
+  header>div{padding:.26rem .6rem!important;gap:.18rem!important}
+  header .cb-c-logo{width:1.82rem!important;height:1.82rem!important}
+  header .cb-brand-title{font-size:.96rem!important}
+  header>div>div:first-child .text-xs{font-size:.61rem!important;gap:.25rem!important}
+  #cbHeaderSlideTrack>#studentTab,#cbHeaderSlideTrack>#myOrdersTab,#cbHeaderSlideTrack>#vendorTab,#cbHeaderSlideTrack>#foodMenuTab,#cbHeaderSlideTrack>#adminTab,#cbHeaderSlideTrack>#reportTab{padding:.24rem .46rem;font-size:.68rem}
+}
+@media (max-width: 900px) and (max-height: 460px){
+  header{position:static!important}
+  main{padding-bottom:calc(4.5rem + env(safe-area-inset-bottom,0px))!important}
+  #firebaseStatus{left:.65rem!important;right:auto!important}
 }
 @media (max-width: 639px) and (orientation:landscape){
   header>div{padding-top:.35rem;padding-bottom:.35rem}
@@ -774,8 +802,8 @@ header>div>div:last-child{min-width:0;margin-left:auto;justify-content:flex-end}
   <div id="toastRegion" class="fixed top-20 right-4 z-[110] flex flex-col gap-2 pointer-events-none" aria-live="polite" aria-relevant="additions"></div>
 
   <main id="studentView" class="max-w-6xl mx-auto px-4 py-6">
-    <section class="rounded-3xl bg-gradient-to-br from-[#0b1a2b] via-[#10263f] to-[#1e293b] text-white p-6 md:p-8 overflow-hidden relative border border-orange-500/20 shadow-xl">
-      <div class="absolute -right-12 -top-12 w-52 h-52 rounded-full bg-orange-500/20"></div>
+    <section class="rounded-3xl bg-gradient-to-br from-[#0b1a2b] via-[#10263f] to-[#1e293b] text-white p-6 md:p-8 overflow-x-clip overflow-y-hidden relative border border-orange-500/20 shadow-xl">
+      <div class="pointer-events-none absolute -right-12 -top-12 w-52 h-52 rounded-full bg-orange-500/20"></div>
       <div class="relative max-w-2xl">
         <span class="inline-flex items-center gap-2 text-emerald-400 text-xs font-extrabold uppercase tracking-wider"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Keep CampusBite • Skip the queue</span>
         <h2 class="text-3xl md:text-5xl font-black mt-2 leading-tight">Order now.<br><span class="text-[#ff7a18]">Pick up fast.</span></h2>

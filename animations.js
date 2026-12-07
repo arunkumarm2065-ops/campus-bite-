@@ -787,6 +787,7 @@
   };
   function vibe(pattern) {
     if (!on() || !navigator.vibrate) return;
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     try { navigator.vibrate(pattern); } catch (e) {}
   }
 

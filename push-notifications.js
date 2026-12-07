@@ -223,7 +223,7 @@
     if (!n || !notificationsOn) return;
     var meta = stageMeta(n);
     playChime(meta.chime);
-    try { if (navigator.vibrate) navigator.vibrate([80, 40, 80]); } catch (e) {}
+    try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate([80, 40, 80]); } catch (e) {}
     showInAppBanner(n, meta);
     showOSNotification(n, meta);
   }
