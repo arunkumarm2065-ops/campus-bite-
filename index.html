@@ -530,7 +530,7 @@
 <style>
 /* ===== CampusBite responsive system: desktop / tablet / phone / landscape ===== */
 html{scroll-behavior:smooth}
-body{overflow-x:hidden}
+body{overflow-x:clip}
 header>div{flex-wrap:wrap}
 header>div>div:last-child{min-width:0;margin-left:auto;justify-content:flex-end}
 #cbHeaderNav{
@@ -551,13 +551,14 @@ header>div>div:last-child{min-width:0;margin-left:auto;justify-content:flex-end}
   box-shadow:0 8px 22px rgba(15,23,42,.08),inset 0 1px 0 rgba(255,255,255,.94),inset 0 -1px 0 rgba(15,23,42,.05);
 }
 .cb-header-slide{
-  flex:0 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;
+  flex:0 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;
   scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;
-  overscroll-behavior-x:contain;
+  overscroll-behavior-x:contain;scroll-behavior:auto;
 }
 .cb-header-slide::-webkit-scrollbar{display:none}
 .cb-header-pinned{flex:0 0 auto;position:relative;z-index:2}
-.cb-header-slide>*,.cb-header-pinned>*{flex:0 0 auto;white-space:nowrap}
+.cb-header-slide>*{flex:0 0 auto;white-space:nowrap;touch-action:pan-x}
+.cb-header-pinned>*{flex:0 0 auto;white-space:nowrap}
 #cbHeaderSlideTrack>#studentTab,#cbHeaderSlideTrack>#myOrdersTab,#cbHeaderSlideTrack>#vendorTab,#cbHeaderSlideTrack>#foodMenuTab,#cbHeaderSlideTrack>#adminTab,#cbHeaderSlideTrack>#reportTab{
   padding:.38rem .72rem;border-radius:9999px;font-size:.76rem;line-height:1.15;font-weight:700;
   transition:background-color .18s ease,color .18s ease;
@@ -595,18 +596,19 @@ header>div>div:last-child{min-width:0;margin-left:auto;justify-content:flex-end}
   #cbHeaderNav::before{display:none}
   .cb-header-slide{
     flex:1 1 0;width:0;min-width:0;
-    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 14px),transparent 100%);
-    mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 14px),transparent 100%);
   }
   #roleBadge{display:none}
 }
 @media (max-width: 639px){
   html,body{overflow-x:clip}
   body{font-size:14px}
-  header>div{padding-top:.48rem;padding-bottom:.48rem;gap:.4rem}
+  header>div{padding-top:.44rem;padding-bottom:.44rem;gap:.35rem}
   header>div>div:first-child{flex:1 1 auto;min-width:0}
-  #cbHeaderNav{gap:.24rem}
-  .cb-header-slide,.cb-header-pinned{padding:3px 4px;gap:.18rem}
+  #cbHeaderNav{flex-wrap:wrap;gap:.28rem;width:100%}
+  .cb-header-slide,.cb-header-pinned{padding:3px 5px;gap:.2rem}
+  .cb-header-pinned{order:1;margin-left:auto;max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .cb-header-pinned::-webkit-scrollbar{display:none}
+  .cb-header-slide{order:2;flex:1 1 100%;width:100%;max-width:100%;padding:4px 6px;gap:.24rem;cursor:grab}
   #cbHeaderSlideTrack>#studentTab,#cbHeaderSlideTrack>#myOrdersTab,#cbHeaderSlideTrack>#vendorTab,#cbHeaderSlideTrack>#foodMenuTab,#cbHeaderSlideTrack>#adminTab,#cbHeaderSlideTrack>#reportTab{padding:.3rem .54rem;font-size:.71rem}
   #cbHeaderPinned>#walletBtn{padding:.24rem .42rem;font-size:.69rem}
   #cbHeaderPinned>#cartBtn,#cbHeaderPinned>#notificationBtn,#cbHeaderPinned>#logoutBtn.cb-logout-btn{width:1.82rem!important;height:1.82rem!important;min-width:1.82rem!important}
@@ -6176,6 +6178,26 @@ showClosedNote();
           e.preventDefault();
         }
       }, { passive: false });
+      let dragOn = false, dragMoved = false, startX = 0, startLeft = 0;
+      slideTrack.addEventListener('pointerdown', e => {
+        if(e.pointerType !== 'mouse' || e.button !== 0) return;
+        dragOn = true; dragMoved = false;
+        startX = e.clientX; startLeft = slideTrack.scrollLeft;
+      });
+      window.addEventListener('pointermove', e => {
+        if(!dragOn) return;
+        const dx = e.clientX - startX;
+        if(Math.abs(dx) > 5) dragMoved = true;
+        if(dragMoved) slideTrack.scrollLeft = startLeft - dx;
+      });
+      window.addEventListener('pointerup', () => {
+        if(!dragOn) return;
+        dragOn = false;
+        if(dragMoved) setTimeout(() => { dragMoved = false; }, 60);
+      });
+      slideTrack.addEventListener('click', e => {
+        if(dragMoved){ e.preventDefault(); e.stopPropagation(); }
+      }, true);
     }
     sync();
   })();
