@@ -1134,7 +1134,11 @@
 
     var loginBtn = t.closest('#loginBtn');
     if (loginBtn && !loginBtn.disabled) {
-      showLoader('Signing in to CampusBite…', { emblem: '🔐', duration: 2400 });
+      setTimeout(function () {
+        if (lv && !lv.classList.contains('hidden') && le && le.classList.contains('hidden')) {
+          showLoader('Signing in to CampusBite…', { emblem: '🔐', duration: 2400 });
+        }
+      }, 180);
     }
   }, true);
 
@@ -1186,7 +1190,6 @@
           '</div>' +
         '</div>' +
         '<p class="cb-brand-splash-sub">Canteen Management Portal</p>' +
-        '<div style="width:min(300px,82vw);margin-top:4px">' + buildTJChaseHtml() + '</div>' +
       '</div>';
     doc.body.appendChild(sp);
     var closeSplash = function () {
@@ -1204,13 +1207,8 @@
     new MutationObserver(function () {
       var h = lv.classList.contains('hidden');
       if (!prevLoginHidden && h) {
-        var waitLeft = Math.max(0, bootLoaderUntil - Date.now());
-        if (waitLeft > 80) {
-          setTimeout(function () { hideLoader(); showBrandLoginSplash(); }, waitLeft);
-        } else {
-          hideLoader();
-          showBrandLoginSplash();
-        }
+        hideLoader();
+        showBrandLoginSplash();
       }
       prevLoginHidden = h;
     }).observe(lv, { attributes: true, attributeFilter: ['class'] });
@@ -1219,13 +1217,6 @@
     new MutationObserver(function () {
       if (!le.classList.contains('hidden') && le.textContent.trim()) hideLoader();
     }).observe(le, { attributes: true, attributeFilter: ['class'], childList: true });
-  }
-
-  /* Show initial Tom & Jerry boot chase once on page load when not switched off by Admin */
-  var bootLoaderUntil = 0;
-  if (!userOff && doc.body) {
-    bootLoaderUntil = Date.now() + 1000;
-    showLoader('Loading CampusBite…', { duration: 1100 });
   }
 
   /* ------------------------------------------------------------------
