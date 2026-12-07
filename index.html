@@ -586,13 +586,13 @@ header>div>div:last-child{min-width:0;margin-left:auto;justify-content:flex-end}
 #menu{grid-template-columns:repeat(3,minmax(0,1fr))}
 #cartDrawer aside{padding-bottom:max(1.25rem,env(safe-area-inset-bottom))}
 #adminView .admin-section-btn{white-space:nowrap}
-#loginView{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(12px,env(safe-area-inset-top,0px)) 14px max(12px,env(safe-area-inset-bottom,0px))}
-#loginView.grid{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
-#loginView>.modal-shell{margin:auto;max-width:100%}
-.modal-backdrop{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px))}
-.modal-backdrop.grid{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+#loginView.hidden,.modal-backdrop.hidden{display:none!important}
+#loginView:not(.hidden){overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(12px,env(safe-area-inset-top,0px)) 14px max(12px,env(safe-area-inset-bottom,0px))}
+#loginView.grid:not(.hidden){display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+#loginView>.modal-shell{margin:auto}
+.modal-backdrop:not(.hidden){overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px))}
+.modal-backdrop.grid:not(.hidden){display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .modal-backdrop.grid>.modal-shell{margin:auto}
-.modal-shell{max-width:100%}
 .modal-shell input,.modal-shell select,.modal-shell textarea{min-width:0;max-width:100%}
 #foodModal>.modal-shell,#foodImageCropModal>.modal-shell,#studentModal>.modal-shell,#ownerModal>.modal-shell,#adminModal>.modal-shell,#adminPassResetModal>.modal-shell,#reviewModal>.modal-shell,#tokenModal>.modal-shell{max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden}
 #studentModal>.modal-shell,#ownerModal>.modal-shell,#adminModal>.modal-shell,#adminPassResetModal>.modal-shell,#reviewModal>.modal-shell,#tokenModal>.modal-shell,#foodImageCropModal>.modal-shell{overflow-y:auto}
@@ -612,8 +612,8 @@ header>div>div:last-child{min-width:0;margin-left:auto;justify-content:flex-end}
   #loginView>.modal-shell{padding:1.15rem!important}
   #loginStudent,#loginOwner,#loginAdmin{padding:.58rem .32rem!important;font-size:.76rem!important}
   #loginForm input,#menuSearch,#reportView input,#reportView select,#reportView textarea,#foodModal input,#foodModal select,#cartDrawer input{font-size:16px}
-  #forgotPasswordBtn{min-height:36px;display:inline-flex;align-items:center;justify-content:center}
-  #clearNotifications{min-height:32px;padding:0 .5rem;display:inline-flex;align-items:center}
+  #forgotPasswordBtn:not(.hidden){min-height:36px;display:inline-flex;align-items:center;justify-content:center}
+  #clearNotifications:not(.hidden){min-height:32px;padding:0 .5rem;display:inline-flex;align-items:center}
   header>div{padding:.34rem .75rem!important;gap:.26rem!important}
   header>div>div:first-child{flex:1 1 auto;min-width:0;gap:.5rem!important}
   header .cb-c-logo{width:2.05rem!important;height:2.05rem!important}
