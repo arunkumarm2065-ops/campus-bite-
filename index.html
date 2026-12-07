@@ -242,7 +242,7 @@
     #orderProcessingLoader.hidden { display: none; }
     .food-run-track {
       position: relative;
-      height: 118px;
+      height: 86px;
       border-radius: 18px;
       overflow: hidden;
       background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
@@ -284,7 +284,6 @@
       inset: 0;
       pointer-events: none;
     }
-    .food-run-stage .cb-tj-stage { height: 118px; }
     .food-runner {
       position: absolute;
       bottom: 14px;
@@ -2387,8 +2386,9 @@ function closeCart(){
 function renderMyPurchases(){
  const el=document.getElementById('myPurchases'), empty=document.getElementById('noPurchases');
  if(!el||!empty)return;
- const uid=currentUser?.uid;
- const ownOrders=(currentRole==='student'&&uid?myPurchases.filter(order=>order.studentId===uid):[])
+ const uid=currentUser?.uid||currentUser?.username||'';
+ const uname=currentUser?.username||'';
+ const ownOrders=(currentRole==='student'&&uid?myPurchases.filter(order=>order&&(order.studentId?order.studentId===uid:(!order.user||order.user===uname))):[])
    .filter(order=>studentOrderFilter==='All'
      ||(studentOrderFilter==='Active'&&['Preparing','Ready','Confirmed','Accepted'].includes(order.status))
      ||(studentOrderFilter==='Completed'&&['Completed','Cancelled','Refunded'].includes(order.status)));
@@ -2454,6 +2454,7 @@ function viewStudentOrder(orderKey){
  if(currentRole!=='student'||!currentUser)return;
  const uid=currentUser.uid||currentUser.username||'';
  const keyStr=String(orderKey||'');
+ window.__cbOpenOrderKey=keyStr;
  let order=myPurchases.find(item=>(!item.studentId||item.studentId===uid)&&(String(item.id||'')===keyStr||String(item.token||'')===keyStr));
  if(!order) order=myPurchases.find(item=>String(item.id||'')===keyStr||String(item.token||'')===keyStr);
  if(!order) order=(Array.isArray(orders)?orders:[]).find(item=>(!item.studentId||item.studentId===uid)&&(String(item.id||'')===keyStr||String(item.token||'')===keyStr));
@@ -2722,7 +2723,8 @@ window.completeOrder = async function(orderKey, orderIndex){
   const hasFirebase = typeof auth !== 'undefined' && auth && auth.currentUser && typeof db !== 'undefined' && db;
   try {
     if(hasFirebase){
-      const resolved = await resolveFirestoreOrderRef(order, ['ready']);
+      let resolved = null;
+      try { resolved = await resolveFirestoreOrderRef(order, ['ready', 'completed']); } catch (re) { console.warn('Order lookup fallback to state:', re); }
       if(resolved && resolved.snap && resolved.snap.exists && resolved.ref){
         if(!order.id) order.id = resolved.snap.id;
         await db.runTransaction(async transaction => {
@@ -3660,6 +3662,79 @@ orders.forEach(o=>{if(!orderHistory.some(h=>h.token===o.token))orderHistory.push
 document.addEventListener('click',e=>{if(!e.target.closest('#saveFood,#submitReport,#submitReview,#saveStudent,#saveOwner,#saveAdmin,#addSpecialServiceBtn'))return;
  ['foodName','foodTime','reportSubject','reportToken','reportDetails','reportContact','reviewComment','studentName','studentUsername','studentClass','ownerName','ownerShopName','ownerShopId','ownerUsername','adminName','adminUsername','specialServiceName'].forEach(f=>{const i=$(f);if(i)i.value=i.value.replace(/[<>"]/g,'');});},true);
 
+const ORDER_STAGE_RANK = { preparing: 1, confirmed: 2, accepted: 3, ready: 4, completed: 5, cancelled: 6, refunded: 7 };
+function syncStudentPurchasesRealtime(collectionOrders){
+  if(typeof currentRole!=='string'||currentRole!=='student'||!currentUser)return;
+  const uid=currentUser.uid||currentUser.username||'';
+  if(!uid)return;
+  const byKey=new Map();
+  const sources=[];
+  if(typeof orderHistory!=='undefined'&&Array.isArray(orderHistory))sources.push(...orderHistory);
+  if(typeof orders!=='undefined'&&Array.isArray(orders))sources.push(...orders);
+  if(typeof purchaseStore!=='undefined'&&Array.isArray(purchaseStore))sources.push(...purchaseStore);
+  if(typeof myPurchases!=='undefined'&&Array.isArray(myPurchases))sources.push(...myPurchases);
+  if(Array.isArray(collectionOrders))sources.push(...collectionOrders);
+  sources.forEach(raw=>{
+    if(!raw||typeof raw!=='object')return;
+    if(raw.studentId&&raw.studentId!==uid)return;
+    if(!raw.studentId&&raw.user&&currentUser.username&&raw.user!==currentUser.username)return;
+    const key=String(raw.id||raw.token||'');
+    if(!key)return;
+    const itemDetails=Array.isArray(raw.itemDetails)?raw.itemDetails:(Array.isArray(raw.items)?raw.items:[]);
+    const normalized={
+      ...raw,
+      itemDetails,
+      items:typeof raw.items==='string'?raw.items:itemDetails.map(i=>`${Number(i.quantity||1)} × ${i.name||'Food item'}`).join(' + '),
+      payment:raw.paymentMethod||raw.payment||'Campus Wallet'
+    };
+    const prev=byKey.get(key);
+    if(!prev){
+      byKey.set(key,normalized);
+    }else{
+      const pr=ORDER_STAGE_RANK[String(prev.status||'preparing').trim().toLowerCase()]||0;
+      const nr=ORDER_STAGE_RANK[String(normalized.status||'preparing').trim().toLowerCase()]||0;
+      byKey.set(key,nr>=pr?Object.assign({},prev,normalized):Object.assign({},normalized,prev));
+    }
+  });
+  const byToken=new Map();
+  byKey.forEach(item=>{
+    const tk=String(item.token||item.id||'');
+    const cur=byToken.get(tk);
+    if(!cur){byToken.set(tk,item);return;}
+    const cr=ORDER_STAGE_RANK[String(cur.status||'preparing').trim().toLowerCase()]||0;
+    const nr=ORDER_STAGE_RANK[String(item.status||'preparing').trim().toLowerCase()]||0;
+    const merged=nr>=cr?Object.assign({},cur,item):Object.assign({},item,cur);
+    if(!merged.id&&(cur.id||item.id))merged.id=cur.id||item.id;
+    byToken.set(tk,merged);
+  });
+  const tsOf=o=>{
+    const c=o?.createdAt;
+    if(c&&typeof c.toDate==='function')return c.toDate().getTime();
+    const t=new Date(c||0).getTime();
+    return Number.isNaN(t)?0:t;
+  };
+  myPurchases=[...byToken.values()].sort((a,b)=>tsOf(b)-tsOf(a));
+  if(typeof renderMyPurchases==='function')renderMyPurchases();
+  const detModal=document.getElementById('studentOrderDetailsModal');
+  if(detModal&&!detModal.classList.contains('hidden')&&window.__cbOpenOrderKey&&typeof viewStudentOrder==='function'){
+    viewStudentOrder(window.__cbOpenOrderKey);
+  }
+}
+window.cbSyncStudentPurchasesRealtime=syncStudentPurchasesRealtime;
+if(typeof window.addEventListener==='function'){
+  window.addEventListener('storage',e=>{
+    if(e.key!==KEY||!e.newValue)return;
+    try{
+      const s=JSON.parse(e.newValue);
+      if(!s)return;
+      if(Array.isArray(s.orders))orders=s.orders;
+      if(Array.isArray(s.orderHistory))orderHistory=s.orderHistory;
+      if(Array.isArray(s.purchaseStore))purchaseStore.splice(0,purchaseStore.length,...s.purchaseStore);
+      if(currentRole==='student'){syncStudentPurchasesRealtime(window.cbLiveCollectionOrders);}
+      else if(currentRole==='owner'||currentRole==='admin'){renderOrders();renderHistory();}
+    }catch(_){}
+  });
+}
 function renderAll(){renderMenu();renderCart();renderOrders();renderAdmin();renderOwner();renderHistory();renderMyPurchases();renderNotifications();renderAdmins();saveState();lucide.createIcons();}
 function removeFood(id){const x=menu.find(m=>m.id===id);if(!x)return;if(currentRole==='owner'&&!isCurrentOwnersItem(x)){alert('You can only remove food belonging to your shop.');return;}if(!confirm('Remove '+x.name+' from the menu?'))return;menu.splice(menu.indexOf(x),1);cart=cart.filter(c=>c.id!==id);favs.delete(id);renderAll();}
 function refundOrder(token){
@@ -4272,11 +4347,12 @@ showClosedNote();
   function refreshUI(){
     try{
       const r=typeof currentRole==='string'?currentRole:'';
-      if(r==='student'&&currentUser?.uid&&!window.__cbStudentOrdersLive){
-        myPurchases=orders.filter(order=>order.studentId===currentUser.uid);
+      if(r==='student'&&currentUser?.uid){
+        if(typeof syncStudentPurchasesRealtime==='function')syncStudentPurchasesRealtime(window.cbLiveCollectionOrders);
+        else myPurchases=orders.filter(order=>order.studentId===currentUser.uid);
       }
       if(!r||r==='student'){
-        renderMenu();renderCart();if(!window.__cbStudentOrdersLive)renderMyPurchases();renderReports();
+        renderMenu();renderCart();if(!window.__cbStudentOrdersLive||typeof syncStudentPurchasesRealtime==='function')renderMyPurchases();renderReports();
       }else if(r==='owner'){
         renderOrders();renderOwner();renderMenu();renderReports();
       }else if(r==='admin'){
@@ -5032,6 +5108,9 @@ showClosedNote();
   function stopListeners(){
     liveUnsubs.forEach(fn => fn && fn());
     liveUnsubs = [];
+    window.__cbStudentOrdersLive = false;
+    window.cbLiveCollectionOrders = [];
+    window.__cbOpenOrderKey = '';
   }
 
   function syncMenuFromFirestore(snapshot){
@@ -5141,11 +5220,11 @@ showClosedNote();
     };
     window.openNotificationOrder = openNotificationOrder;
     window.__cbStudentOrdersLive = false;
+    window.cbLiveCollectionOrders = [];
     if(currentRole==='student'){
       const uid=auth.currentUser.uid;
       let lastStudentSig='';
       liveUnsubs.push(db.collection('orders').where('studentId','==',uid).onSnapshot(snapshot=>{
-        if(snapshot.metadata && snapshot.metadata.hasPendingWrites) return;
         const nextList=snapshot.docs.map(doc=>{
           const data=doc.data();
           const itemDetails=Array.isArray(data.items)?data.items:[];
@@ -5158,12 +5237,17 @@ showClosedNote();
             user:currentUser.username
           };
         }).filter(order=>order.studentId===uid);
+        window.cbLiveCollectionOrders = nextList;
         const sig=nextList.map(o=>o.id+'|'+o.status+'|'+(o.counter||'')+'|'+(o.items||'')).join(';');
         window.__cbStudentOrdersLive = true;
-        if(sig===lastStudentSig) return;
+        if(sig===lastStudentSig && myPurchases.length) return;
         lastStudentSig=sig;
-        myPurchases=nextList;
-        renderMyPurchases();
+        if(typeof syncStudentPurchasesRealtime==='function'){
+          syncStudentPurchasesRealtime(nextList);
+        }else{
+          myPurchases=nextList;
+          renderMyPurchases();
+        }
       },error=>{
         console.error('Student order listener failed:',error);
         setStatus(false,'Could not load your orders');
@@ -5791,20 +5875,16 @@ showClosedNote();
     if(placeOrderBtn) placeOrderBtn.classList.add('is-placing');
     if(!overlay) return;
     if(stage){
-      if(window.CampusBiteMotion && typeof window.CampusBiteMotion.buildTJChaseHtml === 'function' && (!CampusBiteMotion.enabled || CampusBiteMotion.enabled())){
-        stage.innerHTML = window.CampusBiteMotion.buildTJChaseHtml();
-      }else{
-        const icons = pickOrderFoodEmojis(orderItems);
-        stage.innerHTML = icons.map((icon, idx) => `
-          <div class="food-runner" style="--run-delay:${(idx * -0.68).toFixed(2)}s">
-            <div class="food-runner-body">
-              <span class="food-runner-dust">💨</span>
-              <span class="food-runner-icon">${icon}</span>
-              <span class="food-runner-legs"><i></i><i></i></span>
-            </div>
+      const icons = pickOrderFoodEmojis(orderItems);
+      stage.innerHTML = icons.map((icon, idx) => `
+        <div class="food-runner" style="--run-delay:${(idx * -0.68).toFixed(2)}s">
+          <div class="food-runner-body">
+            <span class="food-runner-dust">💨</span>
+            <span class="food-runner-icon">${icon}</span>
+            <span class="food-runner-legs"><i></i><i></i></span>
           </div>
-        `).join('');
-      }
+        </div>
+      `).join('');
     }
     if(subtext){
       const count = (Array.isArray(orderItems) ? orderItems : []).reduce((sum, entry) => sum + Number(entry.quantity || 1), 0);
