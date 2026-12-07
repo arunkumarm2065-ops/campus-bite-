@@ -242,7 +242,7 @@
     #orderProcessingLoader.hidden { display: none; }
     .food-run-track {
       position: relative;
-      height: 86px;
+      height: 118px;
       border-radius: 18px;
       overflow: hidden;
       background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
@@ -284,6 +284,7 @@
       inset: 0;
       pointer-events: none;
     }
+    .food-run-stage .cb-tj-stage { height: 118px; }
     .food-runner {
       position: absolute;
       bottom: 14px;
@@ -5790,16 +5791,20 @@ showClosedNote();
     if(placeOrderBtn) placeOrderBtn.classList.add('is-placing');
     if(!overlay) return;
     if(stage){
-      const icons = pickOrderFoodEmojis(orderItems);
-      stage.innerHTML = icons.map((icon, idx) => `
-        <div class="food-runner" style="--run-delay:${(idx * -0.68).toFixed(2)}s">
-          <div class="food-runner-body">
-            <span class="food-runner-dust">💨</span>
-            <span class="food-runner-icon">${icon}</span>
-            <span class="food-runner-legs"><i></i><i></i></span>
+      if(window.CampusBiteMotion && typeof window.CampusBiteMotion.buildTJChaseHtml === 'function' && (!CampusBiteMotion.enabled || CampusBiteMotion.enabled())){
+        stage.innerHTML = window.CampusBiteMotion.buildTJChaseHtml();
+      }else{
+        const icons = pickOrderFoodEmojis(orderItems);
+        stage.innerHTML = icons.map((icon, idx) => `
+          <div class="food-runner" style="--run-delay:${(idx * -0.68).toFixed(2)}s">
+            <div class="food-runner-body">
+              <span class="food-runner-dust">💨</span>
+              <span class="food-runner-icon">${icon}</span>
+              <span class="food-runner-legs"><i></i><i></i></span>
+            </div>
           </div>
-        </div>
-      `).join('');
+        `).join('');
+      }
     }
     if(subtext){
       const count = (Array.isArray(orderItems) ? orderItems : []).reduce((sum, entry) => sum + Number(entry.quantity || 1), 0);

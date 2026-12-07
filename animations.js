@@ -1118,9 +1118,9 @@
     if (headerDrawerBtn && !headerDrawerBtn.disabled && !headerDrawerBtn.closest('#studentTab,#myOrdersTab,#vendorTab,#foodMenuTab,#adminTab,#reportTab,#logoutBtn')) {
       var hTxt = cleanBtnText(headerDrawerBtn);
       var hId = String(headerDrawerBtn.id || '').toLowerCase();
-      if (/reward|wallet|analytic|monthly|profile|cart/.test(hId + ' ' + hTxt)) {
+      if (/reward|wallet|analytic|monthly|profile|cart|notif/.test(hId + ' ' + hTxt)) {
         var hEmblem = /reward/i.test(hId + hTxt) ? '🏆' : /wallet/i.test(hId + hTxt) ? '👛' : /analytic|report/i.test(hId + hTxt) ? '📊' : /cart/i.test(hId + hTxt) ? '🛍️' : '✨';
-        showLoader('Loading ' + (hTxt || 'View') + '…', { emblem: hEmblem, duration: 720, light: hId === 'cartBtn' });
+        showLoader('Loading ' + (hTxt || 'View') + '…', { emblem: hEmblem, duration: 720 });
         return;
       }
     }
@@ -1213,6 +1213,15 @@
     new MutationObserver(function () {
       if (!le.classList.contains('hidden') && le.textContent.trim()) hideLoader();
     }).observe(le, { attributes: true, attributeFilter: ['class'], childList: true });
+  }
+
+  /* Show initial Tom & Jerry boot chase once on page load when motion is enabled */
+  if (on() && doc.body) {
+    setTimeout(function () {
+      if (on() && !doc.getElementById('cbLoginBrandSplash')) {
+        showLoader('Loading CampusBite…', { duration: 1050 });
+      }
+    }, 30);
   }
 
   /* ------------------------------------------------------------------
